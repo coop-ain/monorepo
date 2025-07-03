@@ -1,5 +1,6 @@
 import { Component, resource, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { env } from '../environments/environment';
 
 @Component({
   selector: 'app-nx-welcome',
@@ -912,9 +913,10 @@ nx g &#64;nx/angular:component ui/src/lib/button</pre>
   encapsulation: ViewEncapsulation.None,
 })
 export class NxWelcome {
+  private apiUrl = env.apiUrl;
   data = resource({
     loader: () => {
-      return fetch('http://localhost:3000/api/test/text').then(result => result.text());
+      return fetch(`${this.apiUrl}/test/text`).then(result => result.text());
     },
   });
 }

@@ -9,22 +9,32 @@ async function bootstrap() {
   const globalPrefix = 'api';
   app.setGlobalPrefix(globalPrefix);
 
+  // Configuration Swagger
   const config = new DocumentBuilder()
     .setTitle('Coopain API')
     .setDescription('API documentation for Coopain')
     .setVersion('1.0')
     .addBearerAuth()
     .build();
-
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);
 
+  // Sécurité
   app.use(helmet());
 
+  // CORS - autorise le frontend
   app.enableCors({
-    origin: ['http://localhost:4200'],
+    origin: [
+      'http://localhost:4200', //DEVELOPMENT
+      'app-7ddf04af-2de4-494c-99fb-183f33394e67.cleverapps.io', //PRODUCTION
+    ],
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: false,
+  });
+
+  // Route de health check
+  app.use('/api/health', (req, res) => {
+    res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
   });
 
   const port = process.env.PORT || 3000;
