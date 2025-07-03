@@ -17,7 +17,7 @@ FROM nginx:alpine
 COPY --from=builder /app/dist/apps/frontend/browser /usr/share/nginx/html
 
 RUN echo 'server { \
-    listen 80; \
+    listen 8080; \
     root /usr/share/nginx/html; \
     index index.html; \
     location / { \
@@ -25,4 +25,4 @@ RUN echo 'server { \
     } \
 }' > /etc/nginx/conf.d/default.conf
 
-EXPOSE 80
+EXPOSE 8080
