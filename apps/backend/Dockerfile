@@ -1,15 +1,26 @@
 FROM node:18-alpine AS builder
 
 WORKDIR /app
+
+RUN npm install -g pnpm
+
+COPY package*.json pnpm-lock.yaml ./
+
+RUN pnpm install --frozen-lockfile
+
 COPY . .
-RUN npm ci
-RUN npx nx build backend --configuration=production
+
+RUN pnpm nx build backend --configuration=production
 
 FROM node:18-alpine AS production
 
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci --only=production
+
+RUN npm install -g pnpm
+
+COPY package*.json pnpm-lock.yaml ./
+
+RUN pnpm install --frozen-lockfile --prod
 
 COPY --from=builder /app/dist/apps/backend ./
 

@@ -2,18 +2,20 @@ FROM node:18-alpine AS builder
 
 WORKDIR /app
 
+RUN npm install -g pnpm
+
+COPY package*.json pnpm-lock.yaml ./
+
+RUN pnpm install --frozen-lockfile
+
 COPY . .
 
-RUN npm ci
-RUN npx nx build frontend --configuration=production
+RUN pnpm nx build frontend --configuration=production
 
-# Image de production avec Nginx
 FROM nginx:alpine
 
-# Copier les fichiers buildés
 COPY --from=builder /app/dist/apps/frontend/browser /usr/share/nginx/html
 
-# Config Nginx simple pour SPA
 RUN echo 'server { \
     listen 80; \
     root /usr/share/nginx/html; \
