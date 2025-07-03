@@ -9,7 +9,7 @@
     "test": "nx run-many --target=test --all --parallel",
     "test:frontend": "nx test frontend",
     "test:backend": "nx test backend",
-    "prepare": "husky"
+    "prepare": "husky || true"
   },
   "private": true,
   "dependencies": {
