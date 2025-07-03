@@ -38,7 +38,7 @@
       "options": {
         "targetName": "test"
       },
-      "exclude": ["apps/coopain-e2e/**/*"]
+      "exclude": ["apps/backend-e2e/**/*"]
     },
     {
       "plugin": "@nx/playwright/plugin",
