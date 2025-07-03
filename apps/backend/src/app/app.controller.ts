@@ -1,12 +1,19 @@
 import { Controller, Get } from '@nestjs/common';
 import { AppService } from './app.service';
+import { ApiTags } from '@nestjs/swagger';
 
-@Controller()
+@ApiTags('Test')
+@Controller('test')
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
   @Get()
   getData() {
     return this.appService.getData();
+  }
+
+  @Get('text')
+  getText() {
+    return 'Hello, this is a test endpoint!';
   }
 }

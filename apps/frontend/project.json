@@ -3,25 +3,25 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
   "prefix": "app",
-  "sourceRoot": "frontend/src",
-  "tags": [],
+  "sourceRoot": "apps/frontend/src",
+  "tags": ["type:app", "scope:frontend"],
   "targets": {
     "build": {
       "executor": "@angular/build:application",
       "outputs": ["{options.outputPath}"],
       "options": {
-        "outputPath": "dist/frontend",
-        "browser": "frontend/src/main.ts",
+        "outputPath": "dist/apps/frontend",
+        "browser": "apps/frontend/src/main.ts",
         "polyfills": ["zone.js"],
-        "tsConfig": "frontend/tsconfig.app.json",
+        "tsConfig": "apps/frontend/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
         "assets": [
           {
             "glob": "**/*",
-            "input": "frontend/public"
+            "input": "apps/frontend/public"
           }
         ],
-        "styles": ["frontend/src/styles.scss"]
+        "styles": ["apps/frontend/src/styles.scss"]
       },
       "configurations": {
         "production": {
@@ -73,7 +73,7 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
-        "jestConfig": "frontend/jest.config.ts"
+        "jestConfig": "apps/frontend/jest.config.ts"
       }
     },
     "serve-static": {
@@ -82,7 +82,7 @@
       "options": {
         "buildTarget": "frontend:build",
         "port": 4200,
-        "staticFilePath": "dist/frontend/browser",
+        "staticFilePath": "dist/apps/frontend/browser",
         "spa": true
       }
     }
