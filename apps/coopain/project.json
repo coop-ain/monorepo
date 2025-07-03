@@ -1,7 +1,7 @@
 {
-  "name": "coopain",
+  "name": "backend",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "apps/coopain/src",
+  "sourceRoot": "apps/backend/src",
   "projectType": "application",
   "tags": [],
   "targets": {
@@ -23,15 +23,15 @@
       "defaultConfiguration": "development",
       "dependsOn": ["build"],
       "options": {
-        "buildTarget": "coopain:build",
+        "buildTarget": "backend:build",
         "runBuildTargetDependencies": false
       },
       "configurations": {
         "development": {
-          "buildTarget": "coopain:build:development"
+          "buildTarget": "backend:build:development"
         },
         "production": {
-          "buildTarget": "coopain:build:production"
+          "buildTarget": "backend:build:production"
         }
       }
     },
