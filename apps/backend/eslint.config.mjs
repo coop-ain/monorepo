@@ -1,10 +1,11 @@
-import baseConfig from '@base-eslint-config';
+import baseConfig from '../../eslint.config.mjs';
+import tsEslint from 'typescript-eslint';
 
 export default [
   ...baseConfig,
   {
     files: ['apps/my-fullstack-app/**/*.ts'],
-    extends: [...tseslint.configs.recommended],
+    extends: [...tsEslint.configs.recommended],
     rules: {
       '@typescript-eslint/interface-name-prefix': 'off',
       '@typescript-eslint/explicit-function-return-type': 'warn',

@@ -9,6 +9,10 @@
     "test": "nx run-many --target=test --all --parallel",
     "test:frontend": "nx test frontend",
     "test:backend": "nx test backend",
+    "lint": "npx nx run-many -t lint --parallel=3",
+    "lint:fix": "npx nx run-many -t lint --fix --parallel=3",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "prepare": "husky || true"
   },
   "private": true,
@@ -34,6 +38,7 @@
     "@angular-devkit/core": "~20.0.0",
     "@angular-devkit/schematics": "~20.0.0",
     "@angular-eslint/eslint-plugin": "^20.1.1",
+    "@angular-eslint/eslint-plugin-template": "^20.1.1",
     "@angular-eslint/template-parser": "^20.1.1",
     "@angular/build": "~20.0.0",
     "@angular/cli": "~20.0.0",
@@ -84,5 +89,11 @@
     "typescript": "~5.8.2",
     "typescript-eslint": "^8.29.0",
     "webpack-cli": "^5.1.4"
+  },
+  "lint-staged": {
+    "*.{ts,html}": [
+      "eslint --fix",
+      "prettier --write"
+    ]
   }
 }

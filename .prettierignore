@@ -1,10 +1,37 @@
-# Add files here to ignore them from prettier formatting
-dist/
-node_modules/
-coverage/
-.angular/
-.nx/
 *.min.js
 *.min.css
-.idea/
+
+# Build outputs
+dist/
+coverage/
+.nx/
+.angular/
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Logs
+*.log
+
+# Generated files
+*.generated.*
+*.d.ts
+
+# Config files (sauf ceux que tu veux formater)
+pnpm-lock.yaml
+package-lock.json
+.prettierrc
+eslint.config.mjs
+apps/**/eslint.config.mjs
+
+README.md
+*.md
+
+# IDE
 .vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
