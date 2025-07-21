@@ -1,10 +1,21 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { TestController } from '../modules/user/interfaces/controllers/test.controller';
+import { DatabaseModule } from '../shared/infrastructure/database/database.module';
+import { TestUseCase } from '../modules/user/application/use-cases/test.use-case';
 
 @Module({
-  imports: [],
-  controllers: [AppController],
-  providers: [AppService],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
+      ignoreEnvFile: process.env.NODE_ENV === 'production',
+    }),
+    DatabaseModule,
+  ],
+  controllers: [AppController, TestController],
+  providers: [AppService, TestUseCase],
 })
 export class AppModule {}
