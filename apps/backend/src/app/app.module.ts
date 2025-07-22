@@ -5,6 +5,7 @@ import { AppService } from './app.service';
 import { TestController } from '../modules/user/interfaces/controllers/test.controller';
 import { DatabaseModule } from '../shared/infrastructure/database/database.module';
 import { TestUseCase } from '../modules/user/application/use-cases/test.use-case';
+import { IGDBModule } from '../shared/infrastructure/external/igdb/igdb.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { TestUseCase } from '../modules/user/application/use-cases/test.use-case
       ignoreEnvFile: process.env.NODE_ENV === 'production',
     }),
     DatabaseModule,
+    IGDBModule,
   ],
   controllers: [AppController, TestController],
   providers: [AppService, TestUseCase],

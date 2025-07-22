@@ -22,13 +22,15 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky || true",
-    "docker:dev": "docker-compose --env-file .env.development -f docker-compose.dev.yml",
+    "docker:dev": "docker-compose --env-file .env.development -f docker-compose.dev.yml up",
     "docker:test": "docker-compose -f docker-compose.test.yml up --abort-on-container-exit",
     "docker:build": "docker build -t coopain-backend -f apps/backend/Dockerfile .",
     "db:generate": "cross-env NODE_ENV=development prisma generate --schema=apps/backend/src/shared/infrastructure/database/postgresql/prisma/schema.prisma",
     "db:push": "cross-env NODE_ENV=development prisma db push --schema=apps/backend/src/shared/infrastructure/database/postgresql/prisma/schema.prisma",
     "db:migrate": "cross-env NODE_ENV=development prisma migrate dev --schema=apps/backend/src/shared/infrastructure/database/postgresql/prisma/schema.prisma",
-    "db:studio": "cross-env NODE_ENV=development prisma studio --schema=apps/backend/src/shared/infrastructure/database/postgresql/prisma/schema.prisma"
+    "db:studio": "cross-env NODE_ENV=development prisma studio --schema=apps/backend/src/shared/infrastructure/database/postgresql/prisma/schema.prisma",
+    "db:reset": "prisma migrate reset --force",
+    "db:seed": "tsx apps/backend/src/infrastructure/database/seed.ts"
   },
   "private": true,
   "dependencies": {
@@ -39,6 +41,7 @@
     "@angular/platform-browser": "~20.0.0",
     "@angular/platform-browser-dynamic": "~20.0.0",
     "@angular/router": "~20.0.0",
+    "@nestjs/axios": "^4.0.1",
     "@nestjs/common": "^11.0.0",
     "@nestjs/config": "^4.0.2",
     "@nestjs/core": "^11.0.0",

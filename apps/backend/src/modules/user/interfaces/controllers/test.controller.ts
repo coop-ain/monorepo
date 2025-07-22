@@ -1,7 +1,8 @@
-import { Body, Controller, Logger, Post } from '@nestjs/common';
+import { Body, Controller, Get, Logger, Param, Post } from '@nestjs/common';
 import { TestUseCase } from '../../application/use-cases/test.use-case';
 import { ApiProperty, ApiTags } from '@nestjs/swagger';
-import { IsString, IsNotEmpty } from 'class-validator';
+import { IsNotEmpty, IsString } from 'class-validator';
+import { IGDBService } from '../../../../shared/infrastructure/external/igdb/igdb.service';
 
 export class CreateCodeDto {
   @ApiProperty({
@@ -27,7 +28,10 @@ export class CodeResponseDto {
 export class TestController {
   private readonly logger = new Logger(TestController.name);
 
-  constructor(private readonly testUseCase: TestUseCase) {}
+  constructor(
+    private readonly testUseCase: TestUseCase,
+    private readonly igdbService: IGDBService
+  ) {}
 
   @Post()
   async createCode(@Body() code: CreateCodeDto): Promise<CodeResponseDto> {
@@ -36,5 +40,23 @@ export class TestController {
     } catch (error) {
       this.logger.error(error);
     }
+  }
+
+  @Get('test-igdb/:search')
+  async testIGDB(@Param('search') search: string) {
+    try {
+      return await this.igdbService.searchGames({
+        search: search,
+        limit: 2,
+      });
+    } catch (error) {
+      return { error: error.message };
+    }
+  }
+
+  @Get('igdb/:id')
+  async testIGDBById(@Param('id') id: string) {
+    const igdbId = parseInt(id, 10);
+    return this.igdbService.getGameById(igdbId);
   }
 }
