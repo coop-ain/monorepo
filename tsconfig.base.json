@@ -16,7 +16,9 @@
     "paths": {
       "@base-eslint-config": ["./eslint.config.mjs"],
       "@root/*": ["./*"],
-      "@shared": ["shared/src/index.ts"]
+      "@shared": ["shared/src/index.ts"],
+      "@backend/*": ["apps/backend/*"],
+      "@frontend/*": ["apps/frontend/*"]
     }
   },
   "exclude": ["node_modules", "tmp"]

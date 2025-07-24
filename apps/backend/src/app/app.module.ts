@@ -6,6 +6,8 @@ import { TestController } from '../modules/user/interfaces/controllers/test.cont
 import { DatabaseModule } from '../shared/infrastructure/database/database.module';
 import { TestUseCase } from '../modules/user/application/use-cases/test.use-case';
 import { IGDBModule } from '../shared/infrastructure/external/igdb/igdb.module';
+import { SearchGameUseCase } from '../modules/game/application/use-cases/search-game.use-case';
+import { GameController } from '../modules/game/interface/controllers/game.controller';
 
 @Module({
   imports: [
@@ -17,7 +19,7 @@ import { IGDBModule } from '../shared/infrastructure/external/igdb/igdb.module';
     DatabaseModule,
     IGDBModule,
   ],
-  controllers: [AppController, TestController],
-  providers: [AppService, TestUseCase],
+  controllers: [AppController, TestController, GameController],
+  providers: [AppService, TestUseCase, SearchGameUseCase],
 })
 export class AppModule {}

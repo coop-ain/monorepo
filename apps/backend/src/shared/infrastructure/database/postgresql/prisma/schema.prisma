@@ -1,166 +1,90 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+// https://github.com/prisma/prisma/releases/tag/6.12.0
 
 generator client {
-  provider = "prisma-client-js"
-  previewFeatures = ["tracing", "metrics"] // Nouvelles features Prisma 6
+  provider               = "prisma-client"
+  output                 = "./generated/prisma"
+  runtime                = "nodejs"
+  moduleFormat           = "esm"
+  generatedFileExtension = "ts"
+  importFileExtension    = "ts"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  url      = env("POSTGRES_URL")
 }
 
 //=================================
 // 🎮 GAMING MODELS
 //=================================
 model Game {
-  id                 Int            @id @default(autoincrement())
-  name               String
-  slug               String?        // Nouveau: slug pour URLs SEO-friendly
-  backgroundImage    String?        @map("background_image")
-  coverUrlAdditional String?        @map("cover_url_additional")
-  igdbId             Int?           @unique @map("igdb_id")
-  metacritic         Int?
-  releaseDate        DateTime?      @map("release_date")
-  platforms          String[]       // Array de plateformes
-  genres             String[]       // Array de genres
-  isActive           Boolean        @default(true) @map("is_active")
-  createdAt          DateTime       @default(now()) @map("created_at")
-  updatedAt          DateTime       @updatedAt @map("updated_at")
+  id     String @id @default(cuid())
+  igdbId Int    @unique
+
+  // Informations de base
+  name      String
+  slug      String   @unique
+  storyline String?
+  summary   String?
+  genres    String[]
+  platforms String[]
+
+  // Dates et statistiques
+  firstReleaseDate Int?
+  hypes            Int?
+
+  // Ratings
+  totalRating      Float?
+  totalRatingCount Int?
+
+  // Images IGDB
+  coverUrl String?
 
   // Relations
-  announcements      Announcement[]
-  followers          GameUser[]
+  alternativeNames String[]
+  artworkUrls      String[]
 
-  // Index pour performances
-  @@index([rawgId])
-  @@index([igdbId])
-  @@index([isActive])
-  @@index([metacritic])
+  // Métadonnées
+  createdAt Int
+  updatedAt Int
+
   @@map("games")
 }
 
-//=================================
-// 👤 USER MODELS
-//=================================
-model User {
-  id                String           @id @default(cuid()) // cuid() plus sécurisé que uuid()
-  discordId         String           @unique @map("discord_id")
-  username          String
-  displayName       String?          @map("display_name")
-  discriminator     String?          // Discord deprecie ça
-  avatar            String?
-  email             String?
-  locale            String?          // Pour i18n
-  timezone          String?          // Fuseau horaire utilisateur
-  isVerified        Boolean          @default(false) @map("is_verified")
-  isBanned          Boolean          @default(false) @map("is_banned")
-  lastLoginAt       DateTime?        @map("last_login_at")
-  createdAt         DateTime         @default(now()) @map("created_at")
-  updatedAt         DateTime         @updatedAt @map("updated_at")
-
-  // Relations
-  announcements     Announcement[]
-  gameFollows       GameUser[]
-  announcementJoins AnnouncementUser[]
-  profile           UserProfile?     // Relation 1:1
-
-  @@index([discordId])
-  @@index([isVerified])
-  @@index([isBanned])
-  @@map("users")
-}
-
-model UserProfile {
-  id                String           @id @default(cuid())
-  userId            String           @unique @map("user_id")
-  bio               String?
-  favoriteGames     String[]         @map("favorite_games")
-  preferredLanguages String[]        @map("preferred_languages")
-  availableHours    Json?            @map("available_hours") // Structure JSON pour horaires
-  discordServerId   String?          @map("discord_server_id")
-  isPublic          Boolean          @default(true) @map("is_public")
-  createdAt         DateTime         @default(now()) @map("created_at")
-  updatedAt         DateTime         @updatedAt @map("updated_at")
-
-  // Relation vers User
-  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map("user_profiles")
-}
-
-//=================================
-// 📢 ANNOUNCEMENT MODELS
-//=================================
-model Announcement {
-  id                Int                @id @default(autoincrement())
-  title             String
-  description       String
-  gameId            Int                @map("game_id")
-  authorId          String             @map("author_id")
-  maxPlayers        Int                @map("max_players")
-  currentPlayers    Int                @default(1) @map("current_players")
-  scheduledFor      DateTime?          @map("scheduled_for")
-  expiresAt         DateTime?          @map("expires_at") // Nouveau: expiration auto
-  status            AnnouncementStatus @default(OPEN)
-  requirements      Json?              // Requirements flexibles en JSON
-  tags              AnnouncementTag[]  // Tags pour recherche
-  isPublic          Boolean            @default(true) @map("is_public")
-  allowAutoJoin     Boolean            @default(false) @map("allow_auto_join")
-  createdAt         DateTime           @default(now()) @map("created_at")
-  updatedAt         DateTime           @updatedAt @map("updated_at")
-
-  // Relations
-  game              Game               @relation(fields: [gameId], references: [id], onDelete: Cascade)
-  author            User               @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  participants      AnnouncementUser[]
-
-  @@index([gameId])
-  @@index([authorId])
-  @@index([status])
-  @@index([scheduledFor])
-  @@index([isPublic])
-  @@map("announcements")
-}
-
-//=================================
-// 🔗 JUNCTION TABLES
-//=================================
-model GameUser {
-  gameIgdbId      Int      @map("game_igdb_id")
-  userId            String   @map("user_id")
-  followedAt        DateTime @default(now()) @map("followed_at")
-  notificationsEnabled Boolean @default(true) @map("notifications_enabled")
-
-  // Relations avec onDelete Cascade
-  game              Game     @relation(fields: [gameIgdbId], references: [igdbId], onDelete: Cascade)
-  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@id([gameIgdbId, userId])
-  @@map("game_users")
-}
-
-model AnnouncementUser {
-  announcementId    Int      @map("announcement_id")
-  userId            String   @map("user_id")
-  joinedAt          DateTime @default(now()) @map("joined_at")
-  role              ParticipantRole @default(MEMBER)
-  status            ParticipantStatus @default(PENDING)
-
-  // Relations avec onDelete Cascade
-  announcement      Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
-  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@id([announcementId, userId])
-  @@map("announcement_users")
-}
+// model GameAlternativeName {
+//   id     String @id @default(cuid())
+//   name   String
+//   gameId String
+//   game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+//
+//   @@map("game_alternative_names")
+// }
+//
+// model GameArtwork {
+//   id     String @id @default(cuid())
+//   url    String
+//   gameId String
+//   game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+//
+//   @@map("game_artworks")
+// }
 
 //=================================
 // 📊 ENUMS
 //=================================
+enum PlatformType {
+  PC
+  MAC
+  PLAYSTATION_4
+  XBOX_ONE
+  NINTENDO_SWITCH
+  PLAYSTATION_5
+  XBOX_SERIES
+  NINTENDO_SWITCH_2
+
+  @@map("platform_types")
+}
+
 enum AnnouncementStatus {
   OPEN
   FULL
@@ -168,7 +92,7 @@ enum AnnouncementStatus {
   CANCELLED
 }
 
-enum AnnouncementTag{
+enum AnnouncementTag {
   PVP
   PVE
   RP
@@ -184,12 +108,6 @@ enum AnnouncementTag{
   MIC_REQUIRED
   STREAMER_MODE
   CHILL
-}
-
-enum ParticipantRole {
-  MEMBER
-  MODERATOR
-  LEADER
 }
 
 enum ParticipantStatus {

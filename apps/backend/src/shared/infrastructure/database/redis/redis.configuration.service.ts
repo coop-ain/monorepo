@@ -22,44 +22,6 @@ export class RedisConfigurationService implements OnModuleInit, OnModuleDestroy 
     await this.disconnect();
   }
 
-  private createRedisClient(config: RedisConfig): RedisClientType {
-    const url =
-      config.url ||
-      `redis://${config.password ? `:${config.password}@` : ''}${config.host || 'localhost'}:${
-        config.port || 6379
-      }`;
-
-    const baseOptions = { url };
-    let client: RedisClientType;
-    if (config.tls) {
-      return createClient({
-        ...baseOptions,
-        socket: {
-          tls: true,
-          rejectUnauthorized: false,
-        } as any,
-      });
-    } else {
-      client = createClient(baseOptions);
-    }
-
-    client.on('error', err => {
-      this.logger.error('Erreur Redis:', err);
-    });
-
-    client.on('connect', () => {
-      this.isConnected = true;
-      this.logger.debug('Connexion Redis établie');
-    });
-
-    client.on('disconnect', () => {
-      this.isConnected = false;
-      this.logger.debug('Connexion Redis perdue');
-    });
-
-    return client;
-  }
-
   async connect(): Promise<void> {
     if (!this.isConnected) {
       await this.client.connect();
@@ -91,9 +53,7 @@ export class RedisConfigurationService implements OnModuleInit, OnModuleDestroy 
 
   async get(key: string): Promise<string | null> {
     await this.connect();
-    const result = await this.client.get(key);
-    if (result === null) return null;
-    return typeof result === 'string' ? result : result.toString();
+    return await this.client.get(key);
   }
 
   /**
@@ -106,9 +66,51 @@ export class RedisConfigurationService implements OnModuleInit, OnModuleDestroy 
     return result === 1;
   }
 
+  async expire(key: string, expireSeconds: number): Promise<void> {
+    await this.connect();
+    await this.client.expire(key, expireSeconds);
+  }
+
   async delete(key: string): Promise<boolean> {
     await this.connect();
     const result = await this.client.del(key);
     return result === 1;
+  }
+
+  private createRedisClient(config: RedisConfig): RedisClientType {
+    const authPart = config.password ? `:${config.password}@` : '';
+    const host = config.host || 'localhost';
+    const port = config.port || 6379;
+    const url = config.url || `redis://${authPart}${host}:${port}`;
+
+    const baseOptions = { url };
+    let client: RedisClientType;
+    if (config.tls) {
+      return createClient({
+        ...baseOptions,
+        socket: {
+          tls: true,
+          rejectUnauthorized: false,
+        } as any,
+      });
+    } else {
+      client = createClient(baseOptions);
+    }
+
+    client.on('error', err => {
+      this.logger.error('Erreur Redis:', err);
+    });
+
+    client.on('connect', () => {
+      this.isConnected = true;
+      this.logger.debug('Connexion Redis établie');
+    });
+
+    client.on('disconnect', () => {
+      this.isConnected = false;
+      this.logger.debug('Connexion Redis perdue');
+    });
+
+    return client;
   }
 }

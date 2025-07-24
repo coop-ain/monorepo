@@ -6,6 +6,8 @@ import { firstValueFrom } from 'rxjs';
 export interface IGDBGame {
   id: number;
   name: string;
+  created_at?: number;
+  updated_at?: number;
   slug?: string;
   storyline?: string;
   summary?: string;
@@ -51,7 +53,10 @@ export interface IGDBGame {
 
 type IGDBSearchMultiResponse = [
   { name: 'Count of Games found'; count: number },
-  { name: 'Game Search'; result: IGDBGame[] }
+  {
+    name: 'Game Search';
+    result: IGDBGame[];
+  }
 ];
 
 export interface IGDBSearchMappedResponse {
@@ -69,7 +74,7 @@ export interface IGDBSearchMappedResponse {
 export interface IGDBSearchParams {
   //https://api-docs.igdb.com/#pagination
   search: string;
-  //max limit is 500
+  //the max limit is 500
   limit?: number;
   offset?: number;
 }
@@ -131,7 +136,7 @@ export class IGDBService {
     }
   }
 
-  private addImagesUrlToGames(games: IGDBGame[]): IGDBGame[] {
+  public addImagesUrlToGames(games: IGDBGame[]): IGDBGame[] {
     if (!games) return [];
     return games.map(game => ({
       ...game,
@@ -159,6 +164,7 @@ export class IGDBService {
 
   private getGameFields(): string {
     return `name,slug,storyline,summary,first_release_date,hypes,
+      created_at,updated_at,
       alternative_names.name,
       rating,rating_count,
       total_rating, total_rating_count,
@@ -169,14 +175,14 @@ export class IGDBService {
   }
 
   private getGamePlatforms(): string {
-    //  6 : PC (Microsoft Windows)
-    //  14  : Mac
-    //  48  : PlayStation 4
-    //  49  : Xbox One
-    //  130 : Nintendo Switch
-    //  167 : PlayStation 5
-    //  169 : Xbox Series X|S
-    //  508 : Nintendo Switch 2
+    //  6: PC (Microsoft Windows)
+    //  14: Mac
+    //  48: PlayStation 4
+    //  49: Xbox One
+    //  130: Nintendo Switch
+    //  167: PlayStation 5
+    //  169: Xbox Series X|S
+    //  508: Nintendo Switch 2
     return `(167,48,130,6,49,169,14,508)`;
   }
 
