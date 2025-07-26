@@ -2,6 +2,7 @@ import { IGameRepository } from '../../../../../modules/game/domain/ports/game.r
 import { Injectable } from '@nestjs/common';
 import { PrismaClient } from '../prisma/generated/prisma/client';
 import { Game } from '../../../../../modules/game/domain/entities/game.entity';
+import { GameModel } from '../prisma/generated/prisma/models/Game';
 
 export const POSTGRES_GAME_REPOSITORY = Symbol('POSTGRES_GAME_REPOSITORY');
 
@@ -81,19 +82,19 @@ export class PrismaGameRepository implements IGameRepository {
     await this.prisma.game.delete({ where: { id } });
   }
 
-  private toDomain(gameData: any): Game {
+  private toDomain(gameData: GameModel): Game {
     return new Game(
       gameData.id,
       gameData.igdbId,
       gameData.name,
       gameData.slug,
+      gameData.coverUrl,
       gameData.storyline,
       gameData.summary,
       gameData.firstReleaseDate,
       gameData.hypes,
       gameData.totalRating,
       gameData.totalRatingCount,
-      gameData.coverUrl,
       gameData.alternativeNames || [],
       gameData.genres || [],
       gameData.platforms || [],

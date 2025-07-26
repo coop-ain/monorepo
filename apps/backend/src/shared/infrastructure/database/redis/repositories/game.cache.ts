@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { RedisConfigurationService } from '../redis.configuration.service';
 import { Game } from '../../../../../modules/game/domain/entities/game.entity';
 import { CACHE_TTL } from '../../../../config/cache.config';
@@ -27,6 +27,8 @@ export const REDIS_GAME_CACHE = Symbol('REDIS_GAME_CACHE');
 
 @Injectable()
 export class GameCache {
+  private readonly logger = new Logger(GameCache.name);
+
   constructor(private readonly redis: RedisConfigurationService) {}
 
   async setGameSearch(query: string, games: Game[]): Promise<void> {
@@ -34,7 +36,7 @@ export class GameCache {
       const serialized = games.map(this.serializeGame);
       await this.redis.set(`game:search:${query}`, JSON.stringify(serialized), CACHE_TTL.NEW);
     } catch (error) {
-      console.error(`Erreur lors de la sauvegarde de la recherche ${query}:`, error);
+      this.logger.error(`Erreur lors de la sauvegarde de la recherche ${query}:`, error);
     }
   }
 

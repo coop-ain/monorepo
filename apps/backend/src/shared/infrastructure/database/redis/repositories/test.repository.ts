@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { RedisConfigurationService } from '../redis.configuration.service';
 import { ITestRepository } from '../../../../../modules/user/domain/ports/test.repository.interface';
 
@@ -6,6 +6,8 @@ export const REDIS_TEST_REPOSITORY = Symbol('REDIS_TEST_REPOSITORY');
 
 @Injectable()
 export class RedisTestRepository implements ITestRepository {
+  private readonly logger = new Logger(RedisTestRepository.name);
+
   constructor(private readonly redisService: RedisConfigurationService) {}
 
   async setCode(code: string, isExisting = false): Promise<boolean> {
@@ -15,7 +17,7 @@ export class RedisTestRepository implements ITestRepository {
       await this.redisService.set(`code:${code}`, 'created', expirationSeconds);
       return true;
     } catch (error) {
-      console.error(`Erreur lors de la réservation du code ${code}:`, error);
+      this.logger.error(`Erreur lors de la réservation du code ${code}:`, error);
       return false;
     }
   }
@@ -24,7 +26,7 @@ export class RedisTestRepository implements ITestRepository {
     try {
       return await this.redisService.exists(`code:${code}`);
     } catch (error) {
-      console.error(`Erreur lors de la vérification du code ${code}:`, error);
+      this.logger.error(`Erreur lors de la vérification du code ${code}:`, error);
       return true; // En cas d'erreur, considérer que le code est réservé par précaution
     }
   }

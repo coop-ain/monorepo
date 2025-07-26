@@ -3,6 +3,7 @@ import { Controller, Get, Query } from '@nestjs/common';
 import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { SearchGameUseCase } from '../../application/use-cases/search-game.use-case';
 import { GameDto } from '../../../../shared/application/dto/game/game.dto';
+import { Game } from '../../domain/entities/game.entity';
 
 @ApiTags('games')
 @Controller('games')
@@ -29,7 +30,7 @@ export class GameController {
     return games.map(this.toDto);
   }
 
-  private toDto(game: any): GameDto {
+  private toDto(game: Game): GameDto {
     return {
       id: game.id,
       igdbId: game.igdbId,
