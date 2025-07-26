@@ -914,7 +914,7 @@ nx g &#64;nx/angular:component ui/src/lib/button</pre>
 })
 export class NxWelcome {
   private apiUrl = env.apiUrl;
-  data = resource({
+  public data = resource({
     loader: () => {
       return fetch(`${this.apiUrl}/test/text`).then(result => result.text());
     },

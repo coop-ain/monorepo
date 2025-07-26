@@ -1,0 +1,118 @@
+// https://github.com/prisma/prisma/releases/tag/6.12.0
+
+generator client {
+  provider               = "prisma-client"
+  output                 = "./generated/prisma"
+  runtime                = "nodejs"
+  moduleFormat           = "esm"
+  generatedFileExtension = "ts"
+  importFileExtension    = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("POSTGRES_URL")
+}
+
+//=================================
+// 🎮 GAMING MODELS
+//=================================
+model Game {
+  id     String @id @default(cuid())
+  igdbId Int    @unique
+
+  // Informations de base
+  name      String
+  slug      String   @unique
+  storyline String?
+  summary   String?
+  genres    String[]
+  platforms String[]
+
+  // Dates et statistiques
+  firstReleaseDate Int?
+  hypes            Int?
+
+  // Ratings
+  totalRating      Float?
+  totalRatingCount Int?
+
+  // Images IGDB
+  coverUrl String?
+
+  // Relations
+  alternativeNames String[]
+  artworkUrls      String[]
+
+  // Métadonnées
+  createdAt Int
+  updatedAt Int
+
+  @@map("games")
+}
+
+// model GameAlternativeName {
+//   id     String @id @default(cuid())
+//   name   String
+//   gameId String
+//   game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+//
+//   @@map("game_alternative_names")
+// }
+//
+// model GameArtwork {
+//   id     String @id @default(cuid())
+//   url    String
+//   gameId String
+//   game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+//
+//   @@map("game_artworks")
+// }
+
+//=================================
+// 📊 ENUMS
+//=================================
+enum PlatformType {
+  PC
+  MAC
+  PLAYSTATION_4
+  XBOX_ONE
+  NINTENDO_SWITCH
+  PLAYSTATION_5
+  XBOX_SERIES
+  NINTENDO_SWITCH_2
+
+  @@map("platform_types")
+}
+
+enum AnnouncementStatus {
+  OPEN
+  FULL
+  CLOSED
+  CANCELLED
+}
+
+enum AnnouncementTag {
+  PVP
+  PVE
+  RP
+  RANKED
+  SPEEDRUN
+  CASUAL
+  COMPETITIVE
+  BEGINNERS
+  EXPERIENCED
+  TRY_HARD
+  COACHING_WELCOME
+  COMPLETIONIST
+  MIC_REQUIRED
+  STREAMER_MODE
+  CHILL
+}
+
+enum ParticipantStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  KICKED
+}

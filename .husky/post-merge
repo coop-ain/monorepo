@@ -1,6 +1,13 @@
 #!/bin/sh
-# Vérifie si package.json ou package-lock.json ont changé
-if git diff HEAD@{1} --name-only | grep -E "(package\.json|package-lock\.json)"; then
-  echo "📦 Dependencies changed, running npm ci..."
-  npm ci
+
+# Vérifier si les dépendances ont changé
+if git diff HEAD@{1} --name-only | grep -E "(package\.json|pnpm-lock\.yaml)"; then
+  echo "📦 Dependencies changed, updating..."
+
+  pnpm install --frozen-lockfile
+
+  echo "🔄 Clearing Nx cache..."
+  npx nx reset
+
+  echo "✅ Dependencies updated successfully!"
 fi

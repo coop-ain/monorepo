@@ -20,9 +20,14 @@ RUN npm install -g pnpm
 
 COPY package*.json pnpm-lock.yaml ./
 
+ENV HUSKY=0
+
 RUN pnpm install --frozen-lockfile --prod
 
 COPY --from=builder /app/dist/apps/backend ./
 
+ENV NODE_ENV=production
+ENV PORT=3000
+
 EXPOSE 3000
-CMD ["node", "main.js"]
+CMD ["pnpm", "start:prod"]

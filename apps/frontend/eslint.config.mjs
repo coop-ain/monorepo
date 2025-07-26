@@ -1,5 +1,7 @@
 import nx from '@nx/eslint-plugin';
-import baseConfig from '@base-eslint-config';
+import baseConfig from '../../eslint.config.mjs';
+import tsEslint from 'typescript-eslint';
+import angular from 'angular-eslint';
 
 export default [
   ...baseConfig,
@@ -7,10 +9,15 @@ export default [
   ...nx.configs['flat/angular-template'],
   {
     files: ['**/*.ts'],
-    extends: [
-      ...tseslint.configs.recommended,
-      ...angular.configs.tsRecommended,
-    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    ...tsEslint.configs.recommendedTypeChecked[0],
+    ...tsEslint.configs.stylisticTypeChecked[0],
+    processor: angular.processInlineTemplates,
     rules: {
       '@angular-eslint/directive-selector': [
         'error',
@@ -38,7 +45,8 @@ export default [
   },
   {
     files: ['**/*.html'],
-    extends: [...angular.configs.templateRecommended],
+    ...angular.configs.templateRecommended[0],
+    ...angular.configs.templateAccessibility[0],
     rules: {
       '@angular-eslint/template/click-events-have-key-events': 'error',
       '@angular-eslint/template/mouse-events-have-key-events': 'error',

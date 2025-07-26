@@ -44,3 +44,12 @@ Thumbs.db
 .github/instructions/nx.instructions.md
 
 .angular
+
+/generated/prisma
+
+.env
+.env.*
+!.env.example
+
+# Prisma generated files
+**/generated/

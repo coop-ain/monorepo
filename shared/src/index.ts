@@ -1,1 +1,2 @@
-export * from './lib/shared';
+// 📝 DTOs example
+// export * from './lib/dto/user/user.dto';
