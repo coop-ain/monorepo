@@ -274,7 +274,7 @@ export class IGDBService {
 
   private async makeRequest(endpoint: string, query: string): Promise<any> {
     await this.ensureValidToken();
-
+    console.log(query);
     const response = await firstValueFrom(
       this.httpService.post(`${this.baseUrl}${endpoint}`, query, {
         headers: {
