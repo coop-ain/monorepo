@@ -1,2 +1,13 @@
 #!/bin/sh
+# Vérifier si le lockfile est synchronisé avec package.json
+if ! pnpm install --frozen-lockfile --dry-run &>/dev/null; then
+  echo "❌ pnpm-lock.yaml is not synchronized with package.json"
+  echo "🔧 Running pnpm install to fix lockfile..."
+  pnpm install
+
+  # Ajouter le lockfile mis à jour au commit
+  git add pnpm-lock.yaml
+  echo "✅ Lockfile updated and staged for commit"
+fi
+
 npx lint-staged

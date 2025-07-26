@@ -11,9 +11,3 @@ if git diff HEAD@{1} --name-only | grep -E "(package\.json|pnpm-lock\.yaml)"; th
 
   echo "✅ Dependencies updated successfully!"
 fi
-
-# Vérifier si des migrations DB ont été ajoutées
-if git diff HEAD@{1} --name-only | grep -E "apps/backend/src/migrations/.*\.ts$"; then
-  echo "🗃️ New migrations detected!"
-  echo "💡 Don't forget to run: pnpm run migration:run"
-fi
