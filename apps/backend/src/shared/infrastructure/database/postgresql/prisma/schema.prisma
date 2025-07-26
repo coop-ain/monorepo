@@ -70,6 +70,33 @@ model Game {
 // }
 
 //=================================
+// 👤 USER MODELS
+//=================================
+model User {
+  id        String @id @default(cuid())
+  discordId String @unique
+
+  // Discord info
+  username      String
+  globalName    String? // Display name (nouveau système Discord)
+  discriminator String? // Legacy, (ancien système le fameux #8534)
+  avatar        String?
+  email         String?
+
+  //Coopain info
+  description String? @default("")
+  isStreamer  Boolean @default(false)
+
+  createdAt Int @default(dbgenerated("extract(epoch from now())::int"))
+  updatedAt Int @default(dbgenerated("extract(epoch from now())::int"))
+
+  // relations
+
+  @@index([discordId])
+  @@map("users")
+}
+
+//=================================
 // 📊 ENUMS
 //=================================
 enum PlatformType {
