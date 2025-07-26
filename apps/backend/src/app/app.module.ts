@@ -7,7 +7,7 @@ import { DatabaseModule } from '../shared/infrastructure/database/database.modul
 import { TestUseCase } from '../modules/user/application/use-cases/test.use-case';
 import { IGDBModule } from '../shared/infrastructure/external/igdb/igdb.module';
 import { SearchGameUseCase } from '../modules/game/application/use-cases/search-game.use-case';
-import { GameController } from '../modules/game/interface/controllers/game.controller';
+import { GameController } from '../modules/game/interfaces/controllers/game.controller';
 
 @Module({
   imports: [

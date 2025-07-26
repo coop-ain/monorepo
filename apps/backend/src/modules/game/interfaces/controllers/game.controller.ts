@@ -2,7 +2,7 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { SearchGameUseCase } from '../../application/use-cases/search-game.use-case';
-import { GameDto } from '../../../../shared/application/dto/game/game.dto';
+import { GameDto } from '../../application/dtos/game.dto';
 import { Game } from '../../domain/entities/game.entity';
 
 @ApiTags('games')
