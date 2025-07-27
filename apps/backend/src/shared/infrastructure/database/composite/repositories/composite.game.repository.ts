@@ -2,15 +2,20 @@ import { IGameRepository } from '../../../../../modules/game/domain/ports/game.r
 import { Inject, Injectable } from '@nestjs/common';
 import { GameCache, REDIS_GAME_CACHE } from '../../redis/repositories/game.cache';
 import { IGDBService } from '../../../external/igdb/igdb.service';
-import { POSTGRES_GAME_REPOSITORY } from '../../postgresql/repositories/game.repository';
+import {
+  POSTGRES_GAME_REPOSITORY,
+  PrismaGameRepository,
+} from '../../postgresql/repositories/game.repository';
 import { Game } from '../../../../../modules/game/domain/entities/game.entity';
 import { IgdbGameMapper } from '../../../mappers/igdb-game.mapper';
+import { PaginationResponseDto } from '@shared/src/lib/dto/pagination-response.dto';
+import { GameSearchDto } from '../../../../../modules/game/application/dtos/game-search.dto';
 
 @Injectable()
 export class CompositeGameRepository implements IGameRepository {
   constructor(
     @Inject(REDIS_GAME_CACHE) private readonly redis: GameCache,
-    @Inject(POSTGRES_GAME_REPOSITORY) private readonly postgres: IGameRepository,
+    @Inject(POSTGRES_GAME_REPOSITORY) private readonly postgres: PrismaGameRepository,
     private readonly igdbService: IGDBService
   ) {}
 
@@ -22,32 +27,48 @@ export class CompositeGameRepository implements IGameRepository {
     return await this.postgres.save(IgdbGameMapper.toDomain(igdbGame));
   }
 
-  async search(query: string): Promise<Game[]> {
+  async search(query: GameSearchDto): Promise<PaginationResponseDto<Game>> {
+    let games: PaginationResponseDto<Game> = new PaginationResponseDto<Game>();
+
     // 1. Check Redis cache
-    const cached = await this.redis.getGameSearch(`search:${query}`);
-    if (cached) return cached;
-
-    // 2. Check PostgreSQL
-    const games = await this.postgres.search(query);
-
-    // 3. Fallback to IGDB if insufficient results
-    if (games.length === 0) {
-      const igdbSearchParams = { search: query };
-      const igdbGames = await this.igdbService.searchGames(igdbSearchParams);
-      if (igdbGames.games.length != 0) {
-        for (const igdbGame of igdbGames.games) {
-          const savedGame = await this.postgres.save(IgdbGameMapper.toDomain(igdbGame));
-          games.push(savedGame);
-        }
-      }
+    const cached = await this.redis.getGameSearch(`${this.buildCacheKey(query)}`);
+    if (cached) {
+      return cached;
     }
 
-    await this.redis.setGameSearch(`${query}`, games);
+    // 2. Check PostgreSQL
+    const postgresGames = await this.postgres.search(query);
+
+    // 3. Fallback to IGDB if insufficient results
+    if (postgresGames.data.length === 0 || postgresGames.data.length < query.limit) {
+      const igdbSearchParams = { search: query.search, limit: query.limit, offset: query.offset };
+      const igdbGames = await this.igdbService.searchGames(igdbSearchParams);
+      if (igdbGames.data.length != 0) {
+        games = IgdbGameMapper.toPaginatedDomain(igdbGames);
+        for (const newGame of games.data) {
+          await this.postgres.save(newGame);
+        }
+      }
+    } else {
+      games = postgresGames;
+    }
+
+    await this.redis.setGameSearch(`${this.buildCacheKey(query)}`, games);
 
     return games;
   }
 
   async save(game: Game): Promise<Game> {
     return await this.postgres.save(game);
+  }
+
+  private buildCacheKey(query: GameSearchDto): string {
+    const keyObject = {
+      search: query.search?.toLowerCase().trim(),
+      limit: query.limit,
+      offset: query.offset,
+    };
+
+    return JSON.stringify(keyObject);
   }
 }

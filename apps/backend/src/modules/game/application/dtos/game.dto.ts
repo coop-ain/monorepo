@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Game } from '../../domain/entities/game.entity';
 
 export class GameDto {
   @ApiProperty({
@@ -47,7 +48,7 @@ export class GameDto {
     description: 'First release date',
     example: '2015-05-19T00:00:00.000Z',
   })
-  firstReleaseDate?: string;
+  firstReleaseDate?: number;
 
   @ApiPropertyOptional({
     description: 'Number of hypes',
@@ -108,11 +109,33 @@ export class GameDto {
     description: 'Creation timestamp',
     example: '2024-01-15T10:30:00.000Z',
   })
-  createdAt: string;
+  createdAt: number;
 
   @ApiProperty({
     description: 'Update timestamp',
     example: '2024-01-15T10:30:00.000Z',
   })
-  updatedAt: string;
+  updatedAt: number;
+
+  static fromEntity(game: Game): GameDto {
+    return {
+      id: game.id,
+      igdbId: game.igdbId,
+      name: game.name,
+      slug: game.slug,
+      coverUrl: game.coverUrl,
+      storyline: game.storyline,
+      summary: game.summary,
+      firstReleaseDate: game.firstReleaseDate,
+      hypes: game.hypes,
+      totalRating: game.totalRating,
+      totalRatingCount: game.totalRatingCount,
+      alternativeNames: game.alternativeNames,
+      genres: game.genres,
+      platforms: game.platforms,
+      artworkUrls: game.artworkUrls,
+      createdAt: game.createdAt,
+      updatedAt: game.updatedAt,
+    };
+  }
 }

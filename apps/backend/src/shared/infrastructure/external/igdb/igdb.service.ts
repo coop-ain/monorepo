@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
+import { PaginationResponseDto } from '@shared/src/lib/dto/pagination-response.dto';
 
 export interface IGDBGame {
   id: number;
@@ -59,18 +60,6 @@ type IGDBSearchMultiResponse = [
   }
 ];
 
-export interface IGDBSearchMappedResponse {
-  total: number;
-  games: IGDBGame[];
-  pagination: {
-    page: number;
-    limit: number;
-    offset: number;
-    totalPages: number;
-    hasMore: boolean;
-  };
-}
-
 export interface IGDBSearchParams {
   //https://api-docs.igdb.com/#pagination
   search: string;
@@ -92,10 +81,15 @@ export class IGDBService {
     private readonly configService: ConfigService
   ) {
     this.baseUrl = this.configService.get<string>('IGDB_BASE_URL');
+    this.accessToken = this.configService.get<string>('IGDB_ACCESS_TOKEN');
+    const expiresAtString = this.configService.get<string>('IGDB_TOKEN_EXPIRES_AT');
+    if (expiresAtString) {
+      this.tokenExpiresAt = new Date(expiresAtString);
+    }
   }
 
-  async searchGames(params: IGDBSearchParams): Promise<IGDBSearchMappedResponse> {
-    const { search, limit = 10, offset = 0 } = params;
+  async searchGames(params: IGDBSearchParams): Promise<PaginationResponseDto<IGDBGame>> {
+    const { search, limit = 20, offset = 0 } = params;
 
     const query = this.buildMultiSearchQuery(params);
 
@@ -110,14 +104,12 @@ export class IGDBService {
 
       return {
         total,
-        games: this.addImagesUrlToGames(response[1].result),
-        pagination: {
-          page,
-          limit,
-          offset,
-          totalPages,
-          hasMore: offset + limit < total,
-        },
+        data: this.addImagesUrlToGames(response[1].result),
+        page,
+        limit,
+        offset,
+        totalPages,
+        hasMore: offset + limit < total,
       };
     } catch (error) {
       this.logger.error(`IGDB search failed: ${error.message}`);
@@ -197,7 +189,7 @@ export class IGDBService {
   }
 
   private buildMultiSearchQuery(params: IGDBSearchParams): string {
-    const { search, limit = 10, offset = 0 } = params;
+    const { search, limit = 20, offset = 0 } = params;
     return `
       query games/count "Count of Games found" {
       where platforms = ${this.getGamePlatforms()}
