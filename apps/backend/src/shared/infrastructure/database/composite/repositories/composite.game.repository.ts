@@ -28,7 +28,7 @@ export class CompositeGameRepository implements IGameRepository {
   }
 
   async search(query: GameSearchDto): Promise<PaginationResponseDto<Game>> {
-    let games: PaginationResponseDto<Game> = new PaginationResponseDto<Game>();
+    let games: PaginationResponseDto<Game>;
 
     // 1. Check Redis cache
     const cached = await this.redis.getGameSearch(`${this.buildCacheKey(query)}`);
@@ -40,11 +40,14 @@ export class CompositeGameRepository implements IGameRepository {
     const postgresGames = await this.postgres.search(query);
 
     // 3. Fallback to IGDB if insufficient results
-    if (postgresGames.data.length === 0 || postgresGames.data.length < query.limit) {
+    if (
+      postgresGames.data.length === 0 ||
+      (query.search == '' && postgresGames.data.length < query.limit)
+    ) {
       const igdbSearchParams = { search: query.search, limit: query.limit, offset: query.offset };
       const igdbGames = await this.igdbService.searchGames(igdbSearchParams);
+      games = IgdbGameMapper.toPaginatedDomain(igdbGames);
       if (igdbGames.data.length != 0) {
-        games = IgdbGameMapper.toPaginatedDomain(igdbGames);
         for (const newGame of games.data) {
           await this.postgres.save(newGame);
         }
@@ -63,12 +66,10 @@ export class CompositeGameRepository implements IGameRepository {
   }
 
   private buildCacheKey(query: GameSearchDto): string {
-    const keyObject = {
-      search: query.search?.toLowerCase().trim(),
-      limit: query.limit,
-      offset: query.offset,
-    };
+    const search = (query.search || '').toLowerCase().trim().replace(/\s+/g, '_');
+    const limit = query.limit || 20;
+    const offset = query.offset || 0;
 
-    return JSON.stringify(keyObject);
+    return `search:${search}:limit${limit}:offset${offset}`;
   }
 }

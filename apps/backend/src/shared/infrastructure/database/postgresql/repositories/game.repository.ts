@@ -39,6 +39,7 @@ export class PrismaGameRepository {
           OR: [
             { name: { contains: searchTerm, mode: 'insensitive' as const } },
             { slug: { contains: searchTerm, mode: 'insensitive' as const } },
+            { alternativeNames: { has: searchTerm.toLowerCase() } },
           ],
         }
       : {};
