@@ -1,10 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { RedisConfigurationService } from '../../../../../../shared/infrastructure/database/redis/redis.configuration.service';
-
-export interface RefreshTokenData {
-  userId: string;
-  createdAt: number;
-}
+import { AUTH_CONFIG } from '../../../../../../shared/config/auth.config';
+import { JwtPayload } from '../../../types/jwt-payload.type';
 
 @Injectable()
 export class AuthCache {
@@ -12,26 +9,24 @@ export class AuthCache {
 
   constructor(private readonly redis: RedisConfigurationService) {}
 
-  async saveRefreshToken(token: string, userId: string, ttlSeconds: number): Promise<void> {
+  async saveRefreshToken(token: string, userPayload: JwtPayload): Promise<void> {
     try {
-      const data: RefreshTokenData = {
-        userId,
-        createdAt: Date.now(),
-      };
-
-      await this.redis.set(`refresh:${token}`, JSON.stringify(data), ttlSeconds);
-      await this.redis.addToSet(`user:${userId}:tokens`, token);
-
-      this.logger.debug(`Refresh token saved for user ${userId}`);
+      await this.redis.set(
+        `refresh:${token}`,
+        JSON.stringify(userPayload),
+        AUTH_CONFIG.REFRESH_TOKEN_TTL_SECONDS
+      );
+      this.logger.debug(`Refresh token saved for user ${userPayload.sub}`);
     } catch (error) {
-      this.logger.error(`Error saving refresh token for user ${userId}:`, error);
+      this.logger.error(`Error saving refresh token for user ${userPayload.sub}:`, error);
       throw error;
     }
   }
 
-  async getRefreshToken(token: string): Promise<RefreshTokenData | null> {
+  async getRefreshToken(token: string): Promise<JwtPayload | null> {
     try {
       const data = await this.redis.get(`refresh:${token}`);
+      if (!data) throw new Error('Refresh token not found or revoked');
       return data ? JSON.parse(data) : null;
     } catch (error) {
       this.logger.error(`Error retrieving refresh token:`, error);
@@ -42,14 +37,10 @@ export class AuthCache {
   async deleteRefreshToken(token: string): Promise<void> {
     try {
       const tokenData = await this.getRefreshToken(token);
-
-      await this.redis.delete(`refresh:${token}`);
-
       if (tokenData) {
-        await this.redis.removeFromSet(`user:${tokenData.userId}:tokens`, token);
+        await this.redis.delete(`refresh:${token}`);
+        this.logger.debug(`Refresh token deleted`);
       }
-
-      this.logger.debug(`Refresh token deleted`);
     } catch (error) {
       this.logger.error(`Error deleting refresh token:`, error);
       throw error;
@@ -72,16 +63,6 @@ export class AuthCache {
     } catch (error) {
       this.logger.error(`Error deleting all tokens for user ${userId}:`, error);
       throw error;
-    }
-  }
-
-  async getUserActiveTokensCount(userId: string): Promise<number> {
-    try {
-      const tokens = await this.redis.getSet(`user:${userId}:tokens`);
-      return tokens ? tokens.length : 0;
-    } catch (error) {
-      this.logger.error(`Error counting user tokens:`, error);
-      return 0;
     }
   }
 }

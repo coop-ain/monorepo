@@ -1,12 +1,10 @@
 // https://github.com/prisma/prisma/releases/tag/6.12.0
 
 generator client {
-  provider = "prisma-client"
-  output   = "./generated/prisma"
-  // runtime                = "nodejs"
-  // moduleFormat           = "esm"
-  // generatedFileExtension = "ts"
-  // importFileExtension    = "ts"
+  provider     = "prisma-client"
+  output       = "./generated/prisma"
+  moduleFormat = "esm"
+  runtime      = "nodejs"
 }
 
 datasource db {

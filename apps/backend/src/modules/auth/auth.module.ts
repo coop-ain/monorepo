@@ -11,6 +11,7 @@ import { UserModule } from '../user/user.module';
 import { AuthController } from './infrastructure/http/controllers/auth.controller';
 import { RedisModule } from '../../shared/infrastructure/database/redis/redis.module';
 import { AUTH_SERVICE } from './domain/ports/auth.service.interface';
+import { AuthCache } from './infrastructure/persistance/redis/repositories/auth.cache';
 
 @Module({
   imports: [PassportModule, JwtModule.register({}), UserModule, RedisModule],
@@ -26,6 +27,7 @@ import { AUTH_SERVICE } from './domain/ports/auth.service.interface';
     DiscordStrategy,
     JwtStrategy,
     JwtTokenService,
+    AuthCache,
   ],
   exports: [AUTH_SERVICE],
 })

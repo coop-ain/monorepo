@@ -36,7 +36,17 @@
       }
     },
     "test": {
+      "executor": "@nx/jest:jest",
+      "configurations": {
+        "unit": {
+          "testMatch": ["<rootDir>/test/unit/**/*.spec.ts"]
+        },
+        "integration": {
+          "testMatch": ["<rootDir>/test/integration/**/*.spec.ts"]
+        }
+      },
       "options": {
+        "jestConfig": "apps/backend/jest.config.ts",
         "passWithNoTests": true
       }
     }

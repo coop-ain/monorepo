@@ -1,17 +1,31 @@
 import { AuthGuard } from '@nestjs/passport';
 import { LoginWithDiscordUseCase } from '../../../application/use-cases/login-with-discord.use-case';
-import { Controller, Get, HttpCode, HttpStatus, Req, Res, UseGuards } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Public } from '../../../../../shared/infrastructure/http/decorators/public.decorator';
 import { AUTH_CONFIG } from '../../../../../shared/config/auth.config';
 import { Request, Response } from 'express';
 import { DiscordUserDto } from '../../../application/dtos/discord-user.dto';
 import { TokensDto } from '../../../application/dtos/tokens.dto';
+import { StayConnectedUseCase } from '../../../application/use-cases/stay-connected.use-case';
 
 @ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly loginWithDiscordUseCase: LoginWithDiscordUseCase) {}
+  constructor(
+    private readonly loginWithDiscordUseCase: LoginWithDiscordUseCase,
+    private readonly stayConnectedUseCase: StayConnectedUseCase
+  ) {}
 
   @Get('discord')
   @Public()
@@ -36,8 +50,8 @@ export class AuthController {
     description: 'Redirects to frontend with cookies set',
   })
   async discordCallback(@Req() req: Request & { user: DiscordUserDto }, @Res() res: Response) {
-    const result = await this.loginWithDiscordUseCase.execute(req.user);
-    this.setAuthCookies(res, result);
+    const tokens = await this.loginWithDiscordUseCase.execute(req.user);
+    this.setAuthCookies(res, tokens);
 
     return res.json({
       success: true,
@@ -53,45 +67,34 @@ export class AuthController {
         accessToken: req.cookies['access_token'],
         refreshToken: req.cookies['refresh_token'],
       },
-      cookies: 'Check your browser cookies for refresh_token!',
+      cookies: 'Check your browser cookies !',
     });
   }
 
-  // @Public()
-  // @UseGuards(OptionalJwtCookieGuard)
-  // @ApiOperation({ summary: 'Refresh access token' })
-  // @ApiBody({ type: Request })
-  // @ApiResponse({ status: HttpStatus.OK, type: User })
-  // @Post('refresh')
-  // async refreshToken(
-  //   @Req()
-  //   request: Request & {
-  //     cookies: Record<string, string>;
-  //     user?: JwtPayload;
-  //   },
-  //   @Res({ passthrough: true }) response: Response
-  // ): Promise<User> {
-  //   const refreshToken = request.cookies['refreshToken'];
-  //   if (!refreshToken) throw new BadRequestException('Refresh token cookie missing');
-  //   const result = await this.authService.refresh(refreshToken);
-  //   response.clearCookie('accessToken');
-  //   response.clearCookie('refreshToken');
-  //   response.cookie('accessToken', result.accessToken, {
-  //     httpOnly: true,
-  //     secure: true,
-  //     sameSite: 'none',
-  //     maxAge: 15 * 60 * 1000,
-  //   });
-  //
-  //   response.cookie('refreshToken', result.refreshToken, {
-  //     httpOnly: true,
-  //     secure: true,
-  //     sameSite: 'none',
-  //     maxAge: 7 * 24 * 60 * 60 * 1000,
-  //   });
-  //
-  //   return result.user;
-  // }
+  @Public()
+  @ApiOperation({ summary: 'Refresh access token' })
+  @ApiBody({ type: Request })
+  @ApiResponse({ status: HttpStatus.OK })
+  @Post('refresh')
+  async refreshToken(
+    @Req()
+    request: Request,
+    @Res({ passthrough: true }) response: Response
+  ) {
+    const refreshToken = request.cookies['refreshToken'];
+    if (!refreshToken) throw new BadRequestException('No refresh token found');
+    const tokens = await this.stayConnectedUseCase.execute(refreshToken);
+    this.setAuthCookies(response, tokens);
+    return response.json({
+      success: true,
+      message: 'Refresh successful!',
+      tokens: {
+        accessToken: request.cookies['access_token'],
+        refreshToken: request.cookies['refresh_token'],
+      },
+      cookies: 'Check your browser cookies !',
+    });
+  }
 
   // @Post('logout')
   // @ApiResponse({ status: HttpStatus.OK })

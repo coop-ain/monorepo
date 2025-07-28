@@ -7,17 +7,25 @@ import { User } from '../../../user/domain/entities/user.entity';
 import { DiscordUserDto } from '../dtos/discord-user.dto';
 import { TokensDto } from '../dtos/tokens.dto';
 import { AUTH_SERVICE, IAuthService } from '../../domain/ports/auth.service.interface';
+import { AuthCache } from '../../infrastructure/persistance/redis/repositories/auth.cache';
 
 @Injectable()
 export class LoginWithDiscordUseCase {
   constructor(
     @Inject(USER_REPOSITORY) private readonly userRepository: IUserRepository,
-    @Inject(AUTH_SERVICE) private readonly jwtTokenService: IAuthService
+    @Inject(AUTH_SERVICE) private readonly authService: IAuthService,
+    private readonly cache: AuthCache
   ) {}
 
   async execute(discordUser: DiscordUserDto): Promise<TokensDto> {
     const user = await this.findOrCreateUser(discordUser);
-    return await this.jwtTokenService.authenticateUser(user.id, user.username, user.email);
+    const tokens = await this.authService.authenticateUser(user.id, user.username, user.email);
+    await this.cache.saveRefreshToken(tokens.refreshToken, {
+      sub: user.id,
+      email: user.email,
+      username: user.username,
+    });
+    return tokens;
   }
 
   private async findOrCreateUser(discordUser: DiscordUserDto): Promise<User> {

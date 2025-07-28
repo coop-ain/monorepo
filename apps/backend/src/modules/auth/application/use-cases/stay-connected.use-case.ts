@@ -4,12 +4,9 @@ import { TokensDto } from '../dtos/tokens.dto';
 
 @Injectable()
 export class StayConnectedUseCase {
-  constructor(
-    @Inject(AUTH_SERVICE)
-    private readonly authRepository: IAuthService
-  ) {}
+  constructor(@Inject(AUTH_SERVICE) private readonly authService: IAuthService) {}
 
-  async execute(email: string): Promise<TokensDto> {
-    return null;
+  async execute(refreshToken: string): Promise<TokensDto> {
+    return await this.authService.renewAuthentication(refreshToken);
   }
 }

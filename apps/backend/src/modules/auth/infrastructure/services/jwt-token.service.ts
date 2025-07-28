@@ -1,16 +1,20 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { AUTH_CONFIG } from '../../../../shared/config/auth.config';
 import { TokensDto } from '../../application/dtos/tokens.dto';
 import { JwtPayload } from '../types/jwt-payload.type';
 import { IAuthService } from '../../domain/ports/auth.service.interface';
+import { AuthCache } from '../persistance/redis/repositories/auth.cache';
 
 @Injectable()
 export class JwtTokenService implements IAuthService {
+  private readonly logger = new Logger(JwtTokenService.name);
+
   constructor(
     private readonly jwtService: JwtService,
-    private readonly configService: ConfigService
+    private readonly configService: ConfigService,
+    private readonly cache: AuthCache
   ) {}
 
   async authenticateUser(userId: string, username: string, email: string): Promise<TokensDto> {
@@ -43,7 +47,7 @@ export class JwtTokenService implements IAuthService {
     });
   }
 
-  async verifyToken(token: string, isRefresh = false): Promise<{ userId: string } | null> {
+  async verifyToken(token: string, isRefresh = false): Promise<JwtPayload | null> {
     const secret = isRefresh
       ? this.configService.get<string>('JWT_REFRESH_SECRET')
       : this.configService.get<string>('JWT_SECRET');
@@ -51,13 +55,33 @@ export class JwtTokenService implements IAuthService {
       const payload = await this.jwtService.verifyAsync(token, {
         secret: secret,
       });
-      return { userId: payload.sub };
+      return { sub: payload.sub, username: payload.username, email: payload.email };
     } catch {
       return null;
     }
   }
 
-  renewAuthentication(sessionToken: string): Promise<TokensDto> {
-    return Promise.resolve(undefined);
+  async renewAuthentication(sessionToken: string): Promise<TokensDto> {
+    let payload: JwtPayload;
+    try {
+      payload = await this.verifyToken(sessionToken, true);
+    } catch (error) {
+      this.logger.warn('Failed to verify refresh token', {
+        error: error.message,
+        tokenPrefix: sessionToken.substring(0, 10) + '...',
+      });
+      throw new BadRequestException('Invalid refresh token format');
+    }
+
+    const existingToken: JwtPayload = await this.cache.getRefreshToken(sessionToken);
+    if (!existingToken) throw new BadRequestException('No token found');
+
+    await this.cache.deleteRefreshToken(sessionToken);
+
+    const newTokens = await this.authenticateUser(payload.sub, payload.username, payload.email);
+
+    await this.cache.saveRefreshToken(newTokens.refreshToken, payload);
+
+    return newTokens;
   }
 }
