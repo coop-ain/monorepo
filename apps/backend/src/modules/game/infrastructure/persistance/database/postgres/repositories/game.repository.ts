@@ -1,11 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Prisma, PrismaClient } from '../prisma/generated/prisma/client';
-import { Game } from '../../../../../modules/game/domain/entities/game.entity';
-import { GameSearchDto } from '../../../../../modules/game/application/dtos/game-search.dto';
+import {
+  Prisma,
+  PrismaClient,
+} from '../../../../../../../shared/infrastructure/database/postgresql/prisma/generated/prisma/client';
+import { Game } from '../../../../../domain/entities/game.entity';
+import { GameSearchDto } from '../../../../../application/dtos/game-search.dto';
 import { PaginationResponseDto } from '@shared/src/lib/dto/pagination-response.dto';
 import { PaginationUtils } from '@shared/src/lib/utils/pagination.utils';
-
-export const POSTGRES_GAME_REPOSITORY = Symbol('POSTGRES_GAME_REPOSITORY');
 
 @Injectable()
 export class PrismaGameRepository {

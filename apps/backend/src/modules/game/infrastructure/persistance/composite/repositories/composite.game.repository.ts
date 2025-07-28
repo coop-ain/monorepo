@@ -1,21 +1,18 @@
-import { IGameRepository } from '../../../../../modules/game/domain/ports/game.repository.interface';
-import { Inject, Injectable } from '@nestjs/common';
-import { GameCache, REDIS_GAME_CACHE } from '../../redis/repositories/game.cache';
+import { IGameRepository } from '../../../../domain/ports/game.repository.interface';
+import { Injectable } from '@nestjs/common';
+import { GameCache } from '../../cache/redis/repositories/game.cache';
 import { IGDBService } from '../../../external/igdb/igdb.service';
-import {
-  POSTGRES_GAME_REPOSITORY,
-  PrismaGameRepository,
-} from '../../postgresql/repositories/game.repository';
-import { Game } from '../../../../../modules/game/domain/entities/game.entity';
-import { IgdbGameMapper } from '../../../mappers/igdb-game.mapper';
+import { PrismaGameRepository } from '../../database/postgres/repositories/game.repository';
+import { Game } from '../../../../domain/entities/game.entity';
+import { IgdbGameMapper } from '../../../external/igdb/igdb-game.mapper';
 import { PaginationResponseDto } from '@shared/src/lib/dto/pagination-response.dto';
-import { GameSearchDto } from '../../../../../modules/game/application/dtos/game-search.dto';
+import { GameSearchDto } from '../../../../application/dtos/game-search.dto';
 
 @Injectable()
 export class CompositeGameRepository implements IGameRepository {
   constructor(
-    @Inject(REDIS_GAME_CACHE) private readonly redis: GameCache,
-    @Inject(POSTGRES_GAME_REPOSITORY) private readonly postgres: PrismaGameRepository,
+    private readonly redis: GameCache,
+    private readonly postgres: PrismaGameRepository,
     private readonly igdbService: IGDBService
   ) {}
 

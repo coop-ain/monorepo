@@ -102,7 +102,7 @@ export class AuthController {
   // }
 
   private setAuthCookies(res: Response, tokenPair: TokensDto) {
-    // Cookie pour l'access token (optionnel, peut être géré côté client)
+    // Cookie pour l'access token
     res.cookie(AUTH_CONFIG.ACCESS_COOKIE_NAME, tokenPair.accessToken, {
       httpOnly: true,
       secure: true,
@@ -111,7 +111,7 @@ export class AuthController {
       path: '/',
     });
 
-    // Cookie pour le refresh token (OBLIGATOIRE côté serveur)
+    // Cookie pour le refresh token
     res.cookie(AUTH_CONFIG.REFRESH_COOKIE_NAME, tokenPair.refreshToken, {
       httpOnly: true,
       secure: true,

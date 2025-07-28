@@ -1,5 +1,5 @@
-import { Game } from '../../../modules/game/domain/entities/game.entity';
-import { IGDBGame } from '../external/igdb/igdb.service';
+import { Game } from '../../../domain/entities/game.entity';
+import { IGDBGame } from './igdb.service';
 import { PaginationResponseDto } from '@shared/src/lib/dto/pagination-response.dto';
 
 export class IgdbGameMapper {

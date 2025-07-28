@@ -1,10 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { RedisConfigurationService } from '../redis.configuration.service';
-import { Game } from '../../../../../modules/game/domain/entities/game.entity';
-import { CACHE_TTL } from '../../../../config/cache.config';
+import { RedisConfigurationService } from '../../../../../../../shared/infrastructure/database/redis/redis.configuration.service';
+import { Game } from '../../../../../domain/entities/game.entity';
+import { CACHE_TTL } from '../../../../../../../shared/config/cache.config';
 import { PaginationResponseDto } from '@shared/src/lib/dto/pagination-response.dto';
-
-export const REDIS_GAME_CACHE = Symbol('REDIS_GAME_CACHE');
 
 @Injectable()
 export class GameCache {

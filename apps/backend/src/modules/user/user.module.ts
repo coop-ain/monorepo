@@ -1,13 +1,12 @@
 import { Module } from '@nestjs/common';
-import { PrismaClient } from '../../shared/infrastructure/database/postgresql/prisma/generated/prisma/client';
 import { USER_REPOSITORY } from './domain/ports/user.repository.interface';
 import { PrismaUserRepository } from './infrastructure/persistance/postgres/repositories/user.repository';
+import { PostgresqlModule } from '../../shared/infrastructure/database/postgresql/postgresql.module';
 
 @Module({
-  imports: [],
+  imports: [PostgresqlModule],
   controllers: [],
   providers: [
-    PrismaClient,
     {
       provide: USER_REPOSITORY,
       useClass: PrismaUserRepository,
