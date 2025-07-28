@@ -7,7 +7,7 @@ import { HttpModule } from '@nestjs/axios';
 import { ConfigModule } from '@nestjs/config';
 import { GAME_REPOSITORY } from '../../../modules/game/domain/ports/game.repository.interface';
 import { AUTH_REPOSITORY } from '../../../modules/auth/domain/ports/auth.repository.interface';
-import { CompositeAuthRepository } from './composite/repositories/composite.auth.repository';
+import { REDIS_AUTH_CACHE } from './redis/repositories/auth.cache';
 
 @Global()
 @Module({
@@ -20,7 +20,7 @@ import { CompositeAuthRepository } from './composite/repositories/composite.auth
     },
     {
       provide: AUTH_REPOSITORY,
-      useClass: CompositeAuthRepository,
+      useExisting: REDIS_AUTH_CACHE,
     },
   ],
   exports: [GAME_REPOSITORY, AUTH_REPOSITORY],

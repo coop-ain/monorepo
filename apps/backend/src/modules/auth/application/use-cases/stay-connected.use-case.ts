@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { AUTH_REPOSITORY, IAuthRepository } from '../../domain/ports/auth.repository.interface';
-import { TokensDto } from './login.use-case';
+import { TokensDto } from '../dtos/tokens.dto';
 
 @Injectable()
 export class StayConnectedUseCase {

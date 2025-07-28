@@ -1,10 +1,10 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { SearchGameUseCase } from '../../application/use-cases/search-game.use-case';
-import { GameDto } from '../../application/dtos/game.dto';
+import { SearchGameUseCase } from '../../../application/use-cases/search-game.use-case';
+import { GameDto } from '../../../application/dtos/game.dto';
 import { PaginationResponseDto } from '@shared/src/lib/dto/pagination-response.dto';
-import { Game } from '../../domain/entities/game.entity';
-import { GameSearchDto } from '../../application/dtos/game-search.dto';
+import { Game } from '../../../domain/entities/game.entity';
+import { GameSearchDto } from '../../../application/dtos/game-search.dto';
 
 @ApiTags('games')
 @Controller('games')

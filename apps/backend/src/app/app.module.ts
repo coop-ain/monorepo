@@ -5,8 +5,9 @@ import { AppService } from './app.service';
 import { DatabaseModule } from '../shared/infrastructure/database/database.module';
 import { IGDBModule } from '../shared/infrastructure/external/igdb/igdb.module';
 import { SearchGameUseCase } from '../modules/game/application/use-cases/search-game.use-case';
-import { GameController } from '../modules/game/interfaces/controllers/game.controller';
+import { GameController } from '../modules/game/infrastructure/http/controllers/game.controller';
 import { AuthModule } from '../modules/auth/auth.module';
+import { UserModule } from '../modules/user/user.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { AuthModule } from '../modules/auth/auth.module';
     DatabaseModule,
     IGDBModule,
     AuthModule,
+    UserModule,
   ],
   controllers: [AppController, GameController],
   providers: [AppService, SearchGameUseCase],

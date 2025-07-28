@@ -1,13 +1,9 @@
-import { CreateUserData, User } from '../entities/user.entity';
+import { TokensDto } from '../../application/dtos/tokens.dto';
 
 export const AUTH_REPOSITORY = Symbol('AUTH_REPOSITORY');
 
 export interface IAuthRepository {
-  findUserByDiscordId(discordId: string): Promise<User | null>;
+  authenticateUser(userId: string, username: string, email: string): Promise<TokensDto>;
 
-  findUserById(id: string): Promise<User | null>;
-
-  save(userData: CreateUserData): Promise<User>;
-
-  update(id: string, userData: CreateUserData): Promise<User>;
+  renewAuthentication(sessionToken: string): Promise<TokensDto>;
 }
