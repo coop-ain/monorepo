@@ -1,9 +1,13 @@
 {
-  "name": "@shared",
+  "name": "@coopain/shared",
   "version": "0.0.1",
   "private": true,
   "type": "commonjs",
   "main": "./index.cjs",
   "types": "./index.d.ts",
-  "dependencies": {}
+  "dependencies": {
+    "@nestjs/swagger": "^11.2.0",
+    "class-validator": "^0.14.2",
+    "class-transformer": "^0.5.1"
+  }
 }

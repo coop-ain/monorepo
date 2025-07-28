@@ -1,3 +1,5 @@
+import { GameModel } from '../../../../shared/infrastructure/database/postgresql/prisma/generated/prisma/models/Game';
+
 export class Game {
   constructor(
     public readonly id: string,
@@ -18,4 +20,26 @@ export class Game {
     public readonly createdAt?: number, //timestamp
     public readonly updatedAt?: number //timestamp
   ) {}
+
+  static fromDbModel(gameData: GameModel): Game {
+    return new Game(
+      gameData.id,
+      gameData.igdbId,
+      gameData.name,
+      gameData.slug,
+      gameData.coverUrl,
+      gameData.storyline,
+      gameData.summary,
+      gameData.firstReleaseDate,
+      gameData.hypes,
+      gameData.totalRating,
+      gameData.totalRatingCount,
+      gameData.alternativeNames || [],
+      gameData.genres || [],
+      gameData.platforms || [],
+      gameData.artworkUrls || [],
+      gameData.createdAt,
+      gameData.updatedAt
+    );
+  }
 }

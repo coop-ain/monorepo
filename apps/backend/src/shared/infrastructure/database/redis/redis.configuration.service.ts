@@ -53,7 +53,8 @@ export class RedisConfigurationService implements OnModuleInit, OnModuleDestroy 
 
   async get(key: string): Promise<string | null> {
     await this.connect();
-    return await this.client.get(key);
+    const result = await this.client.get(key);
+    return typeof result === 'string' ? result : null;
   }
 
   /**
@@ -75,6 +76,49 @@ export class RedisConfigurationService implements OnModuleInit, OnModuleDestroy 
     await this.connect();
     const result = await this.client.del(key);
     return result === 1;
+  }
+
+  /**
+   * Ajoute une valeur à un Set Redis
+   */
+  async addToSet(key: string, value: string): Promise<void> {
+    await this.connect();
+    await this.client.sAdd(key, value);
+  }
+
+  /**
+   * Récupère tous les membres d'un Set Redis
+   */
+  async getSet(key: string): Promise<string[]> {
+    await this.connect();
+    const result = await this.client.sMembers(key);
+    return Array.isArray(result) ? result : [];
+  }
+
+  /**
+   * Supprime une valeur d'un Set Redis
+   */
+  async removeFromSet(key: string, value: string): Promise<void> {
+    await this.connect();
+    await this.client.sRem(key, value);
+  }
+
+  /**
+   * Vérifie si une valeur existe dans un Set Redis
+   */
+  async isInSet(key: string, value: string): Promise<boolean> {
+    await this.connect();
+    const result = await this.client.sIsMember(key, value);
+    return Boolean(result);
+  }
+
+  /**
+   * Compte le nombre d'éléments dans un Set Redis
+   */
+  async getSetSize(key: string): Promise<number> {
+    await this.connect();
+    const result = await this.client.sCard(key);
+    return Number(result) || 0;
   }
 
   private createRedisClient(config: RedisConfig): RedisClientType {

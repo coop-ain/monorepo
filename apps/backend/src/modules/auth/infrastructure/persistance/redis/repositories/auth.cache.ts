@@ -1,0 +1,68 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { RedisConfigurationService } from '../../../../../../shared/infrastructure/database/redis/redis.configuration.service';
+import { AUTH_CONFIG } from '../../../../../../shared/config/auth.config';
+import { JwtPayload } from '../../../types/jwt-payload.type';
+
+@Injectable()
+export class AuthCache {
+  private readonly logger = new Logger(AuthCache.name);
+
+  constructor(private readonly redis: RedisConfigurationService) {}
+
+  async saveRefreshToken(token: string, userPayload: JwtPayload): Promise<void> {
+    try {
+      await this.redis.set(
+        `refresh:${token}`,
+        JSON.stringify(userPayload),
+        AUTH_CONFIG.REFRESH_TOKEN_TTL_SECONDS
+      );
+      this.logger.debug(`Refresh token saved for user ${userPayload.sub}`);
+    } catch (error) {
+      this.logger.error(`Error saving refresh token for user ${userPayload.sub}:`, error);
+      throw error;
+    }
+  }
+
+  async getRefreshToken(token: string): Promise<JwtPayload | null> {
+    try {
+      const data = await this.redis.get(`refresh:${token}`);
+      if (!data) throw new Error('Refresh token not found or revoked');
+      return data ? JSON.parse(data) : null;
+    } catch (error) {
+      this.logger.error(`Error retrieving refresh token:`, error);
+      return null;
+    }
+  }
+
+  async deleteRefreshToken(token: string): Promise<void> {
+    try {
+      const tokenData = await this.getRefreshToken(token);
+      if (tokenData) {
+        await this.redis.delete(`refresh:${token}`);
+        this.logger.debug(`Refresh token deleted`);
+      }
+    } catch (error) {
+      this.logger.error(`Error deleting refresh token:`, error);
+      throw error;
+    }
+  }
+
+  async deleteAllUserTokens(userId: string): Promise<void> {
+    try {
+      const userTokensKey = `user:${userId}:tokens`;
+      const tokens = await this.redis.getSet(userTokensKey);
+
+      if (tokens && tokens.length > 0) {
+        const deletePromises = tokens.map(token => this.redis.delete(`refresh:${token}`));
+        await Promise.all(deletePromises);
+
+        await this.redis.delete(userTokensKey);
+
+        this.logger.debug(`All tokens deleted for user ${userId} (${tokens.length} tokens)`);
+      }
+    } catch (error) {
+      this.logger.error(`Error deleting all tokens for user ${userId}:`, error);
+      throw error;
+    }
+  }
+}

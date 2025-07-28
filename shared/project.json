@@ -3,7 +3,7 @@
   "$schema": "../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "shared/src",
   "projectType": "library",
-  "tags": [],
+  "tags": ["type:shared", "scope:shared"],
   "targets": {
     "build": {
       "executor": "@nx/esbuild:esbuild",
