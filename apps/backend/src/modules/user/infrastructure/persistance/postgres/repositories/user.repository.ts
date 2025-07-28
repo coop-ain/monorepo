@@ -41,11 +41,16 @@ export class PrismaUserRepository implements IUserRepository {
     return User.fromDbModel(updatedUser);
   }
 
-  findByEmail(email: string): Promise<User | null> {
-    throw new Error('Method not implemented.');
+  async findByEmail(email: string): Promise<User | null> {
+    const userData = await this.prisma.user.findUnique({
+      where: { email },
+    });
+    return userData ? User.fromDbModel(userData) : null;
   }
 
-  delete(id: string): Promise<void> {
-    throw new Error('Method not implemented.');
+  async delete(id: string): Promise<void> {
+    await this.prisma.user.delete({
+      where: { id },
+    });
   }
 }

@@ -16,9 +16,9 @@ export class PaginationUtils {
   }
 
   static createPaginationMeta(offset: number, limit: number, total: number) {
-    const page = this.calculatePage(offset, limit);
-    const totalPages = this.calculateTotalPages(total, limit);
-    const hasMore = this.calculateHasMore(offset, limit, total);
+    const page = PaginationUtils.calculatePage(offset, limit);
+    const totalPages = PaginationUtils.calculateTotalPages(total, limit);
+    const hasMore = PaginationUtils.calculateHasMore(offset, limit, total);
 
     return {
       total,

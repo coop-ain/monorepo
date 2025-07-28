@@ -39,7 +39,7 @@ export class AuthController {
     description: 'Redirects to Discord OAuth',
   })
   loginWithDiscord() {
-    // Handled by Discord Stratetgy (Guard)
+    // Handled by Discord Strategy (Guard)
   }
 
   @Get('discord/callback')

@@ -79,7 +79,7 @@ model User {
   globalName    String? // Display name (nouveau système Discord)
   discriminator String? // Legacy, (ancien système le fameux #8534)
   avatar        String?
-  email         String?
+  email         String? @unique
 
   //Coopain info
   description String? @default("")

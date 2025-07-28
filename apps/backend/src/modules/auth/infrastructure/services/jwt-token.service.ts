@@ -62,18 +62,15 @@ export class JwtTokenService implements IAuthService {
   }
 
   async renewAuthentication(sessionToken: string): Promise<TokensDto> {
-    let payload: JwtPayload;
-    try {
-      payload = await this.verifyToken(sessionToken, true);
-    } catch (error) {
-      this.logger.warn('Failed to verify refresh token', {
-        error: error.message,
+    const payload: JwtPayload | null = await this.verifyToken(sessionToken, true);
+    if (!payload) {
+      this.logger.warn('Refresh token verification returned null', {
         tokenPrefix: sessionToken.substring(0, 10) + '...',
       });
-      throw new BadRequestException('Invalid refresh token format');
+      throw new BadRequestException('Invalid refresh token');
     }
 
-    const existingToken: JwtPayload = await this.cache.getRefreshToken(sessionToken);
+    const existingToken: JwtPayload | null = await this.cache.getRefreshToken(sessionToken);
     if (!existingToken) throw new BadRequestException('No token found');
 
     await this.cache.deleteRefreshToken(sessionToken);
