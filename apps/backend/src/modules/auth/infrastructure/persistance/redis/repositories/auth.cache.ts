@@ -1,7 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { RedisConfigurationService } from '../redis.configuration.service';
-
-export const REDIS_AUTH_CACHE = Symbol('REDIS_AUTH_CACHE');
+import { RedisConfigurationService } from '../../../../../../shared/infrastructure/database/redis/redis.configuration.service';
 
 export interface RefreshTokenData {
   userId: string;
