@@ -18,13 +18,15 @@ import { Request, Response } from 'express';
 import { DiscordUserDto } from '../../../application/dtos/discord-user.dto';
 import { TokensDto } from '../../../application/dtos/tokens.dto';
 import { StayConnectedUseCase } from '../../../application/use-cases/stay-connected.use-case';
+import { LogoutUseCase } from '../../../application/use-cases/logout.use-case';
 
 @ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
   constructor(
     private readonly loginWithDiscordUseCase: LoginWithDiscordUseCase,
-    private readonly stayConnectedUseCase: StayConnectedUseCase
+    private readonly stayConnectedUseCase: StayConnectedUseCase,
+    private readonly logoutUseCase: LogoutUseCase
   ) {}
 
   @Get('discord')
@@ -96,17 +98,28 @@ export class AuthController {
     });
   }
 
-  // @Post('logout')
-  // @ApiResponse({ status: HttpStatus.OK })
-  // @ApiOperation({ summary: 'Logout user' })
-  // async logout(@Res() response: Response) {
-  //   response.clearCookie('accessToken');
-  //   response.clearCookie('refreshToken');
-  //   return response.status(HttpStatus.OK).send();
-  // }
+  @Post('logout')
+  @HttpCode(HttpStatus.OK)
+  @ApiResponse({ status: HttpStatus.OK, description: 'User logged out successfully' })
+  @ApiOperation({ summary: 'Logout user and clear tokens' })
+  async logout(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response // ✅ passthrough permet de retourner JSON
+  ) {
+    const refreshToken = request.cookies['refreshToken'];
+    if (refreshToken) {
+      try {
+        await this.logoutUseCase.execute(refreshToken);
+      } catch (error) {
+        console.warn('Failed to invalidate refresh token:', error.message);
+      }
+    }
+    response.clearCookie('accessToken');
+    response.clearCookie('refreshToken');
+    return { message: 'Logged out successfully' };
+  }
 
   private setAuthCookies(res: Response, tokenPair: TokensDto) {
-    // Cookie pour l'access token
     res.cookie(AUTH_CONFIG.ACCESS_COOKIE_NAME, tokenPair.accessToken, {
       httpOnly: true,
       secure: true,
@@ -115,7 +128,6 @@ export class AuthController {
       path: '/',
     });
 
-    // Cookie pour le refresh token
     res.cookie(AUTH_CONFIG.REFRESH_COOKIE_NAME, tokenPair.refreshToken, {
       httpOnly: true,
       secure: true,

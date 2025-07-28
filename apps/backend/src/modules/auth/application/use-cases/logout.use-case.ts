@@ -1,15 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { AUTH_SERVICE, IAuthService } from '../../domain/ports/auth.service.interface';
-import { TokensDto } from '../dtos/tokens.dto';
+import { AuthCache } from '../../infrastructure/persistance/redis/repositories/auth.cache';
 
 @Injectable()
 export class LogoutUseCase {
   constructor(
-    @Inject(AUTH_SERVICE)
-    private readonly authRepository: IAuthService
+    @Inject(AUTH_SERVICE) private readonly authService: IAuthService,
+    private readonly cache: AuthCache
   ) {}
 
-  async execute(email: string): Promise<TokensDto> {
+  async execute(refreshToken: string): Promise<void> {
+    await this.cache.deleteRefreshToken(refreshToken);
     return null;
   }
 }

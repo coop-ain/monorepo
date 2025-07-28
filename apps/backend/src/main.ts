@@ -43,7 +43,7 @@ async function bootstrap() {
       'app-7ddf04af-2de4-494c-99fb-183f33394e67.cleverapps.io', //PRODUCTION
     ],
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-    credentials: false,
+    credentials: true,
   });
 
   // Route de health check
