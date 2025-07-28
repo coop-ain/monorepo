@@ -4,9 +4,10 @@ import { JwtService } from '@nestjs/jwt';
 import { AUTH_CONFIG } from '../../../../shared/config/auth.config';
 import { TokensDto } from '../../application/dtos/tokens.dto';
 import { JwtPayload } from '../types/jwt-payload.type';
+import { IAuthService } from '../../domain/ports/auth.service.interface';
 
 @Injectable()
-export class JwtTokenService {
+export class JwtTokenService implements IAuthService {
   constructor(
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService
@@ -54,5 +55,9 @@ export class JwtTokenService {
     } catch {
       return null;
     }
+  }
+
+  renewAuthentication(sessionToken: string): Promise<TokensDto> {
+    return Promise.resolve(undefined);
   }
 }

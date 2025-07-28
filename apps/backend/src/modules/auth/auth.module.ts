@@ -10,16 +10,15 @@ import { JwtTokenService } from './infrastructure/services/jwt-token.service';
 import { UserModule } from '../user/user.module';
 import { AuthController } from './infrastructure/http/controllers/auth.controller';
 import { RedisModule } from '../../shared/infrastructure/database/redis/redis.module';
-import { AUTH_REPOSITORY } from './domain/ports/auth.repository.interface';
-import { AuthCache } from './infrastructure/persistance/redis/repositories/auth.cache';
+import { AUTH_SERVICE } from './domain/ports/auth.service.interface';
 
 @Module({
   imports: [PassportModule, JwtModule.register({}), UserModule, RedisModule],
   controllers: [AuthController],
   providers: [
     {
-      provide: AUTH_REPOSITORY,
-      useClass: AuthCache,
+      provide: AUTH_SERVICE,
+      useExisting: JwtTokenService,
     },
     LoginWithDiscordUseCase,
     LogoutUseCase,
@@ -28,6 +27,6 @@ import { AuthCache } from './infrastructure/persistance/redis/repositories/auth.
     JwtStrategy,
     JwtTokenService,
   ],
-  exports: [AUTH_REPOSITORY],
+  exports: [AUTH_SERVICE],
 })
 export class AuthModule {}

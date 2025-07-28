@@ -45,6 +45,7 @@ export class AuthController {
       user: {
         id: req.user.discordId,
         username: req.user.username,
+        globalName: req.user.globalName,
         email: req.user.email,
         avatar: req.user.avatar,
       },

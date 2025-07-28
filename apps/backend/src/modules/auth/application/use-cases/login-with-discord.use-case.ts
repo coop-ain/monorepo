@@ -6,13 +6,13 @@ import {
 import { User } from '../../../user/domain/entities/user.entity';
 import { DiscordUserDto } from '../dtos/discord-user.dto';
 import { TokensDto } from '../dtos/tokens.dto';
-import { JwtTokenService } from '../../infrastructure/services/jwt-token.service';
+import { AUTH_SERVICE, IAuthService } from '../../domain/ports/auth.service.interface';
 
 @Injectable()
 export class LoginWithDiscordUseCase {
   constructor(
     @Inject(USER_REPOSITORY) private readonly userRepository: IUserRepository,
-    private readonly jwtTokenService: JwtTokenService
+    @Inject(AUTH_SERVICE) private readonly jwtTokenService: IAuthService
   ) {}
 
   async execute(discordUser: DiscordUserDto): Promise<TokensDto> {

@@ -1,12 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { AUTH_REPOSITORY, IAuthRepository } from '../../domain/ports/auth.repository.interface';
+import { AUTH_SERVICE, IAuthService } from '../../domain/ports/auth.service.interface';
 import { TokensDto } from '../dtos/tokens.dto';
 
 @Injectable()
 export class StayConnectedUseCase {
   constructor(
-    @Inject(AUTH_REPOSITORY)
-    private readonly authRepository: IAuthRepository
+    @Inject(AUTH_SERVICE)
+    private readonly authRepository: IAuthService
   ) {}
 
   async execute(email: string): Promise<TokensDto> {
