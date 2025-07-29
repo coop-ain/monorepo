@@ -1,6 +1,8 @@
-import { Component, resource } from '@angular/core';
+import { Component, inject, resource } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { env } from '../environments/environment';
+import { firstValueFrom } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   imports: [RouterModule],
@@ -10,15 +12,14 @@ import { env } from '../environments/environment';
 })
 export class App {
   protected title = 'COOPAIN';
+  private readonly http = inject(HttpClient);
   private readonly apiUrl = env.apiUrl;
   public data = resource({
     loader: async () => {
       try {
-        const result = await fetch(`${this.apiUrl}/test/text`);
-        if (!result.ok) {
-          throw new Error(`HTTP error! status: ${result.status}`);
-        }
-        return await result.text();
+        return await firstValueFrom(
+          this.http.get(`${this.apiUrl}/test/text`, { responseType: 'text' })
+        );
       } catch (error) {
         console.error('Failed to fetch data:', error);
         return 'Error loading data';

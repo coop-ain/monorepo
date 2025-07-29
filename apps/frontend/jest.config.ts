@@ -1,6 +1,7 @@
 export default {
   displayName: 'frontend',
   preset: '../../jest.preset.js',
+  testEnvironment: 'jsdom',
   setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
   coverageDirectory: '../../coverage/apps/frontend',
   coverageReporters: ['text', 'lcov', 'html'],
