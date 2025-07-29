@@ -22,7 +22,7 @@
     "lint": "npx nx run-many -t lint --parallel=3",
     "lint:fix": "npx nx run-many -t lint --fix --parallel=3",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "format:check": "prettier --ignore-path .prettierignore --check .",
     "prepare": "husky || true",
     "docker:dev": "docker-compose --env-file .env.development -f docker-compose.dev.yml up",
     "docker:test": "docker-compose --env-file .env.test -f docker-compose.test.yml up -d",
