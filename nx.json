@@ -1,7 +1,6 @@
 {
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "defaultBase": "master",
-  "neverConnectToCloud": true,
   "namedInputs": {
     "default": ["{projectRoot}/**/*", "sharedGlobals"],
     "production": [
@@ -59,6 +58,14 @@
       "inputs": ["production", "^production"]
     }
   },
+  "pluginsConfig": {
+    "@nrwl/nx-cloud": {
+      "disableSetUpRemote": true,
+      "disableInteractivity": true,
+      "disableAutoTokenGeneration": true
+    }
+  },
+  "neverConnectToCloud": true,
   "generators": {
     "@nx/angular:application": {
       "e2eTestRunner": "playwright",
