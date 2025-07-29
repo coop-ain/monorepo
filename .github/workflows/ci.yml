@@ -102,6 +102,57 @@ jobs:
           name: shared-coverage
           fail_ci_if_error: false
 
+      - name: Coverage Report
+        run: |
+          echo "## Coverage Report" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          # Backend Coverage
+          if [ -f coverage/apps/backend/coverage-summary.json ]; then
+            echo "### Backend Coverage" >> $GITHUB_STEP_SUMMARY
+            echo "| Metric | Coverage |" >> $GITHUB_STEP_SUMMARY
+            echo "|--------|----------|" >> $GITHUB_STEP_SUMMARY
+            cat coverage/apps/backend/coverage-summary.json | jq -r '
+              "| Lines | " + (.total.lines.pct | tostring) + "% |",
+              "| Functions | " + (.total.functions.pct | tostring) + "% |",
+              "| Branches | " + (.total.branches.pct | tostring) + "% |",
+              "| Statements | " + (.total.statements.pct | tostring) + "% |"
+            ' >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          # Frontend Coverage
+          if [ -f coverage/apps/frontend/coverage-summary.json ]; then
+            echo "### Frontend Coverage" >> $GITHUB_STEP_SUMMARY
+            echo "| Metric | Coverage |" >> $GITHUB_STEP_SUMMARY
+            echo "|--------|----------|" >> $GITHUB_STEP_SUMMARY
+            cat coverage/apps/frontend/coverage-summary.json | jq -r '
+              "| Lines | " + (.total.lines.pct | tostring) + "% |",
+              "| Functions | " + (.total.functions.pct | tostring) + "% |",
+              "| Branches | " + (.total.branches.pct | tostring) + "% |",
+              "| Statements | " + (.total.statements.pct | tostring) + "% |"
+            ' >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          # Shared Coverage
+          if [ -f coverage/shared/coverage-summary.json ]; then
+            echo "### Shared Coverage" >> $GITHUB_STEP_SUMMARY
+            echo "| Metric | Coverage |" >> $GITHUB_STEP_SUMMARY
+            echo "|--------|----------|" >> $GITHUB_STEP_SUMMARY
+            cat coverage/shared/coverage-summary.json | jq -r '
+              "| Lines | " + (.total.lines.pct | tostring) + "% |",
+              "| Functions | " + (.total.functions.pct | tostring) + "% |",
+              "| Branches | " + (.total.branches.pct | tostring) + "% |",
+              "| Statements | " + (.total.statements.pct | tostring) + "% |"
+            ' >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          if [ ! -f coverage/apps/backend/coverage-summary.json ] && [ ! -f coverage/apps/frontend/coverage-summary.json ] && [ ! -f coverage/shared/coverage-summary.json ]; then
+            echo "Coverage data not available" >> $GITHUB_STEP_SUMMARY
+          fi
+
       #https://docs.sonarsource.com/sonarqube-cloud/advanced-setup/analysis-parameters/
       - name: SonarCloud Scan
         uses: SonarSource/sonarqube-scan-action@v3.0.0
