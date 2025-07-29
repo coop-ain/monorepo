@@ -70,10 +70,10 @@ jobs:
         run: pnpm format:check
 
       - name: Lint and Build affected
-        run: nx affected --target lint --target build
+        run: nx affected --target lint --target build --exclude="tag:type:e2e"
 
       - name: Run tests with coverage
-        run: nx affected --target test -- --coverage
+        run: nx affected --target test --exclude="tag:type:e2e" -- --coverage
 
       - name: Upload Backend coverage
         uses: codecov/codecov-action@v5
