@@ -15,7 +15,7 @@
     ],
     "sharedGlobals": []
   },
-  "nxCloudId": "6866427631c8112edfb641c1",
+  "nxCloudId": null,
   "plugins": [
     {
       "plugin": "@nx/webpack/plugin",
