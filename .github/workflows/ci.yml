@@ -10,7 +10,7 @@ on:
   push:
     branches: [feat/ci-cd]
   pull_request:
-    branches: [main]
+    branches: [master]
 
 permissions:
   actions: read
@@ -31,6 +31,14 @@ jobs:
       - uses: pnpm/action-setup@v2 #   installe pnpm sur le runner
         with:
           version: latest
+
+      - name: Restore pnpm store
+        uses: actions/cache@v3
+        with:
+          path: ~/.pnpm-store
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm db:ci:generate
