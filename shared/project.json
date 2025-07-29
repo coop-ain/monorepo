@@ -16,6 +16,13 @@
         "format": ["cjs"],
         "generatePackageJson": true
       }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "shared/jest.config.ts",
+        "passWithNoTests": true
+      }
     }
   }
 }
