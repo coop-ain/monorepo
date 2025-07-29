@@ -18,6 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 18
+          cache: 'pnpm'
 
       - uses: pnpm/action-setup@v2
         with:
@@ -26,10 +27,16 @@ jobs:
       - name: Install deps
         run: pnpm install --frozen-lockfile
 
-      - name: Save pnpm store
-        uses: actions/cache@v3
-        with:
-          path: ~/.pnpm-store
-          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-
+      # - name: Debug pnpm store
+      #   run: |
+      #     echo "→ pnpm store path:"
+      #     ls -la ~/.pnpm-store || echo "[dossier absent]"
+      #     du -sh ~/.pnpm-store || echo "[rien à mesurer]"
+
+      # - name: Save pnpm store
+      #   uses: actions/cache@v3
+      #   with:
+      #     path: ~/.pnpm-store
+      #     key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+      #     restore-keys: |
+      #       ${{ runner.os }}-pnpm-
