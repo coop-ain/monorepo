@@ -1,5 +1,9 @@
 name: pnpm-cache-persist
 
+permissions:
+  actions: write
+  contents: read
+
 on:
   push:
     branches:
