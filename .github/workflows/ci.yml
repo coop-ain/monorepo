@@ -33,18 +33,19 @@ jobs:
           key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
 
       - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
 
       - uses: nrwl/nx-set-shas@v4 # configure les commits de référence pour nx affected pour savoir quel projet a été modifié
         #Concernant shared, le dependency graph de Nx permet de savoir qui si shared est modifié, vu qu'il est importé par backend et frontend il doit les considéré comme affected également.
 
       - name: Lint affected
-        run: pnpm nx affected -t lint
+        run: pnpm nx affected -t lint --no-cloud
 
       - name: Test affected
-        run: pnpm nx affected -t test
+        run: pnpm nx affected -t test --no-cloud
 
       - name: Build affected
-        run: pnpm nx affected -t build
+        run: pnpm nx affected -t build --no-cloud
 #      - name: Deploy affected
 #        if: github.ref == 'refs/heads/main'
 #        run: pnpm nx affected -t deploy
