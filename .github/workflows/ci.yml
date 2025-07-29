@@ -8,7 +8,7 @@ env:
 
 on:
   push:
-    branches: [ master, develop ]
+    branches: [ master ]
   pull_request:
     branches: [ master, develop ]
 
@@ -54,6 +54,11 @@ jobs:
           # Installer glob pour le script de fusion code cov
           npm install -g glob
           npm install -g nx@21.3.8
+
+      - name: Security audit
+        run: |
+          echo "🔍 Checking for security vulnerabilities..."
+          pnpm audit --audit-level high
 
       - name: Generate Database Schema
         run: pnpm db:ci:generate
