@@ -85,24 +85,27 @@ jobs:
           --maxParallel=3
 
       - name: Upload Backend coverage
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v5
         with:
+          token: ${{ secrets.CODECOV_TOKEN }}
           files: ./coverage/apps/backend/lcov.info
           flags: backend
           name: backend-coverage
           fail_ci_if_error: false
 
       - name: Upload Frontend coverage
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v5
         with:
+          token: ${{ secrets.CODECOV_TOKEN }}
           files: ./coverage/apps/frontend/lcov.info
           flags: frontend
           name: frontend-coverage
           fail_ci_if_error: false
 
       - name: Upload Shared coverage
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v5
         with:
+          token: ${{ secrets.CODECOV_TOKEN }}
           files: ./coverage/shared/lcov.info
           flags: shared
           name: shared-coverage

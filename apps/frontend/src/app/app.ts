@@ -9,12 +9,20 @@ import { env } from '../environments/environment';
   styleUrl: './app.scss',
 })
 export class App {
-  protected title = 'Coopain';
+  protected title = 'COOPAIN';
   private readonly apiUrl = env.apiUrl;
   public data = resource({
     loader: async () => {
-      const result = await fetch(`${this.apiUrl}/test/text`);
-      return await result.text();
+      try {
+        const result = await fetch(`${this.apiUrl}/test/text`);
+        if (!result.ok) {
+          throw new Error(`HTTP error! status: ${result.status}`);
+        }
+        return await result.text();
+      } catch (error) {
+        console.error('Failed to fetch data:', error);
+        return 'Error loading data';
+      }
     },
   });
 }
