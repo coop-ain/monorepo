@@ -31,12 +31,6 @@ jobs:
       - name: Install deps
         run: pnpm install --frozen-lockfile
 
-      # - name: Debug pnpm store
-      #   run: |
-      #     echo "→ pnpm store path:"
-      #     ls -la ~/.pnpm-store || echo "[dossier absent]"
-      #     du -sh ~/.pnpm-store || echo "[rien à mesurer]"
-
       # - name: Save pnpm store
       #   uses: actions/cache@v3
       #   with:
