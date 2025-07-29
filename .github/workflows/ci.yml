@@ -1,0 +1,57 @@
+name: CI
+
+env:
+  CI: true # Mode CI global
+  NX_CLOUD_PLEASE: 'false' # Désactive la pub/le cloud nx
+  NX_CLOUD_ENABLED: 'false' # Désactive les tentatives
+  NX_CLOUD_NO_TIMEOUTS: true # Supprime les délais d'attente réponse Cloud
+
+on:
+  push:
+    branches: [feat/ci-cd]
+  pull_request:
+    branches: [master]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  main:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4 # Télécharge le code du repo dans GitHub Actions
+        with:
+          fetch-depth: 0 # Télécharge tout l'historique Git (requis pour nx affected)
+
+      - uses: actions/setup-node@v4 # installe Node.js sur le runner GitHub Actions.
+        with:
+          node-version: 18
+
+      - uses: pnpm/action-setup@v2 #   installe pnpm sur le runner
+        with:
+          version: latest
+
+      - name: Restore pnpm store
+        uses: actions/cache@v3
+        with:
+          path: ~/.pnpm-store
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:ci:generate
+
+      # https://nx.dev/recipes/running-tasks/skipping-cache
+      - uses: nrwl/nx-set-shas@v4 # configure les commits de référence pour nx affected pour savoir quel projet a été modifié
+        #Concernant shared, le dependency graph de Nx permet de savoir qui si shared est modifié, vu qu'il est importé par backend et frontend il doit les considéré comme affected également.
+
+      - name: Lint affected
+        run: pnpm nx affected -t lint
+
+      - name: Test affected
+        run: pnpm nx affected -t test
+
+      - name: Build affected
+        run: pnpm nx affected -t build

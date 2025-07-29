@@ -15,7 +15,6 @@
     ],
     "sharedGlobals": []
   },
-  "nxCloudId": "6866427631c8112edfb641c1",
   "plugins": [
     {
       "plugin": "@nx/webpack/plugin",
@@ -59,6 +58,14 @@
       "inputs": ["production", "^production"]
     }
   },
+  "pluginsConfig": {
+    "@nrwl/nx-cloud": {
+      "disableSetUpRemote": true,
+      "disableInteractivity": true,
+      "disableAutoTokenGeneration": true
+    }
+  },
+  "neverConnectToCloud": true,
   "generators": {
     "@nx/angular:application": {
       "e2eTestRunner": "playwright",

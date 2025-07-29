@@ -7,6 +7,7 @@ import { DiscordUserDto } from '../../application/dtos/discord-user.dto';
 @Injectable()
 export class DiscordStrategy extends PassportStrategy(Strategy, 'discord') {
   constructor(private readonly configService: ConfigService) {
+    // console.log('Only diff detecteur CI/CD');
     //Redirection vers l'url Discord pour que l'utilisateur se connecte
     const options: StrategyOptions = {
       clientID: configService.get<string>('DISCORD_CLIENT_ID'),
