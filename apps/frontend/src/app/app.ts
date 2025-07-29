@@ -1,6 +1,6 @@
 import { Component, resource } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { env } from '@frontend/src/environments/environment';
+import { env } from '../environments/environment';
 
 @Component({
   imports: [RouterModule],
