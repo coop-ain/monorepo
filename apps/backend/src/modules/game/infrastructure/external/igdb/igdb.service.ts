@@ -57,7 +57,7 @@ type IGDBSearchMultiResponse = [
   {
     name: 'Game Search';
     result: IGDBGame[];
-  }
+  },
 ];
 
 export interface IGDBSearchParams {
