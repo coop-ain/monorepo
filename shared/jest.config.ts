@@ -6,5 +6,6 @@ export default {
     '^.+\\.[tj]s$': ['ts-jest', { tsconfig: '<rootDir>/tsconfig.spec.json' }],
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
+  coverageReporters: ['text', 'lcov', 'html'],
   coverageDirectory: '../coverage/shared',
 };
