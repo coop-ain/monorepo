@@ -32,12 +32,6 @@ jobs:
         with:
           version: latest
 
-      - name: Cache pnpm
-        uses: actions/cache@v3
-        with:
-          path: ~/.pnpm-store
-          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
-
       - run: pnpm install --frozen-lockfile
       - run: pnpm db:ci:generate
 
@@ -53,6 +47,3 @@ jobs:
 
       - name: Build affected
         run: pnpm nx affected -t build
-#      - name: Deploy affected
-#        if: github.ref == 'refs/heads/main'
-#        run: pnpm nx affected -t deploy
