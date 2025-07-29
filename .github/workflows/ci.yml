@@ -77,12 +77,7 @@ jobs:
           --maxParallel=3
 
       - name: Run tests with coverage
-        run: |
-          pnpm nx affected \
-          --target test \
-          --coverage \
-          --parallel=3 \
-          --maxParallel=3
+        run: pnpm test --coverage
 
       - name: Upload Backend coverage
         uses: codecov/codecov-action@v5

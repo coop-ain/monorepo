@@ -7,4 +7,5 @@ export default {
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
   coverageDirectory: '../coverage/shared',
+  coverageReporters: ['text', 'lcov', 'html'],
 };
