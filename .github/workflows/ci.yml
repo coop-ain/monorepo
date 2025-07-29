@@ -69,12 +69,7 @@ jobs:
         run: pnpm format:check
 
       - name: Lint and Build affected
-        run: |
-          pnpm nx affected \
-          --target lint \
-          --target build \
-          --parallel=3 \
-          --maxParallel=3
+        run: nx affected --target lint --target build
 
       - name: Run tests with coverage
         run: nx affected --target test -- --coverage
