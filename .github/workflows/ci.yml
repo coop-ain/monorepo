@@ -58,9 +58,12 @@ jobs:
         run: pnpm db:ci:generate
 
       # https://nx.dev/recipes/running-tasks/skipping-cache
+      # configure les commits de référence pour nx affected pour savoir quel projet a été modifié
+      #Concernant shared, le dependency graph de Nx permet de savoir qui si shared est modifié, vu qu'il est importé par backend et frontend il doit les considéré comme affected également.
       - name: Setup Nx affected
-        uses: nrwl/nx-set-shas@v4 # configure les commits de référence pour nx affected pour savoir quel projet a été modifié
-        #Concernant shared, le dependency graph de Nx permet de savoir qui si shared est modifié, vu qu'il est importé par backend et frontend il doit les considéré comme affected également.
+        uses: nrwl/nx-set-shas@v4
+        with:
+          main-branch-name: "master"
 
       - name: Check code formatting
         run: pnpm format:check
