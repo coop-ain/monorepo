@@ -53,6 +53,7 @@ jobs:
           pnpm install --frozen-lockfile
           # Installer glob pour le script de fusion code cov
           npm install -g glob
+          npm install -g nx@21.3.8
 
       - name: Generate Database Schema
         run: pnpm db:ci:generate
