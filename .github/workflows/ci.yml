@@ -17,18 +17,21 @@ permissions:
   contents: read
 
 jobs:
-  main:
+  setup:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4 # Télécharge le code du repo dans GitHub Actions
+      - name: Checkout
+        uses: actions/checkout@v4 # Télécharge le code du repo dans GitHub Actions
         with:
           fetch-depth: 0 # Télécharge tout l'historique Git (requis pour nx affected)
 
-      - uses: actions/setup-node@v4 # installe Node.js sur le runner GitHub Actions.
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 18
 
-      - uses: pnpm/action-setup@v2 #   installe pnpm sur le runner
+      - name: Install pnpm
+        uses: pnpm/action-setup@v2
         with:
           version: latest
 
@@ -37,7 +40,7 @@ jobs:
         run: |
           echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-      - name: Restore pnpm store
+      - name: Restore dependencies cache
         uses: actions/cache@v3
         with:
           path: ${{ env.STORE_PATH }}
@@ -45,18 +48,34 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pnpm-
 
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm db:ci:generate
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Database Schema
+        run: pnpm db:ci:generate
 
       # https://nx.dev/recipes/running-tasks/skipping-cache
-      - uses: nrwl/nx-set-shas@v4 # configure les commits de référence pour nx affected pour savoir quel projet a été modifié
+      - name: Setup Nx affected
+        uses: nrwl/nx-set-shas@v4 # configure les commits de référence pour nx affected pour savoir quel projet a été modifié
         #Concernant shared, le dependency graph de Nx permet de savoir qui si shared est modifié, vu qu'il est importé par backend et frontend il doit les considéré comme affected également.
 
-      - name: Lint affected
-        run: pnpm nx affected -t lint
+      - name: Check code formatting
+        run: pnpm format:check
 
-      - name: Test affected
-        run: pnpm nx affected -t test
+      #      - name: Lint affected
+      #        run: pnpm nx affected -t lint
+      #
+      #      - name: Test affected
+      #        run: pnpm nx affected -t test
+      #
+      #      - name: Build affected
+      #        run: pnpm nx affected -t build
 
-      - name: Build affected
-        run: pnpm nx affected -t build
+      - name: Run everything in parallel
+        run: |
+          pnpm nx affected \
+          --target lint \
+          --target test \
+          --target build \
+          --parallel=3 \
+          --maxParallel=3
