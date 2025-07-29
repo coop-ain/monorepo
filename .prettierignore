@@ -1,37 +1,34 @@
-*.min.js
-*.min.css
+# Patterns globaux
+**/*.min.js
+**/*.min.css
 
-# Build outputs
-dist/
-coverage/
-.nx/
-.angular/
+**/dist/
+**/coverage/
+**/.nx/
+**/.angular/
+**/node_modules/
+**/.pnpm-store/
 
-# Dependencies
-node_modules/
-.pnpm-store/
+**/*.log
 
-# Logs
-*.log
+**/*.generated.*
+**/*.d.ts
 
-# Generated files
-*.generated.*
-*.d.ts
+**/pnpm-lock.yaml
+**/package-lock.json
+**/.prettierrc
+**/eslint.config.mjs
+**/eslint.config.js
 
-# Config files (sauf ceux que tu veux formater)
+# Conservation des Markdown
+!README.md
+
+**/.vscode/
+**.idea/
+
+**.DS_Store
+**Thumbs.db
+
+# Lockfiles
 pnpm-lock.yaml
 package-lock.json
-.prettierrc
-eslint.config.mjs
-apps/**/eslint.config.mjs
-
-README.md
-*.md
-
-# IDE
-.vscode/
-.idea/
-
-# OS
-.DS_Store
-Thumbs.db
