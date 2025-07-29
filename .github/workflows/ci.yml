@@ -8,9 +8,9 @@ env:
 
 on:
   push:
-    branches: [feat/ci-cd]
+    branches: [ feat/ci-cd, master ]
   pull_request:
-    branches: [master]
+    branches: [ master ]
 
 permissions:
   actions: read
@@ -23,7 +23,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4 # Télécharge le code du repo dans GitHub Actions
         with:
-          fetch-depth: 0 # Télécharge tout l'historique Git (requis pour nx affected)
+          fetch-depth: 0 # Télécharge tout l'historique Git (requis pour nx affected et Sonar aussi)
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -49,7 +49,10 @@ jobs:
             ${{ runner.os }}-pnpm-
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: |
+          pnpm install --frozen-lockfile
+          # Installer glob pour le script de fusion code cov
+          npm install -g glob
 
       - name: Generate Database Schema
         run: pnpm db:ci:generate
@@ -62,20 +65,68 @@ jobs:
       - name: Check code formatting
         run: pnpm format:check
 
-      #      - name: Lint affected
-      #        run: pnpm nx affected -t lint
-      #
-      #      - name: Test affected
-      #        run: pnpm nx affected -t test
-      #
-      #      - name: Build affected
-      #        run: pnpm nx affected -t build
-
-      - name: Run everything in parallel
+      - name: Lint and Build affected
         run: |
           pnpm nx affected \
           --target lint \
-          --target test \
           --target build \
           --parallel=3 \
           --maxParallel=3
+
+      - name: Run tests with coverage
+        run: |
+          pnpm nx affected \
+          --target test \
+          --coverage \
+          --parallel=3 \
+          --maxParallel=3
+
+      - name: Upload Backend coverage
+        uses: codecov/codecov-action@v4
+        with:
+          files: ./coverage/apps/backend/lcov.info
+          flags: backend
+          name: backend-coverage
+          fail_ci_if_error: false
+
+      - name: Upload Frontend coverage
+        uses: codecov/codecov-action@v4
+        with:
+          files: ./coverage/apps/frontend/lcov.info
+          flags: frontend
+          name: frontend-coverage
+          fail_ci_if_error: false
+
+      - name: Upload Shared coverage
+        uses: codecov/codecov-action@v4
+        with:
+          files: ./coverage/shared/lcov.info
+          flags: shared
+          name: shared-coverage
+          fail_ci_if_error: false
+
+      # SonarCloud Scan
+      - name: SonarCloud Scan
+        uses: SonarSource/sonarcloud-github-action@master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+      # Optionnel: Upload artifacts de coverage
+      - name: Upload coverage artifacts
+        uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: coverage-reports
+          path: |
+            coverage/
+            **/coverage/
+          retention-days: 30
+
+      - name: Upload coverage artifacts
+        uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: coverage-reports
+          path: coverage/
+          retention-days: 30
