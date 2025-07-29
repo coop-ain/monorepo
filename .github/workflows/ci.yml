@@ -8,9 +8,9 @@ env:
 
 on:
   push:
-    branches: [ feat/ci-cd, master ]
+    branches: [ master, develop ]
   pull_request:
-    branches: [ master ]
+    branches: [ master, develop ]
 
 permissions:
   actions: read
