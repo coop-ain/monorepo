@@ -1,2 +1,6 @@
-<app-nx-welcome></app-nx-welcome>
+<div>
+  @if (data.hasValue()) {
+    {{ data.value() }}
+  }
+</div>
 <router-outlet></router-outlet>
