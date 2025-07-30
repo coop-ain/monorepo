@@ -125,19 +125,19 @@ jobs:
     if: always()
     steps:
       - name: Success
-        if: needs.quality.result == 'success' && needs.build.result == 'success' && needs.test.result == 'success' && needs.sonar.result == 'success'
+        if: needs.quality.result == 'success' && needs.type-check.result == 'success' && needs.test.result == 'success' && needs.sonar.result == 'success'
         uses: sarisia/actions-status-discord@v1
         with:
           webhook: ${{ secrets.DISCORD_WEBHOOK }}
           status: success
-          title: "✅ COOPAIN : Build réussi"
+          title: "✅ COOPAIN : Pipeline réussie"
           description: |
             **Branche:** `${{ github.ref_name }}`
             **Commit:** [`${{ github.sha }}`](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})
             **Auteur:** ${{ github.actor }}
 
             ✅ Quality: ${{ needs.quality.result }}
-            ✅ Build: ${{ needs.build.result }}
+            ✅ Type Check: ${{ needs.type-check.result }}
             ✅ Test: ${{ needs.test.result }}
             ✅ Sonar: ${{ needs.sonar.result }}
           color: 0x00ff00
@@ -145,18 +145,18 @@ jobs:
           avatar_url: "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png"
 
       - name: Failure
-        if: needs.quality.result == 'failure' || needs.build.result == 'failure' || needs.test.result == 'failure' && needs.sonar.result == 'failure'
+        if: needs.quality.result == 'failure' || needs.type-check.result == 'failure' || needs.test.result == 'failure' && needs.sonar.result == 'failure'
         uses: sarisia/actions-status-discord@v1
         with:
           webhook: ${{ secrets.DISCORD_WEBHOOK }}
           status: failure
-          title: "❌ COOPAIN : Build échoué"
+          title: "❌ COOPAIN : Pipeline a crash"
           description: |
             **Branche:** `${{ github.ref_name }}`
             **Auteur:** ${{ github.actor }}
 
             Quality: ${{ needs.quality.result }}
-            Build: ${{ needs.build.result }}
+            Type Check: ${{ needs.type-check.result }}
             Test: ${{ needs.test.result }}
             Sonar: ${{ needs.sonar.result }}
 
