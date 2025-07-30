@@ -4,13 +4,11 @@ WORKDIR /app
 
 RUN npm install -g pnpm
 
-COPY package*.json pnpm-lock.yaml ./
-
-ENV HUSKY=0
+COPY package*.json pnpm-lock.yaml nx.json tsconfig.base.json ./
+COPY apps/frontend ./apps/frontend
+COPY shared ./shared
 
 RUN pnpm install --frozen-lockfile
-
-COPY . .
 
 RUN pnpm nx build frontend --configuration=production
 
@@ -18,13 +16,6 @@ FROM nginx:alpine
 
 COPY --from=builder /app/dist/apps/frontend/browser /usr/share/nginx/html
 
-RUN echo 'server { \
-    listen 8080; \
-    root /usr/share/nginx/html; \
-    index index.html; \
-    location / { \
-        try_files $uri $uri/ /index.html; \
-    } \
-}' > /etc/nginx/conf.d/default.conf
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 8080

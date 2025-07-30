@@ -13,7 +13,7 @@ import { HttpClient } from '@angular/common/http';
 export class App {
   protected title = 'COOPAIN';
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = env.apiUrl;
+  protected readonly apiUrl = env.apiUrl;
   public data = resource({
     loader: async () => {
       try {

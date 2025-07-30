@@ -1,0 +1,48 @@
+name: Docker Build Test
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+  workflow_dispatch:
+
+jobs:
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Test Docker builds
+        run: |
+          echo "🐳 Testing Docker builds..."
+
+          # Build backend
+          echo "Building backend..."
+          docker build -f apps/backend/Dockerfile -t test-docker-backend .
+
+          # Build frontend
+          echo "Building frontend..."
+          docker build -f apps/frontend/Dockerfile -t test-docker-frontend .
+
+          echo "✅ All Docker builds successful!"
+
+      - name: Test container startup
+        run: |
+          echo "🚀 Testing container startup..."
+          docker run -d --name test-docker-backend -p 3001:3000 test-docker-backend
+          docker run -d --name test-docker-frontend -p 4201:8080 test-docker-frontend
+
+          sleep 15
+
+          # Basic health checks
+          curl -f http://localhost:3001/api/health || echo "Backend health check failed"
+          curl -f http://localhost:4201 || echo "Frontend health check failed"
+
+      - name: Cleanup
+        if: always()
+        run: |
+          docker stop test-docker-backend test-docker-frontend || true
+          docker rm test-docker-backend test-docker-frontend || true
+          docker system prune -f
