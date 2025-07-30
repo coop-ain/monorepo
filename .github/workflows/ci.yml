@@ -46,7 +46,7 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Generate DB Schema
-        run: pnpm db:ci:generate
+        run: pnpm db:generate
 
       - name: Type check
         run: nx affected --target type-check --exclude="tag:type:e2e"
@@ -62,7 +62,7 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Generate DB Schema
-        run: pnpm db:ci:generate
+        run: pnpm db:generate
 
       - name: Test with coverage
         run: nx affected --target test --exclude="tag:type:e2e" -- --coverage
