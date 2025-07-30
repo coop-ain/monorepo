@@ -8,41 +8,54 @@ on:
   workflow_dispatch:
 
 jobs:
-  docker-build:
+  docker-backend:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build backend
+        run: docker build -f apps/backend/Dockerfile -t test-backend .
+
+      - name: Test backend startup
+        run: |
+          docker run -d --name test-backend \
+            --network host \
+            -e REDIS_URL=redis://localhost:6379 \
+            -p 3001:3000 \
+            test-backend
+          sleep 10
+          curl -f http://localhost:3001/api/test/text
+
+      - name: Cleanup
+        if: always()
+        run: |
+          docker stop test-backend || true
+          docker rm test-backend || true
+
+  docker-frontend:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Test Docker builds
+      - name: Build frontend
+        run: docker build -f apps/frontend/Dockerfile -t test-frontend .
+
+      - name: Test frontend startup
         run: |
-          echo "🐳 Testing Docker builds..."
-
-          # Build backend
-          echo "Building backend..."
-          docker build -f apps/backend/Dockerfile -t test-docker-backend .
-
-          # Build frontend
-          echo "Building frontend..."
-          docker build -f apps/frontend/Dockerfile -t test-docker-frontend .
-
-          echo "✅ All Docker builds successful!"
-
-      - name: Test container startup
-        run: |
-          echo "🚀 Testing container startup..."
-          docker run -d --name test-docker-backend -p 3001:3000 test-docker-backend
-          docker run -d --name test-docker-frontend -p 4201:8080 test-docker-frontend
-
-          sleep 15
-
-          # Basic health checks
-          curl -f http://localhost:3001/api/test/text || echo "Backend health check failed"
-          curl -f http://localhost:4201 || echo "Frontend health check failed"
+          docker run -d --name test-frontend -p 4201:8080 test-frontend
+          sleep 10
+          curl -f http://localhost:4201
 
       - name: Cleanup
         if: always()
         run: |
-          docker stop test-docker-backend test-docker-frontend || true
-          docker rm test-docker-backend test-docker-frontend || true
-          docker system prune -f
+          docker stop test-frontend || true
+          docker rm test-frontend || true
