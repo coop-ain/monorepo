@@ -28,10 +28,11 @@ jobs:
           docker run -d --name test-backend \
             --network host \
             -e REDIS_URL=redis://localhost:6379 \
-            -p 3001:3000 \
             test-backend
-          sleep 10
-          curl -f http://localhost:3001/api/test/text
+
+          sleep 15
+          docker logs test-backend
+          curl -f http://localhost:3000/api/test/text
 
       - name: Cleanup
         if: always()
