@@ -26,4 +26,8 @@ export class App {
       }
     },
   });
+
+  public throwTestError(): void {
+    throw new Error('Sentry Test Error');
+  }
 }
