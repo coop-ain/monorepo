@@ -34,10 +34,9 @@ jobs:
           pnpm format:check
           nx affected --target lint --exclude="tag:type:e2e"
 
-  # 🏗️ Build & Test - en parallèle après quality
-  build-test:
+  # 🏗️ Build
+  build:
     runs-on: ubuntu-latest
-    needs: quality
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,8 +48,24 @@ jobs:
       - name: Generate DB Schema
         run: pnpm db:ci:generate
 
-      - name: Build & Test
-        run: nx affected --target build --target test --exclude="tag:type:e2e" -- --coverage
+      - name: Build affected
+        run: nx affected --target build --exclude="tag:type:e2e"
+  # 🧪 Test
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Environment
+        uses: ./.github/actions/setup
+
+      - name: Generate DB Schema
+        run: pnpm db:ci:generate
+
+      - name: Test with coverage
+        run: nx affected --target test --exclude="tag:type:e2e" -- --coverage
 
       - name: Upload Coverage
         uses: codecov/codecov-action@v5
@@ -76,50 +91,76 @@ jobs:
             fi
           done
 
-      - name: SonarCloud
-        uses: SonarSource/sonarqube-scan-action@v3.0.0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: coverage-reports
           path: coverage/
           retention-days: 30
+  # 📊 Sonar analysis
+  sonar:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download coverage
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-reports
+          path: ./coverage
+
+      - name: SonarCloud
+        uses: SonarSource/sonarqube-scan-action@v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
   # 🎮 Notifications Discord
   notify:
     runs-on: ubuntu-latest
-    needs: [ quality, build-test ]
+    needs: [ quality, build, test, sonar ]
     if: always()
     steps:
       - name: Success
-        if: needs.quality.result == 'success' && needs.build-test.result == 'success'
+        if: needs.quality.result == 'success' && needs.build.result == 'success' && needs.test.result == 'success' && needs.sonar.result == 'success'
         uses: sarisia/actions-status-discord@v1
         with:
           webhook: ${{ secrets.DISCORD_WEBHOOK }}
           status: success
-          title: "✅ Build réussi pour Coopain"
+          title: "✅ COOPAIN : Build réussi"
           description: |
             **Branche:** `${{ github.ref_name }}`
             **Commit:** [`${{ github.sha }}`](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})
             **Auteur:** ${{ github.actor }}
+
+            ✅ Quality: ${{ needs.quality.result }}
+            ✅ Build: ${{ needs.build.result }}
+            ✅ Test: ${{ needs.test.result }}
+            ✅ Sonar: ${{ needs.sonar.result }}
           color: 0x00ff00
           username: "Coopain CI"
+          avatar_url: "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png"
 
       - name: Failure
-        if: needs.quality.result == 'failure' || needs.build-test.result == 'failure'
+        if: needs.quality.result == 'failure' || needs.build.result == 'failure' || needs.test.result == 'failure' && needs.sonar.result == 'failure'
         uses: sarisia/actions-status-discord@v1
         with:
           webhook: ${{ secrets.DISCORD_WEBHOOK }}
           status: failure
-          title: "❌ Build échoué pour Coopain"
+          title: "❌ COOPAIN : Build échoué"
           description: |
             **Branche:** `${{ github.ref_name }}`
             **Auteur:** ${{ github.actor }}
-            **Étapes:** Quality: ${{ needs.quality.result }} | Build-Test: ${{ needs.build-test.result }}
+
+            Quality: ${{ needs.quality.result }}
+            Build: ${{ needs.build.result }}
+            Test: ${{ needs.test.result }}
+            Sonar: ${{ needs.sonar.result }}
+
             [📋 Voir les logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
           color: 0xff0000
           username: "Coopain CI"
+          avatar_url: "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png"
