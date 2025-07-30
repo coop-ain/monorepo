@@ -174,3 +174,19 @@ jobs:
             coverage/
             **/coverage/
           retention-days: 30
+
+      # 🎮 DISCORD NOTIFICATIONS 🎮
+      - name: Discord Notification - Success
+        if: success()
+        uses: sarisia/actions-status-discord@v1
+        with:
+          webhook: ${{ secrets.DISCORD_WEBHOOK }}
+          status: success
+          title: "✅ Build réussi pour Coopain"
+          description: |
+            **Branche:** `${{ github.ref_name }}`
+            **Commit:** [`${{ github.sha }}`](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})
+            **Auteur:** ${{ github.actor }}
+          color: 0x00ff00
+          username: "Coopain CI"
+          avatar_url: "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png"
