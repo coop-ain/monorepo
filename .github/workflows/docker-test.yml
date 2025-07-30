@@ -1,0 +1,72 @@
+name: Docker Build Test
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+  workflow_dispatch:
+
+jobs:
+  docker-backend:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build backend
+        run: docker build -f apps/backend/Dockerfile -t test-backend .
+
+      - name: Test backend startup
+        env:
+          DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
+          DISCORD_CLIENT_SECRET: ${{ secrets.DISCORD_CLIENT_SECRET }}
+          REDIS_URL: redis://localhost:6379
+          JWT_SECRET: test
+          JWT_REFRESH_SECRET: test
+        run: |
+          docker run -d --name test-backend \
+            --network host \
+            -e DISCORD_CLIENT_ID="${DISCORD_CLIENT_ID}" \
+            -e DISCORD_CLIENT_SECRET="${DISCORD_CLIENT_SECRET}" \
+            -e REDIS_URL="${REDIS_URL}" \
+            -e JWT_SECRET="${JWT_SECRET}" \
+            -e JWT_REFRESH_SECRET="${JWT_REFRESH_SECRET}" \
+            test-backend
+
+          sleep 15
+          docker logs test-backend
+          curl -f http://localhost:3000/api/test/text
+
+      - name: Cleanup
+        if: always()
+        run: |
+          docker stop test-backend || true
+          docker rm test-backend || true
+
+  docker-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build frontend
+        run: docker build -f apps/frontend/Dockerfile -t test-frontend .
+
+      - name: Test frontend startup
+        run: |
+          docker run -d --name test-frontend -p 4201:8080 test-frontend
+          sleep 10
+          curl -f http://localhost:4201
+
+      - name: Cleanup
+        if: always()
+        run: |
+          docker stop test-frontend || true
+          docker rm test-frontend || true

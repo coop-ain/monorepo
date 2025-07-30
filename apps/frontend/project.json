@@ -91,6 +91,16 @@
         "staticFilePath": "dist/apps/frontend/browser",
         "spa": true
       }
+    },
+    "type-check": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "tsc --noEmit --project apps/frontend/tsconfig.app.json",
+          "tsc --noEmit --project apps/frontend/tsconfig.spec.json"
+        ],
+        "parallel": false
+      }
     }
   }
 }

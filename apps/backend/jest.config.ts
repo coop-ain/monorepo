@@ -2,20 +2,33 @@ export default {
   displayName: 'backend',
   preset: '../../jest.preset.js',
   testEnvironment: 'node',
-  // Passe en mode ESM
-  extensionsToTreatAsEsm: ['.ts'],
   transform: {
     '^.+\\.[tj]s$': [
       'ts-jest',
       {
         tsconfig: '<rootDir>/tsconfig.spec.json',
-        useESM: true, // Important !
       },
     ],
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
   coverageDirectory: '../../coverage/apps/backend',
-  testMatch: ['<rootDir>/test/unit/**/*.spec.ts'],
+  coverageReporters: ['text', 'lcov', 'html', 'json-summary'],
+  testMatch: ['<rootDir>/test/unit/**/*.spec.ts', '<rootDir>/src/**/*.spec.ts'],
+  collectCoverage: true,
+  collectCoverageFrom: [
+    '<rootDir>/src/**/*.ts',
+    '!<rootDir>/src/**/*.spec.ts',
+    '!<rootDir>/src/**/*.test.ts',
+    '!<rootDir>/src/**/index.ts',
+    '!<rootDir>/src/**/main.ts',
+    '!<rootDir>/src/**/*.d.ts',
+    '!<rootDir>/src/**/generated/**',
+    '!<rootDir>/src/**/config/**',
+    '!<rootDir>/src/**/*.config.ts',
+    '!<rootDir>/src/**/*.controller.ts',
+    '!<rootDir>/src/**/ports/**',
+    '!<rootDir>/src/**/*.module.ts',
+  ],
   moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1',
   },
