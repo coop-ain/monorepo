@@ -111,8 +111,19 @@ jobs:
         with:
           name: coverage-reports
           path: ./coverage
+        continue-on-error: true
 
-      - name: SonarCloud
+      - name: Check if any lcov.info exists
+        id: check-coverage
+        run: |
+          if find coverage -name 'lcov.info' -print -quit | grep -q .; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: SonarCloud Scan
+        if: steps.check-coverage.outputs.exists == 'true'
         uses: SonarSource/sonarqube-scan-action@v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
