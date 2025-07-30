@@ -1,10 +1,10 @@
 name: CI
 
 env:
-  CI: true # Mode CI global
-  NX_CLOUD_PLEASE: 'false' # Désactive la pub/le cloud nx
-  NX_CLOUD_ENABLED: 'false' # Désactive les tentatives
-  NX_CLOUD_NO_TIMEOUTS: true # Supprime les délais d'attente réponse Cloud
+  CI: true
+  NX_CLOUD_PLEASE: 'false'
+  NX_CLOUD_ENABLED: 'false'
+  NX_CLOUD_NO_TIMEOUTS: true
 
 on:
   push:
@@ -17,167 +17,86 @@ permissions:
   contents: read
 
 jobs:
-  setup:
+  # Audit & Format & Lint
+  quality:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4 # Télécharge le code du repo dans GitHub Actions
+      - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # Télécharge tout l'historique Git (requis pour nx affected et Sonar aussi)
+          fetch-depth: 0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 18
+      - name: Setup Environment
+        uses: ./.github/actions/setup
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: latest
-
-      - name: Get pnpm store directory
-        shell: bash
+      - name: Security & Format & Lint
         run: |
-          echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
-
-      - name: Restore dependencies cache
-        uses: actions/cache@v4
-        with:
-          path: ${{ env.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-
-
-      - name: Install dependencies
-        run: |
-          pnpm install --frozen-lockfile
-          # Installer glob pour le script de fusion code cov
-          npm install -g glob
-          npm install -g nx@21.3.8
-
-      - name: Security audit
-        run: |
-          echo "🔍 Checking for security vulnerabilities..."
           pnpm audit --audit-level high
+          pnpm format:check
+          nx affected --target lint --exclude="tag:type:e2e"
 
-      - name: Generate Database Schema
+  # 🏗️ Build & Test - en parallèle après quality
+  build-test:
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Environment
+        uses: ./.github/actions/setup
+
+      - name: Generate DB Schema
         run: pnpm db:ci:generate
 
-      # https://nx.dev/recipes/running-tasks/skipping-cache
-      # configure les commits de référence pour nx affected pour savoir quel projet a été modifié
-      #Concernant shared, le dependency graph de Nx permet de savoir qui si shared est modifié, vu qu'il est importé par backend et frontend il doit les considéré comme affected également.
-      - name: Setup Nx affected
-        uses: nrwl/nx-set-shas@v4
-        with:
-          main-branch-name: "master"
+      - name: Build & Test
+        run: nx affected --target build --target test --exclude="tag:type:e2e" -- --coverage
 
-      - name: Check code formatting
-        run: pnpm format:check
-
-      - name: Lint and Build affected
-        run: nx affected --target lint --target build --exclude="tag:type:e2e"
-
-      - name: Run tests with coverage
-        run: nx affected --target test --exclude="tag:type:e2e" -- --coverage
-
-      - name: Upload Backend coverage
+      - name: Upload Coverage
         uses: codecov/codecov-action@v5
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./coverage/apps/backend/lcov.info
-          flags: backend
-          name: backend-coverage
-          fail_ci_if_error: false
-
-      - name: Upload Frontend coverage
-        uses: codecov/codecov-action@v5
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./coverage/apps/frontend/lcov.info
-          flags: frontend
-          name: frontend-coverage
-          fail_ci_if_error: false
-
-      - name: Upload Shared coverage
-        uses: codecov/codecov-action@v5
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./coverage/shared/lcov.info
-          flags: shared
-          name: shared-coverage
+          directory: ./coverage
           fail_ci_if_error: false
 
       - name: Coverage Report
         run: |
-          echo "## Coverage Report" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "## 📊 Coverage Report" >> $GITHUB_STEP_SUMMARY
 
-          # Backend Coverage
-          if [ -f coverage/apps/backend/coverage-summary.json ]; then
-            echo "### Backend Coverage" >> $GITHUB_STEP_SUMMARY
-            echo "| Metric | Coverage |" >> $GITHUB_STEP_SUMMARY
-            echo "|--------|----------|" >> $GITHUB_STEP_SUMMARY
-            cat coverage/apps/backend/coverage-summary.json | jq -r '
-              "| Lines | " + (.total.lines.pct | tostring) + "% |",
-              "| Functions | " + (.total.functions.pct | tostring) + "% |",
-              "| Branches | " + (.total.branches.pct | tostring) + "% |",
-              "| Statements | " + (.total.statements.pct | tostring) + "% |"
-            ' >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-          fi
+          for app in backend frontend shared; do
+            file="coverage/apps/$app/coverage-summary.json"
+            [ "$app" = "shared" ] && file="coverage/shared/coverage-summary.json"
 
-          # Frontend Coverage
-          if [ -f coverage/apps/frontend/coverage-summary.json ]; then
-            echo "### Frontend Coverage" >> $GITHUB_STEP_SUMMARY
-            echo "| Metric | Coverage |" >> $GITHUB_STEP_SUMMARY
-            echo "|--------|----------|" >> $GITHUB_STEP_SUMMARY
-            cat coverage/apps/frontend/coverage-summary.json | jq -r '
-              "| Lines | " + (.total.lines.pct | tostring) + "% |",
-              "| Functions | " + (.total.functions.pct | tostring) + "% |",
-              "| Branches | " + (.total.branches.pct | tostring) + "% |",
-              "| Statements | " + (.total.statements.pct | tostring) + "% |"
-            ' >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-          fi
+            if [ -f "$file" ]; then
+              echo "### $app" >> $GITHUB_STEP_SUMMARY
+              echo "| Metric | Coverage |" >> $GITHUB_STEP_SUMMARY
+              echo "|--------|----------|" >> $GITHUB_STEP_SUMMARY
+              jq -r '"| Lines | " + (.total.lines.pct | tostring) + "% |", "| Functions | " + (.total.functions.pct | tostring) + "% |"' "$file" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+            fi
+          done
 
-          # Shared Coverage
-          if [ -f coverage/shared/coverage-summary.json ]; then
-            echo "### Shared Coverage" >> $GITHUB_STEP_SUMMARY
-            echo "| Metric | Coverage |" >> $GITHUB_STEP_SUMMARY
-            echo "|--------|----------|" >> $GITHUB_STEP_SUMMARY
-            cat coverage/shared/coverage-summary.json | jq -r '
-              "| Lines | " + (.total.lines.pct | tostring) + "% |",
-              "| Functions | " + (.total.functions.pct | tostring) + "% |",
-              "| Branches | " + (.total.branches.pct | tostring) + "% |",
-              "| Statements | " + (.total.statements.pct | tostring) + "% |"
-            ' >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-          fi
-
-          if [ ! -f coverage/apps/backend/coverage-summary.json ] && [ ! -f coverage/apps/frontend/coverage-summary.json ] && [ ! -f coverage/shared/coverage-summary.json ]; then
-            echo "Coverage data not available" >> $GITHUB_STEP_SUMMARY
-          fi
-
-      #https://docs.sonarsource.com/sonarqube-cloud/advanced-setup/analysis-parameters/
-      - name: SonarCloud Scan
+      - name: SonarCloud
         uses: SonarSource/sonarqube-scan-action@v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
-      - name: Upload coverage artifacts
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: coverage-reports
-          path: |
-            coverage/
-            **/coverage/
+          path: coverage/
           retention-days: 30
 
-      # 🎮 DISCORD NOTIFICATIONS 🎮
-      - name: Discord Notification - Success
-        if: success()
+  # 🎮 Notifications Discord
+  notify:
+    runs-on: ubuntu-latest
+    needs: [ quality, build-test ]
+    if: always()
+    steps:
+      - name: Success
+        if: needs.quality.result == 'success' && needs.build-test.result == 'success'
         uses: sarisia/actions-status-discord@v1
         with:
           webhook: ${{ secrets.DISCORD_WEBHOOK }}
@@ -189,10 +108,9 @@ jobs:
             **Auteur:** ${{ github.actor }}
           color: 0x00ff00
           username: "Coopain CI"
-          avatar_url: "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png"
 
-      - name: Discord Notification - Failure
-        if: failure()
+      - name: Failure
+        if: needs.quality.result == 'failure' || needs.build-test.result == 'failure'
         uses: sarisia/actions-status-discord@v1
         with:
           webhook: ${{ secrets.DISCORD_WEBHOOK }}
@@ -200,11 +118,8 @@ jobs:
           title: "❌ Build échoué pour Coopain"
           description: |
             **Branche:** `${{ github.ref_name }}`
-            **Commit:** [`${{ github.sha }}`](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})
             **Auteur:** ${{ github.actor }}
-
-            💥 **Erreur détectée!**
-            [Voir les logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+            **Étapes:** Quality: ${{ needs.quality.result }} | Build-Test: ${{ needs.build-test.result }}
+            [📋 Voir les logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
           color: 0xff0000
           username: "Coopain CI"
-          avatar_url: "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png"
