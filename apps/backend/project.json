@@ -49,6 +49,16 @@
         "jestConfig": "apps/backend/jest.config.ts",
         "passWithNoTests": true
       }
+    },
+    "type-check": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "tsc --noEmit --project apps/backend/tsconfig.app.json",
+          "tsc --noEmit --project apps/backend/tsconfig.spec.json"
+        ],
+        "parallel": false
+      }
     }
   }
 }
