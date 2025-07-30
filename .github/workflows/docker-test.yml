@@ -24,10 +24,16 @@ jobs:
         run: docker build -f apps/backend/Dockerfile -t test-backend .
 
       - name: Test backend startup
+        env:
+          DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
+          DISCORD_CLIENT_SECRET: ${{ secrets.DISCORD_CLIENT_SECRET }}
+          REDIS_URL: redis://localhost:6379
         run: |
           docker run -d --name test-backend \
             --network host \
-            -e REDIS_URL=redis://localhost:6379 \
+            -e DISCORD_CLIENT_ID="${DISCORD_CLIENT_ID}" \
+            -e DISCORD_CLIENT_SECRET="${DISCORD_CLIENT_SECRET}" \
+            -e REDIS_URL="${REDIS_URL}" \
             test-backend
 
           sleep 15
