@@ -1,7 +1,5 @@
 import { version } from '@root/package.json';
-import { BrowserTransportOptions } from '@sentry/browser/build/npm/types/transports/types';
-import { Options } from '@sentry/core';
-import { ErrorEvent } from '@sentry/core/build/types/types-hoist/event';
+import { ErrorEvent, Options } from '@sentry/core';
 
 export interface SentryConfig {
   dsn: string;
@@ -51,7 +49,7 @@ const createSentryBeforeSend = (component: 'FRONTEND' | 'BACKEND') => {
   };
 };
 
-export const getSentryConfig = (config: SentryConfig): Options<BrowserTransportOptions> => {
+export const getSentryConfig = (config: SentryConfig): Options => {
   return {
     dsn: config.dsn,
     release: version,
