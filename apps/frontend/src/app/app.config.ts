@@ -9,7 +9,7 @@ import { provideRouter, Router } from '@angular/router';
 import { appRoutes } from './app.routes';
 import { provideHttpClient } from '@angular/common/http';
 import * as Sentry from '@sentry/angular';
-import { initializeSentry } from './core/sentry/sentry.initializer';
+import { initializeSentry } from './core/sentry/sentry.init';
 
 export const appConfig: ApplicationConfig = {
   providers: [

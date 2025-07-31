@@ -1,6 +1,7 @@
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { version } from '../../../../../package.json';
-import { ErrorEvent, Options } from '@sentry/core';
+import type { Event, EventHint } from '@sentry/core';
+import * as Sentry from '@sentry/nestjs';
 
 export interface SentryConfig {
   dsn: string;
@@ -10,7 +11,7 @@ export interface SentryConfig {
 }
 
 const createSentryBeforeSend = (component: 'FRONTEND' | 'BACKEND') => {
-  return (event: ErrorEvent) => {
+  return (event: Event, hint: EventHint): Event | null => {
     // Tags communs
     event.tags = {
       ...event.tags,
@@ -50,7 +51,7 @@ const createSentryBeforeSend = (component: 'FRONTEND' | 'BACKEND') => {
   };
 };
 
-export const getSentryConfig = (config: SentryConfig): Options => {
+export const getSentryConfig = (config: SentryConfig) => {
   return {
     dsn: config.dsn,
     release: version,
@@ -60,7 +61,10 @@ export const getSentryConfig = (config: SentryConfig): Options => {
     sendDefaultPii: true,
     tracesSampleRate: 1, //config.production ? 0.1 : 1
     debug: !config.production,
-    beforeSend: createSentryBeforeSend(config.component),
+    beforeSend: createSentryBeforeSend(config.component) as unknown as (
+      event: Sentry.ErrorEvent,
+      hint: Sentry.EventHint
+    ) => Sentry.ErrorEvent | PromiseLike<Sentry.ErrorEvent | null> | null,
     // Erreurs à ignorer (communes)
     ignoreErrors: [
       // Erreurs réseau temporaires
