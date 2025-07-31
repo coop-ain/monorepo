@@ -12,6 +12,7 @@
     "start": "node dist/apps/backend/main.js",
     "start:dev": "cross-env NODE_ENV=development nest start --watch",
     "test": "nx run-many --target=test --all --parallel",
+    "test:cov": "nx run-many --target=test --all --parallel --coverage",
     "test:affected:cov": "nx affected --target test --exclude=\"tag:type:e2e\" -- --coverage",
     "test:down": "docker-compose -f docker-compose.test.yml down -v",
     "test:backend:integration": "nx test backend --configuration=integration",
