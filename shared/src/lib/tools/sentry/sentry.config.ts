@@ -1,4 +1,4 @@
-import { version } from '@root/package.json';
+import { version } from '../../../../../package.json';
 import { ErrorEvent, Options } from '@sentry/core';
 
 export interface SentryConfig {
