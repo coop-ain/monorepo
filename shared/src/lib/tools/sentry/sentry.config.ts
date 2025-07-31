@@ -1,7 +1,7 @@
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { version } from '../../../../../package.json';
 import type { Event, EventHint } from '@sentry/core';
-import * as Sentry from '@sentry/nestjs';
+import * as Sentry from '@sentry/core';
 
 export interface SentryConfig {
   dsn: string;
