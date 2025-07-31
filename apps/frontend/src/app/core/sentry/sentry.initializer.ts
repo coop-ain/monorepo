@@ -1,40 +1,25 @@
 import * as Sentry from '@sentry/angular';
 import { env } from '../../../environments/environment';
+import { getSentryConfig } from '@shared/src/lib/tools/sentry/sentry.config';
 
 export function initializeSentry(): void {
-  //TODO add env.production &&
-  if (env.sentryDsn) {
-    Sentry.init({
-      dsn: env.sentryDsn,
-      sendDefaultPii: true,
-      environment: env.production ? 'production' : 'development',
-      integrations: [Sentry.browserTracingIntegration()],
-      tracesSampleRate: 1,
-      beforeSend(event) {
-        event.tags = {
-          ...event.tags,
-          component: 'FRONTEND',
-          // build_version: '1.2.3',
-        };
-        console.log('beforeSend', event);
-        if (event.user) {
-          delete event.user.email;
-          delete event.user.ip_address;
-        }
-        if (event.request?.headers) {
-          delete event.request.headers['Authorization'];
-          delete event.request.headers['Cookie'];
-        }
-        // ❌ Ignorer les erreurs 404 normales
-        // if (
-        //   event.request?.url?.includes('/api/') &&
-        //   event.contexts?.response?.status_code === 404
-        // ) {
-        //   return null;
-        // }
-        return event;
-      },
-    });
-    console.log('Sentry initialized');
+  const sentryDsn = env.sentryDsn;
+
+  if (!sentryDsn) {
+    console.warn('Sentry DSN not configured');
+    return;
   }
+  const baseConfig = getSentryConfig({
+    dsn: sentryDsn,
+    environment: env.production ? 'production' : 'development',
+    component: 'FRONTEND',
+    production: env.production,
+  });
+
+  Sentry.init({
+    ...baseConfig,
+    // Intégrations spécifiques au frontend
+    integrations: [Sentry.browserTracingIntegration()],
+  });
+  console.log('Sentry initialized');
 }

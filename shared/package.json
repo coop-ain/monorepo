@@ -9,5 +9,9 @@
     "@nestjs/swagger": "^11.2.0",
     "class-validator": "^0.14.2",
     "class-transformer": "^0.5.1"
+  },
+  "peerDependencies": {
+    "@sentry/core": "^9.43.0",
+    "@sentry/types": "^9.43.0"
   }
 }
