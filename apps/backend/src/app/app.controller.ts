@@ -17,4 +17,9 @@ export class AppController {
   getText() {
     return 'Hello, this is a test endpoint!';
   }
+
+  @Get('/debug-sentry')
+  getError() {
+    throw new Error('My first Sentry error!');
+  }
 }

@@ -6,9 +6,12 @@ import { DatabaseModule } from '../shared/infrastructure/database/database.modul
 import { AuthModule } from '../modules/auth/auth.module';
 import { UserModule } from '../modules/user/user.module';
 import { GameModule } from '../modules/game/game.module';
+import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup';
+import { APP_FILTER } from '@nestjs/core';
 
 @Module({
   imports: [
+    SentryModule.forRoot(),
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
@@ -20,6 +23,13 @@ import { GameModule } from '../modules/game/game.module';
     GameModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    //add the SentryGlobalFilter before any other exception filters to the providers of your main module.
+    {
+      provide: APP_FILTER,
+      useClass: SentryGlobalFilter,
+    },
+    AppService,
+  ],
 })
 export class AppModule {}
