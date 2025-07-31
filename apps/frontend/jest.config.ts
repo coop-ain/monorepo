@@ -28,6 +28,7 @@ export default {
     '!<rootDir>/src/**/test-setup.ts',
     '!<rootDir>/src/**/*.scss',
     '!<rootDir>/src/**/*.css',
+    '!<rootDir>/src/**/*.init.ts',
   ],
   transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$)'],
   snapshotSerializers: [

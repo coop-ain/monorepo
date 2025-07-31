@@ -13,6 +13,7 @@
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
+    "resolveJsonModule": true,
     "paths": {
       "@base-eslint-config": ["./eslint.config.mjs"],
       "@root/*": ["./*"],

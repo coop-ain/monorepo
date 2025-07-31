@@ -1,3 +1,5 @@
+// IMPORTANT: Make sure to import `sentry.init.ts` at the top of your file.
+import './shared/infrastructure/monitoring/sentry/sentry.init';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';

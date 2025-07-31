@@ -28,6 +28,7 @@ export default {
     '!<rootDir>/src/**/*.controller.ts',
     '!<rootDir>/src/**/ports/**',
     '!<rootDir>/src/**/*.module.ts',
+    '!<rootDir>/src/**/*.init.ts',
   ],
   moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1',
