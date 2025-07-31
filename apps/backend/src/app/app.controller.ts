@@ -9,7 +9,7 @@ export class AppController {
 
   @Get()
   getData() {
-    console.log('test');
+    console.log('test2');
     return this.appService.getData();
   }
 
