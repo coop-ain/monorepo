@@ -58,7 +58,7 @@ export const getSentryConfig = (config: SentryConfig): Options => {
     // Setting this option to true will send default PII data to Sentry.
     // For example, automatic IP address collection on events
     sendDefaultPii: true,
-    tracesSampleRate: 1, //TODO mettre : config.production ? 0.1 : 1
+    tracesSampleRate: 1, //config.production ? 0.1 : 1
     debug: !config.production,
     beforeSend: createSentryBeforeSend(config.component),
     // Erreurs à ignorer (communes)
