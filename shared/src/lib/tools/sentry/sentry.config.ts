@@ -1,3 +1,4 @@
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import { version } from '../../../../../package.json';
 import { ErrorEvent, Options } from '@sentry/core';
 
