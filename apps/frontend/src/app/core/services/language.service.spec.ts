@@ -90,4 +90,82 @@ describe('LanguageService', () => {
   it('should not be loading initially', () => {
     expect(service.isLoading()).toBe(false);
   });
+
+  // Tests des méthodes qui manquent probablement
+  it('should change language to English', async () => {
+    await service.changeLanguage('en', { navigate: false });
+    expect(service.currentLanguage()).toBe('en');
+  });
+
+  it('should not change to unsupported language', async () => {
+    const initialLang = service.currentLanguage();
+    await service.changeLanguage('invalid', { navigate: false });
+    expect(service.currentLanguage()).toBe(initialLang);
+  });
+
+  it('should not change to same language', async () => {
+    const initialLang = service.currentLanguage();
+    await service.changeLanguage(initialLang, { navigate: false });
+    expect(service.currentLanguage()).toBe(initialLang);
+  });
+
+  it('should reset to default language', async () => {
+    await service.changeLanguage('en', { navigate: false });
+    expect(service.currentLanguage()).toBe('en');
+
+    // resetToDefault() calls changeLanguage() internally, so we need to mock it or handle the navigation
+    await service.resetToDefault({ navigate: false });
+    expect(service.currentLanguage()).toBe('fr');
+  });
+
+  it('should reload translations', async () => {
+    await service.reloadTranslations();
+    // Just test it doesn't throw
+    expect(service.isLoading()).toBe(false);
+  });
+
+  it('should update current language config when language changes', async () => {
+    await service.changeLanguage('en', { navigate: false });
+    const config = service.currentLanguageConfig();
+    expect(config.code).toBe('en');
+    expect(config.label).toBe('English');
+  });
+
+  it('should update available languages when current changes', async () => {
+    await service.changeLanguage('en', { navigate: false });
+    const available = service.availableLanguages();
+    expect(available.length).toBe(1);
+    expect(available[0].code).toBe('fr');
+  });
+
+  // Tests pour les options de changeLanguage
+  it('should change language without navigation', async () => {
+    await service.changeLanguage('en', { navigate: false });
+    expect(service.currentLanguage()).toBe('en');
+  });
+
+  it('should change language without saving', async () => {
+    await service.changeLanguage('en', { save: false, navigate: false });
+    expect(service.currentLanguage()).toBe('en');
+    expect(localStorage.getItem('language')).not.toBe('en');
+  });
+
+  // Test des getters avec différentes valeurs
+  it('should handle language detection with unsupported browser language', () => {
+    Object.defineProperty(navigator, 'language', {
+      value: 'zh-CN',
+      configurable: true,
+    });
+
+    expect(service.getBrowserLanguage()).toBe('fr');
+  });
+
+  it('should handle browser language with region code', () => {
+    Object.defineProperty(navigator, 'language', {
+      value: 'en-GB',
+      configurable: true,
+    });
+
+    expect(service.getBrowserLanguage()).toBe('en');
+  });
 });

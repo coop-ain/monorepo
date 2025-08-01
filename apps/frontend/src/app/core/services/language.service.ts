@@ -102,8 +102,8 @@ export class LanguageService {
     return this.isLanguageSupported(browserLang) ? browserLang : this.defaultLanguage;
   }
 
-  public resetToDefault(): Promise<void> {
-    return this.changeLanguage(this.defaultLanguage);
+  public resetToDefault(options?: { navigate?: boolean; save?: boolean }): Promise<void> {
+    return this.changeLanguage(this.defaultLanguage, options);
   }
 
   private initializeLanguage(): void {
