@@ -42,12 +42,9 @@ export class LanguageService {
 
   private readonly _currentLanguage = signal<string>(this.defaultLanguage);
   public readonly currentLanguage = this._currentLanguage.asReadonly();
-  public readonly currentLanguageConfig = computed(() => {
-    const current = this._currentLanguage();
-    return (
-      this.supportedLanguages.find(lang => lang.code === current) || this.supportedLanguages[0]
-    );
-  });
+  public readonly currentLanguageConfig = computed(
+    () => this.findLanguageConfig(this._currentLanguage()) || this.supportedLanguages[0]
+  );
   public readonly availableLanguages = computed(() =>
     this.supportedLanguages.filter(lang => lang.code !== this._currentLanguage())
   );
@@ -84,11 +81,11 @@ export class LanguageService {
   }
 
   public getLanguageLabel(code: string): string {
-    return this.supportedLanguages.find(lang => lang.code === code)?.label || code;
+    return this.findLanguageConfig(code)?.label || code;
   }
 
   public getLanguageFlag(code: string): string {
-    return this.supportedLanguages.find(lang => lang.code === code)?.flag || '🌐';
+    return this.findLanguageConfig(code)?.flag || '🌐';
   }
 
   public async reloadTranslations(): Promise<void> {
@@ -115,22 +112,18 @@ export class LanguageService {
   }
 
   private detectInitialLanguage(): string {
-    const urlLanguage = this.getLanguageFromUrl();
-    if (urlLanguage && this.isLanguageSupported(urlLanguage)) {
-      return urlLanguage;
-    }
+    const candidates = [
+      this.getLanguageFromUrl(),
+      localStorage.getItem(this.storageKey),
+      navigator.language.split('-')[0],
+      this.defaultLanguage,
+    ];
 
-    const savedLanguage = localStorage.getItem(this.storageKey);
-    if (savedLanguage && this.isLanguageSupported(savedLanguage)) {
-      return savedLanguage;
-    }
+    return candidates.find(lang => lang && this.isLanguageSupported(lang)) || this.defaultLanguage;
+  }
 
-    const browserLanguage = navigator.language.split('-')[0];
-    if (this.isLanguageSupported(browserLanguage)) {
-      return browserLanguage;
-    }
-
-    return this.defaultLanguage;
+  private findLanguageConfig(code: string): LanguageConfig | undefined {
+    return this.supportedLanguages.find(lang => lang.code === code);
   }
 
   private setupLanguageEffects(): void {
