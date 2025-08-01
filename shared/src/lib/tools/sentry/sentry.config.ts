@@ -71,7 +71,7 @@ export const getSentryConfig = (config: SentryConfig) => {
     // ignoreErrors: [
     //   // Erreurs réseau temporaires
     //   'ECONNRESET',
-    //   'ENOTFOUND',&
+    //   'ENOTFOUND',
     //   'ECONNREFUSED',
     //   'ETIMEDOUT',
     //   'EPIPE',

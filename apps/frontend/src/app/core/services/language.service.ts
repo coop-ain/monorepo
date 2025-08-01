@@ -183,7 +183,7 @@ export class LanguageService {
 
   private getLanguageFromUrl(): string | null {
     const path = this.location.path();
-    const match = RegExp(/^\/([a-z]{2})(?=\/|$)/).exec(path);
+    const match = /^\/([a-z]{2})(?=\/|$)/.exec(path);
     return match ? match[1] : null;
   }
 

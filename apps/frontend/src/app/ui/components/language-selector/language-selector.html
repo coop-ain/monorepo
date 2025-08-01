@@ -34,6 +34,12 @@
 
   <!-- Overlay pour fermer le dropdown -->
   @if (isDropdownOpen) {
-    <div class="overlay" (click)="closeDropdown()" (keydown.escape)="closeDropdown()" role="button" tabindex="0"></div>
+    <div
+      class="overlay"
+      (click)="closeDropdown()"
+      (keydown.escape)="closeDropdown()"
+      role="button"
+      tabindex="0"
+      aria-label="Close language selector"></div>
   }
 </div>
