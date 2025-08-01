@@ -168,4 +168,27 @@ describe('LanguageService', () => {
 
     expect(service.getBrowserLanguage()).toBe('en');
   });
+
+  describe('getLanguageFromUrl', () => {
+    it('should return "en" from path "/en"', () => {
+      jest.spyOn(service['location'], 'path').mockReturnValue('/en');
+      const result = (service as any).getLanguageFromUrl();
+      expect(result).toBe('en');
+    });
+    it('should return "fr" from path "/fr/toto"', () => {
+      jest.spyOn(service['location'], 'path').mockReturnValue('/fr/toto');
+      const result = (service as any).getLanguageFromUrl();
+      expect(result).toBe('fr');
+    });
+    it('should return default "fr" from path "/test/en/toto"', () => {
+      jest.spyOn(service['location'], 'path').mockReturnValue('/test/en/toto');
+      const result = (service as any).getLanguageFromUrl();
+      expect(result).toBe('fr');
+    });
+    it('should return default "fr" from no path', () => {
+      jest.spyOn(service['location'], 'path').mockReturnValue('');
+      const result = (service as any).getLanguageFromUrl();
+      expect(result).toBe('fr');
+    });
+  });
 });
