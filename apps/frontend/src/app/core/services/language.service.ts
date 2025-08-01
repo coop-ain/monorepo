@@ -56,6 +56,10 @@ export class LanguageService {
     this.setupLanguageEffects();
   }
 
+  private getDefaultLanguage(): string {
+    return this.defaultLanguage;
+  }
+
   public async changeLanguage(
     languageCode: string,
     options: {
@@ -104,6 +108,24 @@ export class LanguageService {
 
   public resetToDefault(options?: { navigate?: boolean; save?: boolean }): Promise<void> {
     return this.changeLanguage(this.defaultLanguage, options);
+  }
+
+  public getPreferredLanguage(): string {
+    const storedLang = localStorage.getItem('language');
+    if (storedLang && this.isLanguageSupported(storedLang)) {
+      return storedLang;
+    }
+
+    const browserLang = this.getBrowserLanguage();
+    if (browserLang && this.isLanguageSupported(browserLang)) {
+      return browserLang;
+    }
+
+    return this.getDefaultLanguage();
+  }
+
+  public isLanguageSupported(languageCode: string): boolean {
+    return this.supportedLanguages.some(lang => lang.code === languageCode);
   }
 
   private initializeLanguage(): void {
@@ -167,21 +189,18 @@ export class LanguageService {
   }
 
   private async navigateWithLanguage(languageCode: string): Promise<void> {
-    const currentPath = this.location.path();
-    const pathWithoutLang = currentPath.replace(/^\/[a-z]{2}(?=\/|$)/, '');
+    const url = this.router.url;
+    if (url.startsWith(`/${languageCode}`)) return;
+    const pathWithoutLang = url.replace(/^\/[a-z]{2}(?=\/|$)/, '');
     const newPath = `/${languageCode}${pathWithoutLang || ''}`;
 
     await this.router.navigateByUrl(newPath);
   }
 
-  private getLanguageFromUrl(): string {
+  private getLanguageFromUrl(): string | null {
     const path = this.location.path();
     const match = /^\/([a-z]{2})(?=\/|$)/.exec(path);
-    return match ? match[1] : this.defaultLanguage;
-  }
-
-  private isLanguageSupported(languageCode: string): boolean {
-    return this.supportedLanguages.some(lang => lang.code === languageCode);
+    return match ? match[1] : null;
   }
 
   private async updatePageTitle(): Promise<void> {

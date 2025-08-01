@@ -8,7 +8,6 @@ describe('LanguageService', () => {
   beforeEach(async () => {
     localStorage.clear();
 
-    // Mock navigator.language to French BEFORE creating the service
     Object.defineProperty(navigator, 'language', {
       value: 'fr-FR',
       configurable: true,
@@ -25,7 +24,7 @@ describe('LanguageService', () => {
     localStorage.clear();
     // Reset navigator.language
     Object.defineProperty(navigator, 'language', {
-      value: 'en-US', // ou la valeur originale
+      value: 'en-US',
       configurable: true,
     });
   });
@@ -91,7 +90,6 @@ describe('LanguageService', () => {
     expect(service.isLoading()).toBe(false);
   });
 
-  // Tests des méthodes qui manquent probablement
   it('should change language to English', async () => {
     await service.changeLanguage('en', { navigate: false });
     expect(service.currentLanguage()).toBe('en');
@@ -113,7 +111,6 @@ describe('LanguageService', () => {
     await service.changeLanguage('en', { navigate: false });
     expect(service.currentLanguage()).toBe('en');
 
-    // resetToDefault() calls changeLanguage() internally, so we need to mock it or handle the navigation
     await service.resetToDefault({ navigate: false });
     expect(service.currentLanguage()).toBe('fr');
   });
@@ -138,7 +135,6 @@ describe('LanguageService', () => {
     expect(available[0].code).toBe('fr');
   });
 
-  // Tests pour les options de changeLanguage
   it('should change language without navigation', async () => {
     await service.changeLanguage('en', { navigate: false });
     expect(service.currentLanguage()).toBe('en');
@@ -150,7 +146,6 @@ describe('LanguageService', () => {
     expect(localStorage.getItem('language')).not.toBe('en');
   });
 
-  // Test des getters avec différentes valeurs
   it('should handle language detection with unsupported browser language', () => {
     Object.defineProperty(navigator, 'language', {
       value: 'zh-CN',
@@ -169,6 +164,65 @@ describe('LanguageService', () => {
     expect(service.getBrowserLanguage()).toBe('en');
   });
 
+  describe('getPreferredLanguage', () => {
+    beforeEach(() => {
+      localStorage.clear();
+    });
+
+    it('should return stored language when valid', () => {
+      localStorage.setItem('language', 'en');
+
+      const result = service.getPreferredLanguage();
+
+      expect(result).toBe('en');
+    });
+
+    it('should ignore invalid stored language and use browser', () => {
+      localStorage.setItem('language', 'invalid');
+      Object.defineProperty(navigator, 'language', {
+        value: 'en-US',
+        configurable: true,
+      });
+
+      const result = service.getPreferredLanguage();
+
+      expect(result).toBe('en');
+    });
+
+    it('should use browser language when no stored language', () => {
+      Object.defineProperty(navigator, 'language', {
+        value: 'en-US',
+        configurable: true,
+      });
+
+      const result = service.getPreferredLanguage();
+
+      expect(result).toBe('en');
+    });
+
+    it('should return default when browser language unsupported', () => {
+      Object.defineProperty(navigator, 'language', {
+        value: 'zh-CN',
+        configurable: true,
+      });
+
+      const result = service.getPreferredLanguage();
+
+      expect(result).toBe('fr');
+    });
+
+    it('should return default when no stored language and no browser language', () => {
+      Object.defineProperty(navigator, 'language', {
+        value: '',
+        configurable: true,
+      });
+
+      const result = service.getPreferredLanguage();
+
+      expect(result).toBe('fr');
+    });
+  });
+
   describe('getLanguageFromUrl', () => {
     it('should return "en" from path "/en"', () => {
       jest.spyOn(service['location'], 'path').mockReturnValue('/en');
@@ -180,15 +234,15 @@ describe('LanguageService', () => {
       const result = (service as any).getLanguageFromUrl();
       expect(result).toBe('fr');
     });
-    it('should return default "fr" from path "/test/en/toto"', () => {
+    it('should return default null from path "/test/en/toto"', () => {
       jest.spyOn(service['location'], 'path').mockReturnValue('/test/en/toto');
       const result = (service as any).getLanguageFromUrl();
-      expect(result).toBe('fr');
+      expect(result).toBe(null);
     });
-    it('should return default "fr" from no path', () => {
+    it('should return null from no path', () => {
       jest.spyOn(service['location'], 'path').mockReturnValue('');
       const result = (service as any).getLanguageFromUrl();
-      expect(result).toBe('fr');
+      expect(result).toBe(null);
     });
   });
 });

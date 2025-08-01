@@ -9,6 +9,7 @@ export default [
   ...nx.configs['flat/angular-template'],
   {
     files: ['**/*.ts'],
+    ignores: ['**/*.spec.ts', '**/*.test.ts'],
     languageOptions: {
       parserOptions: {
         project: ['./tsconfig.json'],
@@ -39,7 +40,7 @@ export default [
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/explicit-member-accessibility': [
         'error',
-        {accessibility: 'explicit'},
+        { accessibility: 'explicit' },
       ],
     },
   },

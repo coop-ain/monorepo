@@ -68,7 +68,7 @@ export class PrismaGameRepository {
   }
 
   async save(game: Game): Promise<Game> {
-    const { igdbId, ...updateData } = {
+    const { igdbId: gameIgdbId, ...updateData } = {
       igdbId: game.igdbId,
       name: game.name,
       slug: game.slug,
@@ -88,9 +88,9 @@ export class PrismaGameRepository {
     };
 
     const savedGame = await this.prisma.game.upsert({
-      where: { igdbId: game.igdbId },
+      where: { igdbId: gameIgdbId },
       create: {
-        igdbId: game.igdbId,
+        igdbId: gameIgdbId,
         ...updateData,
       },
       update: {
