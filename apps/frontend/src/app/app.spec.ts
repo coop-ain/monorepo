@@ -1,17 +1,18 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { App } from './app';
 import { env } from '../environments/environment';
+import { TranslateModule } from '@ngx-translate/core';
 
 describe('App', () => {
   let httpTestingController: HttpTestingController;
-  let fixture: any;
+  let fixture: ComponentFixture<App>;
   let component: App;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [App],
+      imports: [App, TranslateModule.forRoot()],
       providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
@@ -28,8 +29,8 @@ describe('App', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should have title "COOPAIN"', () => {
-    expect(component['title']).toBe('COOPAIN');
+  it('should have title "COOP\'AIN"', () => {
+    expect(component['title']).toBe("COOP'AIN");
   });
 
   it('should have initial resource state', () => {
@@ -45,7 +46,7 @@ describe('App', () => {
     req.flush('Test data');
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('COOPAIN');
+    expect(compiled.querySelector('h1')?.textContent).toContain("COOP'AIN");
   });
 
   it('should load data from API successfully', async () => {
