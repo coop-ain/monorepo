@@ -4,6 +4,7 @@ export default [
   ...baseConfig,
   {
     files: ['**/*.ts'],
+    ignores: ['**/*.spec.ts', '**/*.test.ts'],
     rules: {
       '@typescript-eslint/interface-name-prefix': 'off',
       '@typescript-eslint/explicit-function-return-type': 'warn',

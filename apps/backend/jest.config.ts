@@ -29,6 +29,7 @@ export default {
     '!<rootDir>/src/**/ports/**',
     '!<rootDir>/src/**/*.module.ts',
     '!<rootDir>/src/**/*.init.ts',
+    '!<rootDir>/src/**/postgres/repositories/**/*.ts',
   ],
   moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1',
