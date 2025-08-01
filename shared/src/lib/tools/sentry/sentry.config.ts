@@ -1,4 +1,3 @@
-// eslint-disable-next-line @nx/enforce-module-boundaries
 import { version } from '../../../../../package.json';
 import type { Event, EventHint } from '@sentry/core';
 import * as Sentry from '@sentry/core';
@@ -66,19 +65,19 @@ export const getSentryConfig = (config: SentryConfig) => {
       hint: Sentry.EventHint
     ) => Sentry.ErrorEvent | PromiseLike<Sentry.ErrorEvent | null> | null,
     // Erreurs à ignorer (communes)
-    ignoreErrors: [
-      // Erreurs réseau temporaires
-      'ECONNRESET',
-      'ENOTFOUND',
-      'ECONNREFUSED',
-      'ETIMEDOUT',
-      'EPIPE',
-      // Erreurs Discord/OAuth temporaires
-      'DiscordAPIError',
-      // Erreurs de validation communes
-      'ValidationError',
-      // Erreurs 404 normales de navigation
-      'Non-Error promise rejection captured',
-    ],
+    // ignoreErrors: [
+    //   // Erreurs réseau temporaires
+    //   'ECONNRESET',
+    //   'ENOTFOUND',
+    //   'ECONNREFUSED',
+    //   'ETIMEDOUT',
+    //   'EPIPE',
+    //   // Erreurs Discord/OAuth temporaires
+    //   'DiscordAPIError',
+    //   // Erreurs de validation communes
+    //   'ValidationError',
+    //   // Erreurs 404 normales de navigation
+    //   'Non-Error promise rejection captured',
+    // ],
   };
 };
