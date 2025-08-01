@@ -14,7 +14,7 @@ describe('AppController', () => {
 
   it('should return "Hello, this is a test endpoint!"', () => {
     const appController = app.get<AppController>(AppController);
-    expect(appController.getText()).toEqual({ message: 'Hello, this is a test endpoint!' });
+    expect(appController.getText()).toEqual('Hello, this is a test endpoint!');
   });
 
   describe('getData', () => {
