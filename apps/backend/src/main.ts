@@ -42,7 +42,8 @@ async function bootstrap() {
   app.enableCors({
     origin: [
       'http://localhost:4200', //DEVELOPMENT
-      'app-7ddf04af-2de4-494c-99fb-183f33394e67.cleverapps.io', //PRODUCTION
+      'https://app-7ddf04af-2de4-494c-99fb-183f33394e67.cleverapps.io', //PRODUCTION
+      'https://coopain.sirika.me', //PRODUCTION ALIAS
     ],
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
