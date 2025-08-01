@@ -164,6 +164,65 @@ describe('LanguageService', () => {
     expect(service.getBrowserLanguage()).toBe('en');
   });
 
+  describe('getPreferredLanguage', () => {
+    beforeEach(() => {
+      localStorage.clear();
+    });
+
+    it('should return stored language when valid', () => {
+      localStorage.setItem('language', 'en');
+
+      const result = service.getPreferredLanguage();
+
+      expect(result).toBe('en');
+    });
+
+    it('should ignore invalid stored language and use browser', () => {
+      localStorage.setItem('language', 'invalid');
+      Object.defineProperty(navigator, 'language', {
+        value: 'en-US',
+        configurable: true,
+      });
+
+      const result = service.getPreferredLanguage();
+
+      expect(result).toBe('en');
+    });
+
+    it('should use browser language when no stored language', () => {
+      Object.defineProperty(navigator, 'language', {
+        value: 'en-US',
+        configurable: true,
+      });
+
+      const result = service.getPreferredLanguage();
+
+      expect(result).toBe('en');
+    });
+
+    it('should return default when browser language unsupported', () => {
+      Object.defineProperty(navigator, 'language', {
+        value: 'zh-CN',
+        configurable: true,
+      });
+
+      const result = service.getPreferredLanguage();
+
+      expect(result).toBe('fr');
+    });
+
+    it('should return default when no stored language and no browser language', () => {
+      Object.defineProperty(navigator, 'language', {
+        value: '',
+        configurable: true,
+      });
+
+      const result = service.getPreferredLanguage();
+
+      expect(result).toBe('fr');
+    });
+  });
+
   describe('getLanguageFromUrl', () => {
     it('should return "en" from path "/en"', () => {
       jest.spyOn(service['location'], 'path').mockReturnValue('/en');

@@ -56,7 +56,7 @@ export class LanguageService {
     this.setupLanguageEffects();
   }
 
-  public getDefaultLanguage(): string {
+  private getDefaultLanguage(): string {
     return this.defaultLanguage;
   }
 
