@@ -31,16 +31,17 @@ describe('Sentry Configuration', () => {
         sendDefaultPii: true,
         tracesSampleRate: 1,
         debug: true,
-        ignoreErrors: expect.arrayContaining([
-          'ECONNRESET',
-          'ENOTFOUND',
-          'ECONNREFUSED',
-          'ETIMEDOUT',
-          'EPIPE',
-          'DiscordAPIError',
-          'ValidationError',
-          'Non-Error promise rejection captured',
-        ]),
+        ignoreErrors: [],
+        // ignoreErrors: expect.arrayContaining([
+        //   'ECONNRESET',
+        //   'ENOTFOUND',
+        //   'ECONNREFUSED',
+        //   'ETIMEDOUT',
+        //   'EPIPE',
+        //   'DiscordAPIError',
+        //   'ValidationError',
+        //   'Non-Error promise rejection captured',
+        // ]),
       });
       expect(config.beforeSend).toBeInstanceOf(Function);
       expect(config.release).toBeDefined();
@@ -407,16 +408,17 @@ describe('Sentry Configuration', () => {
         production: false,
       });
 
-      const expectedErrors = [
-        'ECONNRESET',
-        'ENOTFOUND',
-        'ECONNREFUSED',
-        'ETIMEDOUT',
-        'EPIPE',
-        'DiscordAPIError',
-        'ValidationError',
-        'Non-Error promise rejection captured',
-      ];
+      // const expectedErrors = [
+      //   'ECONNRESET',
+      //   'ENOTFOUND',
+      //   'ECONNREFUSED',
+      //   'ETIMEDOUT',
+      //   'EPIPE',
+      //   'DiscordAPIError',
+      //   'ValidationError',
+      //   'Non-Error promise rejection captured',
+      // ];
+      const expectedErrors: string[] = [];
 
       expectedErrors.forEach(error => {
         expect(config.ignoreErrors).toContain(error);

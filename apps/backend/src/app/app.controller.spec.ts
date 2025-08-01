@@ -12,6 +12,11 @@ describe('AppController', () => {
     }).compile();
   });
 
+  it('should return "Hello, this is a test endpoint!"', () => {
+    const appController = app.get<AppController>(AppController);
+    expect(appController.getText()).toEqual('Hello, this is a test endpoint!');
+  });
+
   describe('getData', () => {
     it('should return "Hello from API"', () => {
       const appController = app.get<AppController>(AppController);
