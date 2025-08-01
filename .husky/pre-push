@@ -1,0 +1,18 @@
+#!/bin/sh
+
+echo "🧪 Running affected tests before push..."
+
+if ! pnpm test:affected; then
+  echo "❌ Tests failed! Please fix failing tests before pushing."
+  exit 1
+fi
+
+echo "🔍 Checking lint on affected projects..."
+
+if ! pnpm lint:affected; then
+  echo "❌ Lint errors found! Please fix them before pushing."
+  exit 1
+fi
+
+echo "✅ All checks passed! Ready to push."
+exit 0
