@@ -30,7 +30,7 @@ describe('Sentry Configuration', () => {
         environment: 'test',
         sendDefaultPii: true,
         tracesSampleRate: 1,
-        debug: true,
+        debug: false,
         ignoreErrors: [],
         // ignoreErrors: expect.arrayContaining([
         //   'ECONNRESET',
@@ -397,7 +397,7 @@ describe('Sentry Configuration', () => {
       expect(frontendConfig.environment).toBe('prod');
       expect(frontendConfig.debug).toBe(false);
       expect(backendConfig.environment).toBe('dev');
-      expect(backendConfig.debug).toBe(true);
+      expect(backendConfig.debug).toBe(false);
     });
 
     it('should include all expected ignored errors', () => {

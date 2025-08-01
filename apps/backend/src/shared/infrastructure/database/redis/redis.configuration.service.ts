@@ -135,7 +135,7 @@ export class RedisConfigurationService implements OnModuleInit, OnModuleDestroy 
         socket: {
           tls: true,
           rejectUnauthorized: false,
-        } as TLSSocketOptions,
+        },
       });
     } else {
       client = createClient(baseOptions);
