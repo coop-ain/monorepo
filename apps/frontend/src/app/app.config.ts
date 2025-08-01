@@ -7,7 +7,7 @@ import {
   provideZoneChangeDetection,
 } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
-import { appRoutes } from './app.routes';
+import { routes } from './app.routes';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import * as Sentry from '@sentry/angular';
 import { initializeSentry } from './core/tools/sentry/sentry.init';
@@ -19,7 +19,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(appRoutes),
+    provideRouter(routes),
     provideHttpClient(withInterceptors([credentialsInterceptor])),
     importProvidersFrom(
       TranslateModule.forRoot({

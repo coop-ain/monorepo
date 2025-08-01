@@ -39,7 +39,7 @@ export default [
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/explicit-member-accessibility': [
         'error',
-        {accessibility: 'explicit'},
+        { accessibility: 'explicit' },
       ],
     },
   },

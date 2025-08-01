@@ -4,6 +4,15 @@ import { Strategy, StrategyOptions } from 'passport-discord';
 import { ConfigService } from '@nestjs/config';
 import { DiscordUserDto } from '../../application/dtos/discord-user.dto';
 
+interface DiscordProfile {
+  id: string;
+  username: string;
+  global_name?: string;
+  discriminator?: string;
+  avatar?: string;
+  email?: string;
+}
+
 @Injectable()
 export class DiscordStrategy extends PassportStrategy(Strategy, 'discord') {
   constructor(private readonly configService: ConfigService) {
@@ -21,7 +30,7 @@ export class DiscordStrategy extends PassportStrategy(Strategy, 'discord') {
   async validate(
     discordAccessToken: string, // Token Discord pour appeler l'API Discord (caché par Discord-Passport)
     discordRefreshToken: string, // Token Discord pour renouveler l'accessToken Discord (caché par Discord-Passport)
-    profile: any // Profil utilisateur Discord
+    profile: DiscordProfile // Profil utilisateur Discord
   ): Promise<DiscordUserDto> {
     return {
       discordId: profile.id,

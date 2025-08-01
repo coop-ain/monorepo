@@ -94,7 +94,10 @@ export class IGDBService {
     const query = this.buildMultiSearchQuery(params);
 
     try {
-      const response: IGDBSearchMultiResponse = await this.makeRequest('/multiquery', query);
+      const response: IGDBSearchMultiResponse = await this.makeRequest<IGDBSearchMultiResponse>(
+        '/multiquery',
+        query
+      );
 
       const total = response[0].count;
       const page = Math.floor(offset / limit) + 1;
@@ -120,7 +123,7 @@ export class IGDBService {
   async getGameById(igdbId: number): Promise<IGDBGame | null> {
     const query = this.buildGetByIdQuery(igdbId);
     try {
-      const response: IGDBGame[] = await this.makeRequest('/games', query);
+      const response: IGDBGame[] = await this.makeRequest<IGDBGame[]>('/games', query);
       return response.length > 0 ? this.addImagesUrlToGames(response)[0] : null;
     } catch (error) {
       this.logger.error(`IGDB get game failed: ${error.message}`);
@@ -264,7 +267,7 @@ export class IGDBService {
     }
   }
 
-  private async makeRequest(endpoint: string, query: string): Promise<any> {
+  private async makeRequest<T>(endpoint: string, query: string): Promise<T> {
     await this.ensureValidToken();
     const response = await firstValueFrom(
       this.httpService.post(`${this.baseUrl}${endpoint}`, query, {
@@ -276,6 +279,6 @@ export class IGDBService {
       })
     );
 
-    return response.data;
+    return response.data as T;
   }
 }

@@ -14,11 +14,11 @@ export class RedisConfigurationService implements OnModuleInit, OnModuleDestroy 
     this.client = this.createRedisClient(config);
   }
 
-  async onModuleInit() {
+  async onModuleInit(): Promise<void> {
     await this.connect();
   }
 
-  async onModuleDestroy() {
+  async onModuleDestroy(): Promise<void> {
     await this.disconnect();
   }
 
@@ -135,7 +135,7 @@ export class RedisConfigurationService implements OnModuleInit, OnModuleDestroy 
         socket: {
           tls: true,
           rejectUnauthorized: false,
-        } as any,
+        } as TLSSocketOptions,
       });
     } else {
       client = createClient(baseOptions);

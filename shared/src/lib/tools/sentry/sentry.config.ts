@@ -61,7 +61,7 @@ export const getSentryConfig = (config: SentryConfig) => {
     sendDefaultPii: true,
     //Taux d’échantillonnage des traces de performance => monitoring de performance
     tracesSampleRate: config.production ? 0.1 : 1,
-    debug: !config.production,
+    debug: false,
     beforeSend: createSentryBeforeSend(config.component) as unknown as (
       event: Sentry.ErrorEvent,
       hint: Sentry.EventHint
