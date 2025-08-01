@@ -1,0 +1,44 @@
+<div class="language-selector">
+  <!-- Bouton principal avec langue actuelle -->
+  <button
+    class="current-language-btn"
+    [class.loading]="languageService.isLoading()"
+    (click)="toggleDropdown()"
+    [attr.aria-expanded]="isDropdownOpen"
+    aria-haspopup="true">
+    <span class="flag">{{ languageService.currentLanguageConfig().flag }}</span>
+    <span class="label">{{ languageService.currentLanguageConfig().label }}</span>
+    <svg
+      class="chevron"
+      [class.rotated]="isDropdownOpen"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      stroke="currentColor">
+      <polyline points="6,9 12,15 18,9"></polyline>
+    </svg>
+  </button>
+
+  <!-- Dropdown avec autres langues -->
+  <div class="dropdown" [class.open]="isDropdownOpen" role="menu">
+    <button
+      *ngFor="let language of languageService.availableLanguages()"
+      class="language-option"
+      (click)="selectLanguage(language.code)"
+      [disabled]="languageService.isLoading()"
+      role="menuitem">
+      <span class="flag">{{ language.flag }}</span>
+      <span class="label">{{ language.label }}</span>
+    </button>
+  </div>
+
+  <!-- Overlay pour fermer le dropdown -->
+  @if (isDropdownOpen) {
+    <div
+      class="overlay"
+      (click)="closeDropdown()"
+      (keydown.escape)="closeDropdown()"
+      role="button"
+      tabIndex="{0}"></div>
+  }
+</div>

@@ -19,6 +19,11 @@
           {
             "glob": "**/*",
             "input": "apps/frontend/public"
+          },
+          {
+            "glob": "**/*",
+            "input": "apps/frontend/src/assets",
+            "output": "assets"
           }
         ],
         "styles": ["apps/frontend/src/styles.scss"]
@@ -65,12 +70,6 @@
         }
       },
       "defaultConfiguration": "development"
-    },
-    "extract-i18n": {
-      "executor": "@angular/build:extract-i18n",
-      "options": {
-        "buildTarget": "frontend:build"
-      }
     },
     "lint": {
       "executor": "@nx/eslint:lint"

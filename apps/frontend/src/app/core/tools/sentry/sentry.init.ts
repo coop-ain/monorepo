@@ -1,5 +1,5 @@
 import * as Sentry from '@sentry/angular';
-import { env } from '../../../environments/environment';
+import { env } from '../../../../environments/environment';
 import { getSentryConfig } from '@shared/src/lib/tools/sentry/sentry.config';
 
 export function initializeSentry(): void {

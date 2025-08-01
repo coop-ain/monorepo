@@ -1,1 +1,30 @@
-/* You can add global styles to this file, and also import other style files */
+@layer tailwind-base, primeng, tailwind-utilities;
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer tailwind-base {
+  @tailwind base;
+}
+
+@layer tailwind-utilities {
+  @tailwind components;
+  @tailwind utilities;
+}
+
+:root {
+  --navbar-width: 256px;
+}
+
+html {
+  position: relative;
+  font-family: serif;
+  font-weight: normal;
+  font-size: 16px;
+  //background-color: rgb(30, 21, 75);
+  height: 100dvh;
+  max-height: 100dvh;
+  max-width: 100dvw;
+  width: 100dvw;
+}

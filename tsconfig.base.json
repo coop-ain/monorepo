@@ -15,11 +15,11 @@
     "baseUrl": ".",
     "resolveJsonModule": true,
     "paths": {
-      "@base-eslint-config": ["./eslint.config.mjs"],
-      "@root/*": ["./*"],
-      "@shared/*": ["shared/*"],
       "@backend/*": ["apps/backend/*"],
-      "@frontend/*": ["apps/frontend/*"]
+      "@base-eslint-config": ["./eslint.config.mjs"],
+      "@frontend/*": ["apps/frontend/*"],
+      "@root/*": ["./*"],
+      "@shared/*": ["shared/*"]
     }
   },
   "exclude": ["node_modules", "tmp"]
