@@ -174,10 +174,10 @@ export class LanguageService {
     await this.router.navigateByUrl(newPath);
   }
 
-  private getLanguageFromUrl(): string | null {
+  private getLanguageFromUrl(): string {
     const path = this.location.path();
     const match = /^\/([a-z]{2})(?=\/|$)/.exec(path);
-    return match ? match[1] : null;
+    return match ? match[1] : this.defaultLanguage;
   }
 
   private isLanguageSupported(languageCode: string): boolean {
