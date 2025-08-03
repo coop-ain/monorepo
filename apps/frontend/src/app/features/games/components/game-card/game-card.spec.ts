@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GameCard } from './game-card';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 
 describe('GameCard', () => {
   let component: GameCard;
@@ -7,7 +9,8 @@ describe('GameCard', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [GameCard],
+      imports: [GameCard, TranslateModule.forRoot()],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(GameCard);

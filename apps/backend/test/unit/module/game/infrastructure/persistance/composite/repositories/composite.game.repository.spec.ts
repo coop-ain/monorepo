@@ -253,6 +253,7 @@ function createMockGame(): Game {
     150,
     92.5,
     1250,
+    null,
     ['witcher 3', 'tw3'],
     ['role-playing-rpg', 'adventure'],
     ['pc', 'playstation-4', 'xbox-one'],
