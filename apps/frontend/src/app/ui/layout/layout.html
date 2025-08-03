@@ -1,16 +1,16 @@
 <div class="layout-container">
   <!-- Sidebar -->
-  <app-sidebar [isSidebarVisible]="isSidebarVisible" />
+  <app-sidebar [isSidebarVisible]="isSidebarVisible()" />
 
   <!-- Contenu principal avec footer intégré -->
   <main class="main-content">
-    @if (isMobile || !isSidebarVisible) {
+    @if (isMobile() || !isSidebarVisible()) {
       <!-- Overlay pour mobile -->
       <div
         class="sidebar-overlay"
-        [class.overlay-visible]="isSidebarVisible && isMobile"
         (click)="toggleSidebar()"
         (keydown)="toggleSidebar()"
+        [class.overlay-visible]="isSidebarVisible() && isMobile()"
         tabindex="0"
         role="button"
         aria-label="Close sidebar"></div>
