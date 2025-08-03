@@ -16,6 +16,7 @@ import { CompositeGameRepository } from '../../../../../../../../src/modules/gam
 import { GameCache } from '../../../../../../../../src/modules/game/infrastructure/persistance/cache/redis/repositories/game.cache';
 import { IGDBService } from '../../../../../../../../src/modules/game/infrastructure/external/igdb/igdb.service';
 import { GameSearchDto } from '../../../../../../../../src/modules/game/application/dtos/game-search.dto';
+import { GameLightDto } from '../../../../../../../../src/modules/game/application/dtos/game-light.dto';
 import { Game } from '../../../../../../../../src/modules/game/domain/entities/game.entity';
 import { PrismaGameRepository } from '../../../../../../../../src/modules/game/infrastructure/persistance/database/postgres/repositories/game.repository';
 
@@ -128,7 +129,7 @@ describe('CompositeGameRepository', () => {
 
       const postgresResult = {
         total: 25,
-        data: Array(20).fill(createMockGame()),
+        data: Array(20).fill(createMockGameLightDto()),
         page: 1,
         limit: 20,
         offset: 0,
@@ -238,6 +239,10 @@ function createGameSearchDto(search = '', limit = 20, offset = 0): GameSearchDto
     limit,
     offset,
   } as GameSearchDto;
+}
+
+function createMockGameLightDto(): GameLightDto {
+  return GameLightDto.fromEntity(createMockGame());
 }
 
 function createMockGame(): Game {
