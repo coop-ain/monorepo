@@ -1,6 +1,11 @@
 {
   "app": {
-    "title": "COOP'AIN - Trouvez vos coéquipiers"
+    "title": "COOP'AIN - Trouvez vos coéquipiers",
+    "mainTitle": "COOP'AIN",
+    "subtitle": "Trouvez vos coéquipiers"
+  },
+  "nav": {
+    "games": "Tous les jeux"
   },
   "WELCOME": "Bonjour, la traduction marche super !"
 }

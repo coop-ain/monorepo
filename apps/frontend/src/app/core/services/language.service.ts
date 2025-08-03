@@ -128,6 +128,10 @@ export class LanguageService {
     return this.supportedLanguages.some(lang => lang.code === languageCode);
   }
 
+  public buildRoute(segments: string[]): string[] {
+    return ['/', this.currentLanguage(), ...segments];
+  }
+
   private initializeLanguage(): void {
     const detectedLanguage = this.detectInitialLanguage();
     void this.setLanguage(detectedLanguage, { navigate: false, save: true });

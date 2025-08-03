@@ -1,0 +1,12 @@
+<aside class="sidebar" [class.sidebar-collapsed]="!isSidebarVisible" [class.sidebar-visible]="isSidebarVisible">
+  <div class="sidebar-content">
+    <div class="logo-section">
+      <h1 class="logo">{{ 'app.mainTitle' | translate }}</h1>
+      <p class="tagline">{{ 'app.subtitle' | translate }}</p>
+    </div>
+
+    <nav class="main-nav">
+      <ul class="nav-list"></ul>
+    </nav>
+  </div>
+</aside>

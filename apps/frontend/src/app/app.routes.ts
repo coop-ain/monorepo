@@ -1,24 +1,16 @@
 import { Routes } from '@angular/router';
-import { App } from './app';
 import { languageGuard } from './core/guards/language.guard';
 
 export const routes: Routes = [
   {
     path: ':lang',
     canActivate: [languageGuard],
+    loadComponent: () => import('./ui/layout/layout').then(c => c.Layout),
     children: [
       {
         path: '',
         pathMatch: 'full',
         redirectTo: 'home',
-      },
-      {
-        path: 'home',
-        component: App,
-      },
-      {
-        path: 'games',
-        loadComponent: () => import('./app').then(c => c.App),
       },
       {
         path: '**',
@@ -29,12 +21,12 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    canActivate: [languageGuard], // Utiliser le guard pour déterminer la langue préférée
+    canActivate: [languageGuard],
     children: [],
   },
   {
     path: '**',
-    canActivate: [languageGuard], // Idem pour les routes 404
+    canActivate: [languageGuard],
     children: [],
   },
 ];
