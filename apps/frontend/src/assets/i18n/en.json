@@ -1,6 +1,11 @@
 {
   "app": {
-    "title": "COOP'AIN - Find your teammates"
+    "title": "COOP'AIN - Find your teammates",
+    "mainTitle": "COOP'AIN",
+    "subtitle": "Find your teammates"
+  },
+  "nav": {
+    "games": "All games"
   },
   "WELCOME": "Hello, translation is on point!"
 }

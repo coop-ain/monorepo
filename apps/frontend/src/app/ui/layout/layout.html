@@ -1,0 +1,37 @@
+<div class="layout-container">
+  <!-- Sidebar -->
+  <app-sidebar [isSidebarVisible]="isSidebarVisible" />
+
+  <!-- Contenu principal avec footer intégré -->
+  <main class="main-content">
+    @if (isMobile || !isSidebarVisible) {
+      <!-- Overlay pour mobile -->
+      <div
+        class="sidebar-overlay"
+        [class.overlay-visible]="isSidebarVisible && isMobile"
+        (click)="toggleSidebar()"
+        (keydown)="toggleSidebar()"
+        tabindex="0"
+        role="button"
+        aria-label="Close sidebar"></div>
+      <!-- Toggle bouton pour mobile/tablet -->
+      <p-button
+        class="sidebar-toggle"
+        (click)="toggleSidebar()"
+        icon="pi pi-bars"
+        aria-label="Show sidebar"
+        tabindex="0"
+        (keydown)="toggleSidebar()" />
+    }
+
+    <!-- Contenu des pages -->
+    <div class="content-scroll">
+      <div class="page-content">
+        <router-outlet></router-outlet>
+      </div>
+
+      <!-- Footer -->
+      <app-footer />
+    </div>
+  </main>
+</div>
