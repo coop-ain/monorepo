@@ -1,0 +1,7 @@
+<h1>Future liste des jeux</h1>
+
+<div class="game-list">
+  @for (game of this.gameResource.value().data; track game.igdbId) {
+    <app-game-card [game]="game" [loading]="gameResource.isLoading()" />
+  }
+</div>

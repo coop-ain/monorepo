@@ -1,0 +1,35 @@
+@if (loading) {
+  <div class="game-card" [attr.aria-label]="'Jeu en chargement'" [class.loading]="loading">
+    <p-skeleton width="100%" height="100%" class="game-card__cover"> </p-skeleton>
+  </div>
+} @else if (game) {
+  <a
+    class="game-card"
+    [routerLink]="languageService.buildRoute(['games', game.igdbId.toString()])"
+    [attr.aria-label]="'Voir détails de ' + game.name">
+    <!-- Image de couverture -->
+    @if (game.coverUrl) {
+      <img [src]="game.coverUrl" [alt]="game.name" class="game-card__cover" loading="lazy" />
+    }
+
+    <!-- Effet de brillance Steam -->
+    <div class="game-card__shine"></div>
+
+    <!-- Gradient pour lisibilité du texte -->
+    <div class="game-card__gradient"></div>
+
+    <!-- Actions (visibles au hover sur desktop) -->
+    <div class="game-card__actions">
+      <p-button
+        icon="pi pi-heart"
+        [pTooltip]="'Ajouter à la bibliothèque'"
+        tooltipPosition="left"
+        (onClick)="onToggleFavorite($event)"
+        [attr.aria-label]="'Ajouter ' + game.name + ' à la bibliothèque'">
+      </p-button>
+    </div>
+
+    <!-- Contenu de la carte -->
+    <div class="game-card__content"></div>
+  </a>
+}

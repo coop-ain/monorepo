@@ -1,8 +1,9 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
 import { Type } from 'class-transformer';
+import { IPagination } from '../interfaces/pagination.interface';
 
-export class PaginationQueryDto {
+export class PaginationQueryDto implements IPagination {
   @ApiPropertyOptional({
     description: 'Number of elements per page',
     minimum: 1,

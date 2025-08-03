@@ -8,12 +8,12 @@ export class AppController {
   constructor(private readonly appService: AppService) {}
 
   @Get()
-  getData() {
+  getData(): { message: string } {
     return this.appService.getData();
   }
 
   @Get('text')
-  getText() {
+  getText(): string {
     return 'Hello, this is a test endpoint!';
   }
 }

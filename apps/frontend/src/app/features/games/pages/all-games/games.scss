@@ -1,0 +1,31 @@
+.game-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 200px));
+  gap: 1rem;
+  padding: 1rem;
+}
+
+// Ou encore mieux, des colonnes fixes selon l'écran :
+@media (min-width: 640px) {
+  .game-list {
+    grid-template-columns: repeat(4, 1fr); // 4 colonnes exactement
+  }
+}
+
+@media (min-width: 1920px) {
+  .game-list {
+    grid-template-columns: repeat(9, 1fr);
+  }
+}
+
+@media (min-width: 1560px) and (max-width: 1919px) {
+  .game-list {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1559px) {
+  .game-list {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

@@ -7,6 +7,7 @@ import { Game } from '../../../../domain/entities/game.entity';
 import { IgdbGameMapper } from '../../../external/igdb/igdb-game.mapper';
 import { PaginationResponseDto } from '@shared/src/lib/dto/pagination-response.dto';
 import { GameSearchDto } from '../../../../application/dtos/game-search.dto';
+import { GameLightDto } from '../../../../application/dtos/game-light.dto';
 
 @Injectable()
 export class CompositeGameRepository implements IGameRepository {
@@ -24,7 +25,7 @@ export class CompositeGameRepository implements IGameRepository {
     return await this.postgres.save(IgdbGameMapper.toDomain(igdbGame));
   }
 
-  async search(query: GameSearchDto): Promise<PaginationResponseDto<Game>> {
+  async search(query: GameSearchDto): Promise<PaginationResponseDto<GameLightDto>> {
     let games: PaginationResponseDto<Game>;
 
     // 1. Check Redis cache
@@ -53,9 +54,14 @@ export class CompositeGameRepository implements IGameRepository {
       games = postgresGames;
     }
 
-    await this.redis.setGameSearch(`${this.buildCacheKey(query)}`, games);
+    const lightGames = {
+      ...games,
+      data: GameLightDto.fromEntities(games.data),
+    };
 
-    return games;
+    await this.redis.setGameSearch(`${this.buildCacheKey(query)}`, lightGames);
+
+    return lightGames;
   }
 
   async save(game: Game): Promise<Game> {
