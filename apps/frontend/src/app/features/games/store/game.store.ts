@@ -1,4 +1,4 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { httpResource } from '@angular/common/http';
 import { IGameLight, IGameSearch, IPaginationResponse } from '@shared/src';
 import { env } from '../../../../environments/environment';
@@ -37,7 +37,6 @@ export class GameStore {
       },
     }
   );
-  public readonly paginatedGames = computed(() => this.searchResource.value());
 
   public search(query: string, limit = 20, offset = 0): void {
     if (
@@ -60,25 +59,4 @@ export class GameStore {
       offset: offset,
     };
   }
-
-  // public loadMore(): void {
-  //   const current = this.searchParams();
-  //   const currentPagination = this.pagination();
-  //
-  //   if (!currentPagination?.hasMore) return;
-  //
-  //   this.searchParams.set({
-  //     ...current,
-  //     offset: (current.offset || 0) + (current.limit || 20),
-  //   });
-  // }
-
-  // public changePagination(limit: number, offset = 0): void {
-  //   const current = this.searchParams();
-  //   this.searchParams.set({
-  //     ...current,
-  //     limit,
-  //     offset,
-  //   });
-  // }
 }
