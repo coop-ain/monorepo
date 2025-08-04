@@ -1,6 +1,6 @@
 {
   "name": "@coopain/source",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "license": "MIT",
   "scripts": {
     "dev:frontend": "cross-env NODE_ENV=development nx serve frontend --configuration=development",
@@ -20,6 +20,7 @@
     "ti:backend": "pnpm docker:test && pnpm db:test:reset && pnpm test:backend:integration",
     "test:backend:unit": "nx test backend --configuration=unit",
     "test:frontend": "nx test frontend",
+    "test:backend": "nx test backend",
     "test:e2e": "nx run-many --target=e2e --all",
     "lint": "npx nx run-many -t lint --parallel=3",
     "lint:fix": "npx nx run-many -t lint --fix --parallel=3",
