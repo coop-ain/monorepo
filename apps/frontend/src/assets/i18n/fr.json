@@ -7,5 +7,14 @@
   "nav": {
     "games": "Tous les jeux"
   },
-  "WELCOME": "Bonjour, la traduction marche super !"
+  "gameList": {
+    "title": "Liste des jeux multijoueurs",
+    "searchPlaceholder": "Recherche un jeu..."
+  },
+  "gameCard": {
+    "loadingLabel": "Chargement du jeu",
+    "detailLabel": "Voir les détails de {{ name }}",
+    "addToLibrary": "Ajouter à la bibliothèque",
+    "addToLibraryAria": "Ajouter {{ name }} à la bibliothèque"
+  }
 }

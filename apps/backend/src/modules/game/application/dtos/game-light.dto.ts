@@ -25,11 +25,17 @@ export class GameLightDto implements IGameLight {
     return {
       igdbId: game.igdbId,
       name: game.name,
-      coverUrl: game.coverUrl,
+      coverUrl: this.optimizeCoverUrl(game.coverUrl),
     };
   }
 
   static fromEntities(games: Game[]): GameLightDto[] {
     return games.map(game => this.fromEntity(game));
+  }
+
+  // Remplace t_original par t_cover_big pour optimiser les performances dans les listes
+  private static optimizeCoverUrl(coverUrl: string): string {
+    if (!coverUrl) return '';
+    return coverUrl.replace('t_original', 't_cover_big');
   }
 }

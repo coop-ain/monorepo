@@ -8,6 +8,7 @@ import { IconField } from 'primeng/iconfield';
 import { InputIcon } from 'primeng/inputicon';
 import { FormsModule } from '@angular/forms';
 import { InputText } from 'primeng/inputtext';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-games',
@@ -20,6 +21,7 @@ import { InputText } from 'primeng/inputtext';
     InputIcon,
     FormsModule,
     InputText,
+    TranslatePipe,
   ],
   templateUrl: './games.html',
   styleUrl: './games.scss',
