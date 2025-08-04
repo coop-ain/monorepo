@@ -34,7 +34,7 @@ export class User {
     email?: string | null;
   }): User {
     return new User(
-      crypto.randomUUID(),
+      'fake-id',
       data.discordId,
       data.username,
       data.globalName ?? null,
