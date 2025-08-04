@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Game } from '../../domain/entities/game.entity';
-import { IGameLight } from '@shared/src/lib/interfaces/game-light.interface';
+import { IGameLight } from '@shared/src/lib/interfaces/game/game-light.interface';
 
 export class GameLightDto implements IGameLight {
   @ApiProperty({

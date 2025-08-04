@@ -1,4 +1,4 @@
-import { IPagination } from './pagination.interface';
+import { IPagination } from '../pagination.interface';
 
 export interface IGameSearch extends IPagination {
   search?: string;

@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { App } from './app';
 import { TranslateModule } from '@ngx-translate/core';
+import { MessageService } from 'primeng/api';
 
 describe('App', () => {
   let httpTestingController: HttpTestingController;
@@ -12,7 +13,7 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App, TranslateModule.forRoot()],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), MessageService],
     }).compileComponents();
 
     httpTestingController = TestBed.inject(HttpTestingController);

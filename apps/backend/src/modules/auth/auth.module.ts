@@ -29,6 +29,6 @@ import { AuthCache } from './infrastructure/persistance/redis/repositories/auth.
     JwtTokenService,
     AuthCache,
   ],
-  exports: [AUTH_SERVICE],
+  exports: [AUTH_SERVICE, JwtModule, JwtTokenService],
 })
 export class AuthModule {}

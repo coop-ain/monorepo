@@ -4,12 +4,14 @@ import { SearchGameUseCase } from '../../../application/use-cases/search-game.us
 import { PaginationResponseDto } from '@shared/src/lib/dto/pagination-response.dto';
 import { GameSearchDto } from '../../../application/dtos/game-search.dto';
 import { GameLightDto } from '../../../application/dtos/game-light.dto';
+import { Public } from '../../../../../shared/infrastructure/http/decorators/public.decorator';
 
-@ApiTags('games')
+@ApiTags('Games')
 @Controller('games')
 export class GameController {
   constructor(private readonly searchGameUseCase: SearchGameUseCase) {}
 
+  @Public()
   @Get('search')
   @ApiOperation({ summary: 'Search games' })
   @ApiQuery({ name: 'search', required: false, description: 'Search query' })

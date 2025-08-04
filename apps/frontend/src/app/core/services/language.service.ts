@@ -56,6 +56,10 @@ export class LanguageService {
     this.setupLanguageEffects();
   }
 
+  public translateText(key: string): string {
+    return this.translate.instant(key);
+  }
+
   private getDefaultLanguage(): string {
     return this.defaultLanguage;
   }

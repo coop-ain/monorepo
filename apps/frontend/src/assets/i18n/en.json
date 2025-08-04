@@ -5,7 +5,13 @@
     "subtitle": "Find your teammates"
   },
   "nav": {
-    "games": "All games"
+    "games": "All games",
+    "discordLogin": "Login with Discord",
+    "logout": "Logout successfully",
+    "userMenu": {
+      "logout": "Logout",
+      "profile": "Profile"
+    }
   },
   "gameList": {
     "title": "Multiplayer game list",

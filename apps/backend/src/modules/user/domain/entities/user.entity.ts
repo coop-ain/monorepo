@@ -1,16 +1,5 @@
 import { UserModel } from '../../../../shared/infrastructure/database/postgresql/prisma/generated/prisma/models/User';
 
-export type CreateUserData = {
-  discordId: string;
-  username: string;
-  globalName: string | null;
-  discriminator: string | null;
-  avatar: string | null;
-  email: string | null;
-  description: string;
-  isStreamer: boolean;
-};
-
 export class User {
   constructor(
     public readonly id: string,
@@ -36,24 +25,27 @@ export class User {
     return this.globalName || this.username;
   }
 
-  static create(
-    discordId: string,
-    username: string,
-    globalName: string | null,
-    discriminator: string | null,
-    avatar: string | null,
-    email: string | null
-  ): CreateUserData {
-    return {
-      discordId,
-      username,
-      globalName,
-      discriminator,
-      avatar,
-      email,
-      description: '', // Valeur par défaut côté app
-      isStreamer: false, // Valeur par défaut côté app
-    };
+  static createFromDiscordAuth(data: {
+    discordId: string;
+    username: string;
+    globalName?: string | null;
+    discriminator?: string | null;
+    avatar?: string | null;
+    email?: string | null;
+  }): User {
+    return new User(
+      'fake-id',
+      data.discordId,
+      data.username,
+      data.globalName ?? null,
+      data.discriminator ?? null,
+      data.avatar ?? null,
+      data.email ?? null,
+      '',
+      false,
+      Date.now(),
+      Date.now()
+    );
   }
 
   static fromDbModel(dbUser: UserModel): User {

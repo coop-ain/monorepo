@@ -1,19 +1,39 @@
 <aside class="sidebar" [class.sidebar-collapsed]="!isSidebarVisible" [class.sidebar-visible]="isSidebarVisible">
   <div class="sidebar-content">
     <div class="logo-section">
-      <h1 class="logo">{{ 'app.mainTitle' | translate }}</h1>
-      <p class="tagline">{{ 'app.subtitle' | translate }}</p>
+      <div>
+        <img class="icon" ngSrc="assets/icons/logo.png" loading="lazy" alt="Discord icon" width="60" height="60" />
+      </div>
+      <div class="app-infos">
+        <h1 class="title">{{ 'app.mainTitle' | translate }}</h1>
+        <p class="tagline">{{ 'app.subtitle' | translate }}</p>
+      </div>
     </div>
 
     <nav class="main-nav">
       <ul class="nav-list">
         <li class="nav-item">
-          <a [routerLink]="languageService.buildRoute(['home'])" class="nav-link" routerLinkActive="nav-link-active">
+          <a
+            [routerLink]="languageService.buildRoute(['home'])"
+            class="nav-link"
+            routerLinkActive="nav-link-active"
+            tabindex="0">
             <span class="material-symbols-outlined"> stadia_controller </span>
             <span class="nav-text">{{ 'nav.games' | translate }}</span>
           </a>
         </li>
       </ul>
     </nav>
+    <div class="auth-section">
+      @if (!this.authStore.isAuthenticated()) {
+        <app-discord-auth-button />
+      } @else {
+        <p-menu #menu [model]="profileItems" [popup]="true" class="custom-profile-menu" />
+        <button class="user-connected-infos" (click)="menu.toggle($event)">
+          <p-avatar [image]="this.authStore.user()?.avatarUrl" size="xlarge" shape="circle" />
+          <span class="username">{{ this.authStore.user()?.globalName }}</span>
+        </button>
+      }
+    </div>
   </div>
 </aside>

@@ -6,14 +6,16 @@ import { AppModule } from './app/app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
+import { JwtCookieAuthGuard } from './shared/infrastructure/http/guards/jwt-cookie-auth.guard';
 
-async function bootstrap() {
+async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
   const globalPrefix = 'api';
   app.setGlobalPrefix(globalPrefix);
 
   app.use(cookieParser());
 
+  app.useGlobalGuards(app.get(JwtCookieAuthGuard));
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

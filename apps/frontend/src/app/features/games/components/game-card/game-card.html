@@ -6,7 +6,8 @@
   <a
     class="game-card"
     [routerLink]="languageService.buildRoute(['games', game.igdbId.toString()])"
-    [attr.aria-label]="'gameCard.detailLabel' | translate: { name: game.name }">
+    [attr.aria-label]="'gameCard.detailLabel' | translate: { name: game.name }"
+    tabindex="0">
     @if (game.coverUrl) {
       <img [ngSrc]="game.coverUrl" [fill]="true" [alt]="game.name" class="game-card__cover" />
     }

@@ -3,7 +3,7 @@ import { Games } from './games';
 import { provideHttpClient } from '@angular/common/http';
 import { TranslateModule } from '@ngx-translate/core';
 import { IGameLight, IPaginationResponse } from '@shared/src';
-import { GameStore } from '../../store/game.store';
+import { GameStore } from '../../stores/game.store';
 
 describe('Games', () => {
   let component: Games;

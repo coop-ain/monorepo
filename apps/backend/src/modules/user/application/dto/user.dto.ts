@@ -1,7 +1,8 @@
 import { User } from '../../domain/entities/user.entity';
 import { ApiProperty } from '@nestjs/swagger';
+import { IUser } from '@shared/src/lib/interfaces/user/user.interface';
 
-export class UserDto {
+export class UserDto implements IUser {
   @ApiProperty()
   id: string;
 
@@ -16,9 +17,6 @@ export class UserDto {
 
   @ApiProperty({ nullable: true })
   discriminator: string | null;
-
-  @ApiProperty({ nullable: true })
-  avatar: string | null;
 
   @ApiProperty({ nullable: true })
   avatarUrl: string | null;
@@ -42,7 +40,6 @@ export class UserDto {
       username: user.username,
       globalName: user.globalName,
       discriminator: user.discriminator,
-      avatar: user.avatar,
       avatarUrl: user.avatarUrl,
       displayName: user.displayName,
       email: user.email,
