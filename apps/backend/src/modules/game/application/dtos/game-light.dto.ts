@@ -34,7 +34,7 @@ export class GameLightDto implements IGameLight {
   }
 
   // Remplace t_original par t_cover_big pour optimiser les performances dans les listes
-  private static optimizeCoverUrl(coverUrl: string): string {
+  private static optimizeCoverUrl(coverUrl: string | undefined | null): string {
     if (!coverUrl) return '';
     return coverUrl.replace('t_original', 't_cover_big');
   }
