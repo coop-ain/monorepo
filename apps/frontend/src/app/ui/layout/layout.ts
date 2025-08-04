@@ -4,7 +4,7 @@ import { RouterOutlet } from '@angular/router';
 import { Button } from 'primeng/button';
 import { Sidebar } from './sidebar/sidebar';
 import { Footer } from './footer/footer';
-import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 
@@ -18,7 +18,7 @@ export class Layout {
   private readonly breakpointObserver = inject(BreakpointObserver);
 
   public readonly isMobile = toSignal(
-    this.breakpointObserver.observe(Breakpoints.HandsetPortrait).pipe(map(state => state.matches)),
+    this.breakpointObserver.observe('(max-width: 1023px)').pipe(map(state => state.matches)),
     { initialValue: false }
   );
 

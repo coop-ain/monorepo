@@ -1,0 +1,34 @@
+@if (loading) {
+  <div class="game-card" [attr.aria-label]="'gameCard.loadingLabel' | translate" [class.loading]="loading">
+    <p-skeleton width="100%" height="100%" class="game-card__cover"></p-skeleton>
+  </div>
+} @else if (game) {
+  <a
+    class="game-card"
+    [routerLink]="languageService.buildRoute(['games', game.igdbId.toString()])"
+    [attr.aria-label]="'gameCard.detailLabel' | translate: { name: game.name }">
+    @if (game.coverUrl) {
+      <img [ngSrc]="game.coverUrl" [fill]="true" [alt]="game.name" class="game-card__cover" />
+    }
+
+    <div class="game-card__shine"></div>
+
+    <div class="game-card__gradient"></div>
+    >
+    <div class="game-card__actions">
+      <p-button
+        icon="pi pi-heart"
+        [pTooltip]="'gameCard.addToLibrary' | translate"
+        tooltipPosition="left"
+        (onClick)="onToggleFavorite($event)"
+        [attr.aria-label]="'gameCard.addToLibraryAria' | translate: { name: game.name }">
+      </p-button>
+    </div>
+
+    <div class="game-card__content">
+      @if (!game.coverUrl) {
+        <h3>{{ game.name }}</h3>
+      }
+    </div>
+  </a>
+}

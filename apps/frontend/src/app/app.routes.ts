@@ -13,6 +13,10 @@ export const routes: Routes = [
         redirectTo: 'home',
       },
       {
+        path: 'home',
+        loadComponent: () => import('./features/games/pages/all-games/games').then(c => c.Games),
+      },
+      {
         path: '**',
         redirectTo: 'home',
       },

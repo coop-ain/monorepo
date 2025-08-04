@@ -1,0 +1,60 @@
+h1 {
+  text-align: center;
+}
+
+.searchBar {
+  width: 100%;
+  margin: 1rem auto;
+  position: sticky;
+  top: 0;
+  z-index: 5000;
+
+  input {
+    background: transparent;
+    backdrop-filter: blur(300px) brightness(60%);
+    width: 100%;
+    height: 3.5rem;
+  }
+}
+
+.game-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.paginator {
+  background: transparent;
+  backdrop-filter: blur(300px) brightness(60%);
+  position: sticky;
+  bottom: 0;
+  margin: 1rem auto;
+
+  ::ng-deep .p-paginator-rpp-dropdown {
+    background: transparent;
+  }
+}
+
+@media (min-width: 1920px) {
+  .game-list {
+    grid-template-columns: repeat(9, 1fr);
+  }
+  .searchBar {
+    width: 50%;
+  }
+  .paginator {
+    width: fit-content;
+  }
+}
+
+@media (min-width: 1560px) and (max-width: 1919px) {
+  .game-list {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1559px) {
+  .game-list {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

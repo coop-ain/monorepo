@@ -35,6 +35,8 @@ model Game {
   totalRating      Float?
   totalRatingCount Int?
 
+  weightedScore Decimal? @map("weighted_score")
+
   // Images IGDB
   coverUrl String?
 

@@ -1,7 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Game } from '../../domain/entities/game.entity';
+import { IGame } from '@shared/src/lib/interfaces/game.interface';
 
-export class GameDto {
+export class GameDto implements IGame {
   @ApiProperty({
     description: 'Game ID',
     example: 'cm1abc123def456',
@@ -57,16 +58,10 @@ export class GameDto {
   hypes?: number;
 
   @ApiPropertyOptional({
-    description: 'Total rating score',
+    description: 'Average rating score',
     example: 92,
   })
-  totalRating?: number;
-
-  @ApiPropertyOptional({
-    description: 'Number of total ratings',
-    example: 1250,
-  })
-  totalRatingCount?: number;
+  score?: number;
 
   @ApiProperty({
     description: 'Alternative names',
@@ -99,24 +94,6 @@ export class GameDto {
   })
   artworkUrls: string[];
 
-  @ApiPropertyOptional({
-    description: 'True if user bookmarked this game',
-    example: true,
-  })
-  isBookmarked?: boolean;
-
-  @ApiProperty({
-    description: 'Creation timestamp',
-    example: '2024-01-15T10:30:00.000Z',
-  })
-  createdAt: number;
-
-  @ApiProperty({
-    description: 'Update timestamp',
-    example: '2024-01-15T10:30:00.000Z',
-  })
-  updatedAt: number;
-
   static fromEntity(game: Game): GameDto {
     return {
       id: game.id,
@@ -128,14 +105,11 @@ export class GameDto {
       summary: game.summary,
       firstReleaseDate: game.firstReleaseDate,
       hypes: game.hypes,
-      totalRating: game.totalRating,
-      totalRatingCount: game.totalRatingCount,
+      score: game.weightedScore,
       alternativeNames: game.alternativeNames,
       genres: game.genres,
       platforms: game.platforms,
       artworkUrls: game.artworkUrls,
-      createdAt: game.createdAt,
-      updatedAt: game.updatedAt,
     };
   }
 }

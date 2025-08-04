@@ -16,6 +16,7 @@ export class IgdbGameMapper {
       igdbData.hypes,
       igdbData.total_rating,
       igdbData.total_rating_count,
+      null,
       igdbData.alternative_names?.map(an => an.name.toLowerCase()) || [],
       igdbData.genres?.map(g => g.slug) || [],
       igdbData.platforms?.map(p => p.slug) || [],

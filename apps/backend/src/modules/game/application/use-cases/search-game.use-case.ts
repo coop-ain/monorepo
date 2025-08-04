@@ -1,8 +1,8 @@
 import { GAME_REPOSITORY, IGameRepository } from '../../domain/ports/game.repository.interface';
 import { Inject, Injectable } from '@nestjs/common';
-import { Game } from '../../domain/entities/game.entity';
 import { PaginationResponseDto } from '@shared/src/lib/dto/pagination-response.dto';
 import { GameSearchDto } from '../dtos/game-search.dto';
+import { GameLightDto } from '../dtos/game-light.dto';
 
 @Injectable()
 export class SearchGameUseCase {
@@ -11,7 +11,7 @@ export class SearchGameUseCase {
     private readonly gameRepository: IGameRepository
   ) {}
 
-  async execute(request: GameSearchDto): Promise<PaginationResponseDto<Game>> {
+  async execute(request: GameSearchDto): Promise<PaginationResponseDto<GameLightDto>> {
     return this.gameRepository.search(request);
   }
 }

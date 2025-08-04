@@ -1,5 +1,6 @@
 export class PaginationUtils {
   static calculateOffset(page: number, pageSize: number): number {
+    if (page <= 0) page = 1;
     return (page - 1) * pageSize;
   }
 

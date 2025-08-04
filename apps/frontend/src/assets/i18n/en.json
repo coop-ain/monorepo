@@ -7,5 +7,14 @@
   "nav": {
     "games": "All games"
   },
-  "WELCOME": "Hello, translation is on point!"
+  "gameList": {
+    "title": "Multiplayer game list",
+    "searchPlaceholder": "Search for a game..."
+  },
+  "gameCard": {
+    "loadingLabel": "Game card loading",
+    "detailLabel": "See details of {{ name }}",
+    "addToLibrary": "Add to library",
+    "addToLibraryAria": "Add {{ name }} to library"
+  }
 }

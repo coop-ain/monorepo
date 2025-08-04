@@ -38,7 +38,7 @@ export class AuthController {
     status: HttpStatus.OK,
     description: 'Redirects to Discord OAuth',
   })
-  loginWithDiscord() {
+  loginWithDiscord(): void {
     // Handled by Discord Strategy (Guard)
   }
 
@@ -105,7 +105,7 @@ export class AuthController {
   async logout(
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response // ✅ passthrough permet de retourner JSON
-  ) {
+  ): Promise<{ message: string }> {
     const refreshToken = request.cookies['refreshToken'];
     if (refreshToken) {
       try {
@@ -119,7 +119,7 @@ export class AuthController {
     return { message: 'Logged out successfully' };
   }
 
-  private setAuthCookies(res: Response, tokenPair: TokensDto) {
+  private setAuthCookies(res: Response, tokenPair: TokensDto): void {
     res.cookie(AUTH_CONFIG.ACCESS_COOKIE_NAME, tokenPair.accessToken, {
       httpOnly: true,
       secure: true,
