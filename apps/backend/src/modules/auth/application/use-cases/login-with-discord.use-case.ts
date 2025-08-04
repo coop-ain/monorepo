@@ -8,6 +8,7 @@ import { DiscordUserDto } from '../dtos/discord-user.dto';
 import { TokensDto } from '../dtos/tokens.dto';
 import { AUTH_SERVICE, IAuthService } from '../../domain/ports/auth.service.interface';
 import { AuthCache } from '../../infrastructure/persistance/redis/repositories/auth.cache';
+import { UserException } from '../../../user/domain/exceptions/user.exceptions';
 
 @Injectable()
 export class LoginWithDiscordUseCase {
@@ -31,6 +32,13 @@ export class LoginWithDiscordUseCase {
   private async findOrCreateUser(discordUser: DiscordUserDto): Promise<User> {
     const existingUser = await this.userRepository.findByDiscordId(discordUser.discordId);
     if (existingUser) return existingUser;
-    return await this.userRepository.create(discordUser);
+    if (discordUser.email) {
+      const userWithEmail = await this.userRepository.findByEmail(discordUser.email);
+      if (userWithEmail) {
+        throw UserException.alreadyExists(discordUser.email);
+      }
+    }
+    const createUserData = User.createFromDiscordAuth(discordUser);
+    return await this.userRepository.create(createUserData);
   }
 }

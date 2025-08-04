@@ -2,15 +2,18 @@ import { Module } from '@nestjs/common';
 import { USER_REPOSITORY } from './domain/ports/user.repository.interface';
 import { PrismaUserRepository } from './infrastructure/persistance/postgres/repositories/user.repository';
 import { PostgresqlModule } from '../../shared/infrastructure/database/postgresql/postgresql.module';
+import { UserController } from './infrastructure/http/controller/user.controller';
+import { GetMyProfileUseCase } from './application/use-cases/get-my-profile.use-case';
 
 @Module({
   imports: [PostgresqlModule],
-  controllers: [],
+  controllers: [UserController],
   providers: [
     {
       provide: USER_REPOSITORY,
       useClass: PrismaUserRepository,
     },
+    GetMyProfileUseCase,
   ],
   exports: [USER_REPOSITORY],
 })

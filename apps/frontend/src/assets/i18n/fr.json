@@ -5,7 +5,13 @@
     "subtitle": "Trouvez vos coéquipiers"
   },
   "nav": {
-    "games": "Tous les jeux"
+    "games": "Tous les jeux",
+    "discordLogin": "Connexion Discord",
+    "logout": "Vous avez été déconnecté",
+    "userMenu": {
+      "logout": "Déconnexion",
+      "profile": "Profil"
+    }
   },
   "gameList": {
     "title": "Liste des jeux multijoueurs",

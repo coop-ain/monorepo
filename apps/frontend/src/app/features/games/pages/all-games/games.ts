@@ -1,7 +1,7 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GameCard } from '../../components/game-card/game-card';
-import { GameStore } from '../../store/game.store';
+import { GameStore } from '../../stores/game.store';
 import { Paginator, PaginatorState } from 'primeng/paginator';
 import { FloatLabel } from 'primeng/floatlabel';
 import { IconField } from 'primeng/iconfield';

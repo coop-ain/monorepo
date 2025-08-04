@@ -11,6 +11,7 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Public } from '../../../../../shared/infrastructure/http/decorators/public.decorator';
 import { AUTH_CONFIG } from '../../../../../shared/config/auth.config';
@@ -19,6 +20,8 @@ import { DiscordUserDto } from '../../../application/dtos/discord-user.dto';
 import { TokensDto } from '../../../application/dtos/tokens.dto';
 import { StayConnectedUseCase } from '../../../application/use-cases/stay-connected.use-case';
 import { LogoutUseCase } from '../../../application/use-cases/logout.use-case';
+import { OptionalJwtCookieGuard } from '../../../../../shared/infrastructure/http/guards/optional-jwt-cookie.guard';
+import { UserDto } from '../../../../user/application/dto/user.dto';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -26,7 +29,8 @@ export class AuthController {
   constructor(
     private readonly loginWithDiscordUseCase: LoginWithDiscordUseCase,
     private readonly stayConnectedUseCase: StayConnectedUseCase,
-    private readonly logoutUseCase: LogoutUseCase
+    private readonly logoutUseCase: LogoutUseCase,
+    private readonly configService: ConfigService
   ) {}
 
   @Get('discord')
@@ -55,25 +59,13 @@ export class AuthController {
     const tokens = await this.loginWithDiscordUseCase.execute(req.user);
     this.setAuthCookies(res, tokens);
 
-    return res.json({
-      success: true,
-      message: 'Discord authentication successful!',
-      user: {
-        id: req.user.discordId,
-        username: req.user.username,
-        globalName: req.user.globalName,
-        email: req.user.email,
-        avatar: req.user.avatar,
-      },
-      tokens: {
-        accessToken: req.cookies['access_token'],
-        refreshToken: req.cookies['refresh_token'],
-      },
-      cookies: 'Check your browser cookies !',
-    });
+    const frontUrl = this.configService.get<string>('FRONTEND_APP_URL');
+    const redirectUrl = `${frontUrl}/discord-callback`;
+    return res.redirect(redirectUrl);
   }
 
   @Public()
+  @UseGuards(OptionalJwtCookieGuard)
   @ApiOperation({ summary: 'Refresh access token' })
   @ApiBody({ type: Request })
   @ApiResponse({ status: HttpStatus.OK })
@@ -82,20 +74,12 @@ export class AuthController {
     @Req()
     request: Request,
     @Res({ passthrough: true }) response: Response
-  ) {
-    const refreshToken = request.cookies['refreshToken'];
+  ): Promise<UserDto> {
+    const refreshToken = request.cookies[AUTH_CONFIG.REFRESH_COOKIE_NAME];
     if (!refreshToken) throw new BadRequestException('No refresh token found');
-    const tokens = await this.stayConnectedUseCase.execute(refreshToken);
-    this.setAuthCookies(response, tokens);
-    return response.json({
-      success: true,
-      message: 'Refresh successful!',
-      tokens: {
-        accessToken: request.cookies['access_token'],
-        refreshToken: request.cookies['refresh_token'],
-      },
-      cookies: 'Check your browser cookies !',
-    });
+    const result = await this.stayConnectedUseCase.execute(refreshToken);
+    this.setAuthCookies(response, result.tokens);
+    return result.user;
   }
 
   @Post('logout')
@@ -106,7 +90,7 @@ export class AuthController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response // ✅ passthrough permet de retourner JSON
   ): Promise<{ message: string }> {
-    const refreshToken = request.cookies['refreshToken'];
+    const refreshToken = request.cookies[AUTH_CONFIG.REFRESH_COOKIE_NAME];
     if (refreshToken) {
       try {
         await this.logoutUseCase.execute(refreshToken);
@@ -114,8 +98,8 @@ export class AuthController {
         console.warn('Failed to invalidate refresh token:', error.message);
       }
     }
-    response.clearCookie('accessToken');
-    response.clearCookie('refreshToken');
+    response.clearCookie(AUTH_CONFIG.ACCESS_COOKIE_NAME);
+    response.clearCookie(AUTH_CONFIG.REFRESH_COOKIE_NAME);
     return { message: 'Logged out successfully' };
   }
 
@@ -125,7 +109,6 @@ export class AuthController {
       secure: true,
       sameSite: 'none',
       maxAge: AUTH_CONFIG.ACCESS_COOKIE_MAX_AGE,
-      path: '/',
     });
 
     res.cookie(AUTH_CONFIG.REFRESH_COOKIE_NAME, tokenPair.refreshToken, {
@@ -133,7 +116,6 @@ export class AuthController {
       secure: true,
       sameSite: 'none',
       maxAge: AUTH_CONFIG.REFRESH_COOKIE_MAX_AGE,
-      path: '/auth/refresh', // Limiter l'accès à l'endpoint de refresh
     });
   }
 }

@@ -29,6 +29,7 @@ export class JwtTokenService implements IAuthService {
     const refreshToken: string = await this.generateToken(payload, true);
 
     return {
+      userId: payload.sub,
       accessToken,
       refreshToken,
     };
@@ -79,6 +80,10 @@ export class JwtTokenService implements IAuthService {
 
     await this.cache.saveRefreshToken(newTokens.refreshToken, payload);
 
-    return newTokens;
+    return {
+      userId: payload.sub,
+      accessToken: newTokens.accessToken,
+      refreshToken: newTokens.refreshToken,
+    };
   }
 }

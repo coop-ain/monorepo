@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsString } from 'class-validator';
-import { IGameSearch } from '@shared/src/lib/interfaces/game-search.interface';
+import { IGameSearch } from '@shared/src/lib/interfaces/game/game-search.interface';
 import { PaginationQueryDto } from '@shared/src/lib/dto/pagination-query.dto';
 
 export class GameSearchDto extends PaginationQueryDto implements IGameSearch {
