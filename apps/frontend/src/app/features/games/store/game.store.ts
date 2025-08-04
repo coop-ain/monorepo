@@ -39,6 +39,7 @@ export class GameStore {
   );
 
   public search(query: string, limit = 20, offset = 0): void {
+    query = query.trim();
     if (
       query === this.previousSearchParams.search &&
       limit === this.previousSearchParams.limit &&
