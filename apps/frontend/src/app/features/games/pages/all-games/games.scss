@@ -2,7 +2,16 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 200px));
   gap: 1rem;
-  padding: 1rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.paginator {
+  background: transparent;
+
+  ::ng-deep .p-paginator-rpp-dropdown {
+    background: transparent;
+  }
 }
 
 // Ou encore mieux, des colonnes fixes selon l'écran :

@@ -6,13 +6,12 @@ import { env } from '../../../../environments/environment';
 @Injectable({ providedIn: 'root' })
 export class GameStore {
   private readonly apiUrl = `${env.apiUrl}/games`;
-
-  private readonly searchParams = signal<IGameSearch>({
+  private previousSearchParams: IGameSearch = {
     search: '',
     limit: 20,
     offset: 0,
-  });
-
+  };
+  private readonly searchParams = signal<IGameSearch>(this.previousSearchParams);
   public readonly searchResource = httpResource<IPaginationResponse<IGameLight>>(
     () => {
       const params = this.searchParams();
@@ -38,15 +37,28 @@ export class GameStore {
       },
     }
   );
-
   public readonly paginatedGames = computed(() => this.searchResource.value());
 
-  public search(query: string): void {
+  public search(query: string, limit = 20, offset = 0): void {
+    if (
+      query === this.previousSearchParams.search &&
+      limit === this.previousSearchParams.limit &&
+      offset === this.previousSearchParams.offset
+    ) {
+      return;
+    } else if (query !== this.previousSearchParams.search) {
+      offset = 0;
+    }
     this.searchParams.set({
       search: query,
-      limit: 20,
-      offset: 0,
+      limit: limit,
+      offset: offset,
     });
+    this.previousSearchParams = {
+      search: query,
+      limit: limit,
+      offset: offset,
+    };
   }
 
   // public loadMore(): void {

@@ -1,7 +1,36 @@
 <h1>Future liste des jeux</h1>
 
+<p-floatlabel variant="on">
+  <p-iconfield>
+    @if (this.gameResource.isLoading()) {
+      <p-inputicon class="pi pi-spinner pi-spin" />
+    } @else {
+      <p-inputicon class="pi pi-search" />
+    }
+    <input
+      [disabled]="gameResource.isLoading()"
+      pInputText
+      id="on_label"
+      [(ngModel)]="searchInput"
+      autocomplete="off"
+      (keydown.enter)="onSearch()"
+      (keyup)="onTrackSearchInput()" />
+  </p-iconfield>
+  <label for="on_label">Recherche un jeu</label>
+</p-floatlabel>
+
 <div class="game-list">
   @for (game of this.gameResource.value().data; track game.igdbId) {
     <app-game-card [game]="game" [loading]="gameResource.isLoading()" />
   }
 </div>
+
+<p-paginator
+  class="paginator"
+  (onPageChange)="onPageChange($event)"
+  [first]="offset()"
+  [rows]="nbElementsPerPage()"
+  [totalRecords]="this.gameResource.value().total"
+  [showCurrentPageReport]="true"
+  [currentPageReportTemplate]="'{currentPage} / {totalPages}'"
+  [rowsPerPageOptions]="[20, 50, 100]" />
