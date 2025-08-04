@@ -17,17 +17,17 @@ export const authInterceptor: HttpInterceptorFn = (
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      console.debug('Error intercepted:', error);
       if (error.status === 401) {
         authStore.isRefreshProcessing.set(true);
-        console.debug('Unauthorized request intercepted');
         authStore.handleUnauthorized().then(() => {
           authStore.isRefreshProcessing.set(false);
           authStore.isRefreshAlreadyProcessed.set(true);
         });
       }
       if (error.status === 403 && req.url.includes('/auth/refresh')) {
-        authStore.logout();
+        authStore.logout().then(() => {
+          return;
+        });
       }
       return throwError(() => error);
     })

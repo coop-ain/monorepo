@@ -38,7 +38,7 @@ export class JwtCookieAuthGuard implements CanActivate {
       request.user = userPayload;
       return true;
     } catch (error) {
-      throw new UnauthorizedException(`Invalid token : ${error.message}`);
+      throw new UnauthorizedException(`Invalid token: ${error.message}`);
     }
   }
 }

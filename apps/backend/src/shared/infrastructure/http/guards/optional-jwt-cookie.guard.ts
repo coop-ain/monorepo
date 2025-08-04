@@ -21,7 +21,7 @@ export class OptionalJwtCookieGuard implements CanActivate {
         if (!userPayload) throw new UnauthorizedException('Invalid token');
         request.user = userPayload;
       } catch (error) {
-        throw new UnauthorizedException(`Invalid token : ${error.message}`);
+        throw new UnauthorizedException(`Invalid token: ${error.message}`);
       }
     }
 
