@@ -6,6 +6,7 @@ import {
   IUserRepository,
   USER_REPOSITORY,
 } from '../../../user/domain/ports/user.repository.interface';
+import { UserException } from '../../../user/domain/exceptions/user.exceptions';
 
 @Injectable()
 export class StayConnectedUseCase {
@@ -20,6 +21,7 @@ export class StayConnectedUseCase {
   }> {
     const tokens = await this.authService.renewAuthentication(refreshToken);
     const user = await this.userRepository.findById(tokens.userId);
+    if (!user) throw UserException.notFound(tokens.userId);
     return {
       tokens,
       user: UserDto.fromEntity(user),
