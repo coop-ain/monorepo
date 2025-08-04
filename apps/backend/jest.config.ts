@@ -31,6 +31,8 @@ export default {
     '!<rootDir>/src/**/*.init.ts',
     '!<rootDir>/src/**/postgres/repositories/**/*.ts',
     '!<rootDir>/src/**/*.decorator.ts',
+    '!<rootDir>/src/**/*.exception.ts',
+    '!<rootDir>/src/**/*.exceptions.ts',
   ],
   moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1',
