@@ -111,8 +111,12 @@ export class AuthController {
         console.warn('Failed to invalidate refresh token:', error.message);
       }
     }
-    response.clearCookie(AUTH_CONFIG.ACCESS_COOKIE_NAME);
-    response.clearCookie(AUTH_CONFIG.REFRESH_COOKIE_NAME);
+    response.clearCookie(AUTH_CONFIG.ACCESS_COOKIE_NAME, {
+      domain: this.configService.get<string>('DOMAIN'),
+    });
+    response.clearCookie(AUTH_CONFIG.REFRESH_COOKIE_NAME, {
+      domain: this.configService.get<string>('DOMAIN'),
+    });
     return { message: 'Logged out successfully' };
   }
 
