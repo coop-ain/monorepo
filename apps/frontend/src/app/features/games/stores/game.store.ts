@@ -60,4 +60,6 @@ export class GameStore {
       offset: offset,
     };
   }
+
+  /* GAME DETAILS */
 }
