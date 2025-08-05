@@ -1,15 +1,10 @@
-import { IGameLight } from './game-light.interface';
-
-export interface IGame extends IGameLight {
+export interface IGame {
   id: string;
-  slug: string;
-  storyline?: string;
-  summary?: string;
-  firstReleaseDate?: number;
-  hypes?: number;
+  igdbId: number;
+  name: string;
+  coverUrl?: string;
+  artworkUrls?: string[];
   score?: number;
-  alternativeNames: string[];
-  genres: string[];
-  platforms: string[];
-  artworkUrls: string[];
+  alternativeNames?: string[];
+  isInUserLibrary?: boolean;
 }

@@ -4,9 +4,11 @@ import { PrismaUserRepository } from './infrastructure/persistance/postgres/repo
 import { PostgresqlModule } from '../../shared/infrastructure/database/postgresql/postgresql.module';
 import { UserController } from './infrastructure/http/controller/user.controller';
 import { GetMyProfileUseCase } from './application/use-cases/get-my-profile.use-case';
+import { AddGameToLibraryUseCase } from './application/use-cases/add-game-to-library.use-case';
+import { GameModule } from '../game/game.module';
 
 @Module({
-  imports: [PostgresqlModule],
+  imports: [PostgresqlModule, GameModule],
   controllers: [UserController],
   providers: [
     {
@@ -14,6 +16,7 @@ import { GetMyProfileUseCase } from './application/use-cases/get-my-profile.use-
       useClass: PrismaUserRepository,
     },
     GetMyProfileUseCase,
+    AddGameToLibraryUseCase,
   ],
   exports: [USER_REPOSITORY],
 })

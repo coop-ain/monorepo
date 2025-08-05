@@ -47,6 +47,7 @@ export interface IGDBGame {
   }>;
   artworks?: Array<{
     id: number;
+    artwork_type: number;
     image_id: number;
     url: string;
   }>;
@@ -75,6 +76,8 @@ export class IGDBService {
 
   private accessToken?: string;
   private tokenExpiresAt?: Date;
+
+  private LOGO_ARTWORKS = [5, 6, 7];
 
   constructor(
     private readonly httpService: HttpService,
@@ -141,10 +144,18 @@ export class IGDBService {
             url: this.getFullImageUrl(game.cover.image_id),
           }
         : undefined,
-      artworks: game.artworks?.map(artwork => ({
-        ...artwork,
-        url: this.getFullImageUrl(artwork.image_id),
-      })),
+      artworks: game.artworks
+        ?.filter(a => !this.LOGO_ARTWORKS.includes(a.artwork_type))
+        .sort((a, b) => {
+          if (a.artwork_type !== b.artwork_type) {
+            return a.artwork_type - b.artwork_type;
+          }
+          return a.id - b.id;
+        })
+        .map(artwork => ({
+          ...artwork,
+          url: this.getFullImageUrl(artwork.image_id),
+        })),
       platforms: game.platforms?.map(platform => ({
         ...platform,
         platform_logo: platform.platform_logo
@@ -166,7 +177,7 @@ export class IGDBService {
       aggregated_rating,aggregated_rating_count,
       genres.slug, genres.name,
       platforms.slug, platforms.name,platforms.platform_logo.image_id, platforms.platform_type.name,
-      cover.image_id,artworks.image_id`;
+      cover.image_id,artworks.image_id, artworks.artwork_type`;
   }
 
   private getGamePlatforms(): string {

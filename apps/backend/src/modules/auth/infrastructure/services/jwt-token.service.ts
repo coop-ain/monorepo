@@ -86,4 +86,7 @@ export class JwtTokenService implements IAuthService {
       refreshToken: newTokens.refreshToken,
     };
   }
+  async logout(refreshToken: string): Promise<void> {
+    await this.cache.deleteRefreshToken(refreshToken);
+  }
 }

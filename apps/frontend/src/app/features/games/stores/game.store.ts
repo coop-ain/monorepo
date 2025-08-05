@@ -1,11 +1,23 @@
-import { Injectable, signal } from '@angular/core';
-import { httpResource } from '@angular/common/http';
-import { IGameLight, IGameSearch, IPaginationResponse } from '@shared/src';
+import { effect, inject, Injectable, signal } from '@angular/core';
+import { HttpErrorResponse, httpResource } from '@angular/common/http';
+import { IGame, IGameLight, IGameSearch, IPaginationResponse } from '@shared/src';
 import { env } from '../../../../environments/environment';
+import { Router } from '@angular/router';
 
 @Injectable({ providedIn: 'root' })
 export class GameStore {
+  private readonly router = inject(Router);
   private readonly apiUrl = `${env.apiUrl}/games`;
+  public constructor() {
+    effect(() => {
+      const error = this.gameResource.error() as HttpErrorResponse;
+      if (error?.error.statusCode === 404) {
+        console.dir(error);
+        void this.router.navigateByUrl('/home');
+      }
+    });
+  }
+
   private previousSearchParams: IGameSearch = {
     search: '',
     limit: 20,
@@ -62,4 +74,32 @@ export class GameStore {
   }
 
   /* GAME DETAILS */
+  private readonly gameId = signal<string | null>(null);
+  public readonly gameResource = httpResource<IGame | null>(
+    () => {
+      if (!this.gameId()) {
+        return {
+          url: '',
+          disabled: true,
+        };
+      }
+
+      return {
+        url: `${this.apiUrl}/${this.gameId()}`,
+      };
+    },
+    {
+      defaultValue: null,
+    }
+  );
+  public loadGame(id: string): void {
+    if (this.gameId()?.trim() !== id.trim()) {
+      this.gameResource.reload();
+    }
+    this.gameId.set(id);
+  }
+
+  public clearGame(): void {
+    this.gameId.set(null);
+  }
 }

@@ -7,6 +7,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { JwtCookieAuthGuard } from './shared/infrastructure/http/guards/jwt-cookie-auth.guard';
+import { GlobalExceptionFilter } from './shared/infrastructure/fillers/global-exception.filter';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
@@ -39,6 +40,8 @@ async function bootstrap(): Promise<void> {
 
   // Sécurité
   app.use(helmet());
+
+  app.useGlobalFilters(new GlobalExceptionFilter());
 
   // CORS - autorise le frontend
   app.enableCors({

@@ -50,10 +50,7 @@ export class PrismaGameRepository {
       }),
       this.prisma.game.findMany({
         where: whereCondition,
-        orderBy: [
-          { totalRatingCount: { sort: 'desc', nulls: 'last' } },
-          { totalRating: { sort: 'desc', nulls: 'last' } },
-        ],
+        orderBy: [{ weightedScore: { sort: 'desc', nulls: 'last' } }],
         take: query.limit,
         skip: query.offset,
       }),
@@ -103,5 +100,72 @@ export class PrismaGameRepository {
 
   async delete(id: string): Promise<void> {
     await this.prisma.game.delete({ where: { id } });
+  }
+
+  // ────────────────────────────────
+  // 📚 Library-related methods
+  // ────────────────────────────────
+  async addGameToLibrary(userId: string, gameId: string): Promise<void> {
+    await this.prisma.userLibrary.upsert({
+      where: {
+        userId_gameId: { userId, gameId },
+      },
+      create: { userId, gameId },
+      update: {},
+    });
+  }
+
+  async removeGameFromLibrary(userId: string, gameId: string): Promise<void> {
+    await this.prisma.userLibrary.delete({
+      where: {
+        userId_gameId: { userId, gameId },
+      },
+    });
+  }
+
+  async isGameInLibrary(userId: string, gameId: string): Promise<boolean> {
+    const record = await this.prisma.userLibrary.findUnique({
+      where: {
+        userId_gameId: { userId, gameId },
+      },
+      select: { userId: true },
+    });
+    return !!record;
+  }
+
+  async getLibraryGames(
+    userId: string,
+    options: { limit: number; offset: number }
+  ): Promise<PaginationResponseDto<Game>> {
+    const [total, games] = await Promise.all([
+      this.prisma.userLibrary.count({ where: { userId } }),
+      this.prisma.userLibrary.findMany({
+        where: { userId },
+        include: {
+          game: true,
+        },
+        take: options.limit,
+        skip: options.offset,
+        orderBy: { addedAt: 'desc' },
+      }),
+    ]);
+
+    return {
+      ...PaginationUtils.createPaginationMeta(options.offset, options.limit, total),
+      data: games.map(({ game }) => Game.fromDbModel(game)),
+    };
+  }
+  async findUserGamesByGameIds(userId: string, gameIds: string[]): Promise<string[]> {
+    if (gameIds.length === 0) return [];
+
+    const userGames = await this.prisma.userLibrary.findMany({
+      where: {
+        userId,
+        gameId: { in: gameIds },
+      },
+      select: { gameId: true },
+    });
+
+    return userGames.map(ug => ug.gameId);
   }
 }

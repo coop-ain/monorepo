@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Game } from '../../domain/entities/game.entity';
 import { IGame } from '@shared/src/lib/interfaces/game/game.interface';
+import { GameLightDto } from './game-light.dto';
 
 export class GameDto implements IGame {
   @ApiProperty({
@@ -22,40 +23,10 @@ export class GameDto implements IGame {
   name: string;
 
   @ApiProperty({
-    description: 'Game slug',
-    example: 'the-witcher-3-wild-hunt',
-  })
-  slug: string;
-
-  @ApiProperty({
     description: 'Cover image URL',
     example: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co1r6x.jpg',
   })
-  coverUrl: string;
-
-  @ApiPropertyOptional({
-    description: 'Game storyline',
-    example: 'Geralt of Rivia is a witcher...',
-  })
-  storyline?: string;
-
-  @ApiPropertyOptional({
-    description: 'Game summary',
-    example: 'The Witcher 3: Wild Hunt is a story-driven...',
-  })
-  summary?: string;
-
-  @ApiPropertyOptional({
-    description: 'First release date',
-    example: '2015-05-19T00:00:00.000Z',
-  })
-  firstReleaseDate?: number;
-
-  @ApiPropertyOptional({
-    description: 'Number of hypes',
-    example: 250,
-  })
-  hypes?: number;
+  coverUrl?: string;
 
   @ApiPropertyOptional({
     description: 'Average rating score',
@@ -68,21 +39,7 @@ export class GameDto implements IGame {
     example: ['Witcher 3', 'TW3'],
     type: [String],
   })
-  alternativeNames: string[];
-
-  @ApiProperty({
-    description: 'Game genres',
-    example: ['role-playing-rpg', 'adventure'],
-    type: [String],
-  })
-  genres: string[];
-
-  @ApiProperty({
-    description: 'Available platforms',
-    example: ['pc', 'playstation-4', 'xbox-one'],
-    type: [String],
-  })
-  platforms: string[];
+  alternativeNames?: string[];
 
   @ApiProperty({
     description: 'Artwork image URLs',
@@ -92,24 +49,30 @@ export class GameDto implements IGame {
     ],
     type: [String],
   })
-  artworkUrls: string[];
+  artworkUrls?: string[];
 
-  static fromEntity(game: Game): GameDto {
+  @ApiProperty({
+    description:
+      'true if user added the game in its library, false otherwise. Optional only for connected users',
+    example: true,
+  })
+  isInUserLibrary?: boolean;
+
+  static fromEntity(game: Game, isInUserLibrary?: boolean): GameDto {
     return {
       id: game.id,
       igdbId: game.igdbId,
       name: game.name,
-      slug: game.slug,
-      coverUrl: game.coverUrl,
-      storyline: game.storyline,
-      summary: game.summary,
-      firstReleaseDate: game.firstReleaseDate,
-      hypes: game.hypes,
-      score: game.weightedScore,
+      coverUrl: GameLightDto.optimizeCoverUrl(game.coverUrl),
+      score: this.percentScore(game.weightedScore),
       alternativeNames: game.alternativeNames,
-      genres: game.genres,
-      platforms: game.platforms,
       artworkUrls: game.artworkUrls,
+      isInUserLibrary,
     };
+  }
+
+  private static percentScore(score: number | undefined | null): number | undefined {
+    if (!score) return undefined;
+    return Math.round(score * 100);
   }
 }
