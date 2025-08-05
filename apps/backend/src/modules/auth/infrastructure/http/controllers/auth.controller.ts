@@ -122,6 +122,7 @@ export class AuthController {
       secure: true,
       sameSite: 'none',
       maxAge: AUTH_CONFIG.ACCESS_COOKIE_MAX_AGE,
+      domain: this.configService.get<string>('DOMAIN'),
     });
 
     res.cookie(AUTH_CONFIG.REFRESH_COOKIE_NAME, tokenPair.refreshToken, {
@@ -129,6 +130,7 @@ export class AuthController {
       secure: true,
       sameSite: 'none',
       maxAge: AUTH_CONFIG.REFRESH_COOKIE_MAX_AGE,
+      domain: this.configService.get<string>('DOMAIN'),
     });
   }
 }
