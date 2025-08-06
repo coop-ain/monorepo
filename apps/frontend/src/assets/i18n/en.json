@@ -4,6 +4,9 @@
     "mainTitle": "COOP'AIN",
     "subtitle": "Find your teammates"
   },
+  "auth": {
+    "onlyForConnected": "You must be connected to use this feature"
+  },
   "nav": {
     "games": "All games",
     "discordLogin": "Login with Discord",
@@ -22,5 +25,22 @@
     "detailLabel": "See details of {{ name }}",
     "addToLibrary": "Add to library",
     "addToLibraryAria": "Add {{ name }} to library"
+  },
+  "footer": {
+    "legalNotices": "Legal Notices",
+    "privacy": "Privacy",
+    "cookies": "Cookies",
+    "contact": "Contact",
+    "joinDiscord": "Join Discord",
+    "poweredBy": "Powered by",
+    "allRights": "All rights reserved",
+    "madeWith": "Made with",
+    "inBordeaux": "in Bordeaux"
+  },
+  "dev": {
+    "warn": "Warning",
+    "success": "Success",
+    "error": "Error",
+    "info": "Info"
   }
 }

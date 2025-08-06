@@ -1,3 +1,8 @@
+.games-page-container {
+  display: flex;
+  flex-direction: column;
+}
+
 h1 {
   text-align: center;
 }
@@ -19,7 +24,7 @@ h1 {
 
 .game-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 1rem;
 }
 
@@ -36,14 +41,23 @@ h1 {
 }
 
 @media (min-width: 1920px) {
-  .game-list {
-    grid-template-columns: repeat(9, 1fr);
-  }
   .searchBar {
     width: 50%;
   }
   .paginator {
     width: fit-content;
+  }
+}
+
+@media (min-width: 2401px) {
+  .game-list {
+    grid-template-columns: repeat(10, 1fr);
+  }
+}
+
+@media (min-width: 1920px) and (max-width: 2400px) {
+  .game-list {
+    grid-template-columns: repeat(8, 1fr);
   }
 }
 
@@ -53,7 +67,13 @@ h1 {
   }
 }
 
-@media (min-width: 1024px) and (max-width: 1559px) {
+@media (min-width: 1250px) and (max-width: 1559px) {
+  .game-list {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1249px) {
   .game-list {
     grid-template-columns: repeat(4, 1fr);
   }

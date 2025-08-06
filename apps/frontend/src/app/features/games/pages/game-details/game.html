@@ -1,28 +1,31 @@
 @if (game()) {
-  <div class="container">
+  <div class="game-container">
     <!-- Game Header -->
     <div class="header">
-      <img [ngSrc]="(game()?.artworkUrls)![0] || '/placeholder.svg'" [alt]="game()?.name" fill priority />
-      <div class="gradient-overlay"></div>
+      @if (game()?.artworkUrls?.length ?? 0 >= 1) {
+        <img [ngSrc]="(game()?.artworkUrls)![0] || '/placeholder.svg'" [alt]="game()?.name" fill priority />
+      }
 
+      <div class="gradient-overlay"></div>
       <div class="header-content">
-        <img [ngSrc]="game()?.coverUrl || '/placeholder.svg'" [alt]="game()?.name" width="150" height="200" />
+        @if (game()?.coverUrl) {
+          <img [ngSrc]="game()?.coverUrl || '/placeholder.svg'" [alt]="game()?.name" width="150" height="200" />
+        }
         <div class="game-info">
+          <div class="actions">
+            <app-library-action-button [game]="game()" [showText]="true" />
+          </div>
           <h1>{{ game()?.name }}</h1>
           @if (game()?.alternativeNames) {
             <span class="alternative-name">{{ game()?.alternativeNames }}</span>
           }
-          <span class="rating-value"> {{ game()?.score !== null ? game()?.score + '/100' : 'N/A' }}</span>
+          <span class="rating-value"> {{ game()?.score ? game()?.score + '/100' : 'N/A' }}</span>
         </div>
       </div>
     </div>
 
     <!-- Filtres -->
     <!-- Annonces -->
-    <div class="announcements-container">
-      <div *ngFor="let i of [].constructor(100)">
-        <p>Contenu #{{ i }}</p>
-      </div>
-    </div>
+    <div class="announcements-container"></div>
   </div>
 }

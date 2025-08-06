@@ -5,9 +5,10 @@
 } @else if (game) {
   <a
     class="game-card"
-    [routerLink]="languageService.buildRoute(['games', game.igdbId.toString()])"
     [attr.aria-label]="'gameCard.detailLabel' | translate: { name: game.name }"
-    tabindex="0">
+    tabindex="0"
+    (click)="utils.goToGameDetail(game.igdbId)"
+    (keydown.enter)="utils.goToGameDetail(game.igdbId)">
     @if (game.coverUrl) {
       <img [ngSrc]="game.coverUrl" [fill]="true" [alt]="game.name" class="game-card__cover" />
     }
@@ -17,14 +18,7 @@
     <div class="game-card__gradient"></div>
     >
     <div class="game-card__actions">
-      <p-button
-        [icon]="getAddLibraryIcon()"
-        [pTooltip]="'gameCard.addToLibrary' | translate"
-        tooltipPosition="left"
-        (onClick)="onToggleFavorite($event)"
-        [attr.aria-label]="'gameCard.addToLibraryAria' | translate: { name: game.name }"
-        [rounded]="true">
-      </p-button>
+      <app-library-action-button [game]="game" />
     </div>
 
     <div class="game-card__content">

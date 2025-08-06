@@ -1,10 +1,17 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, NgOptimizedImage } from '@angular/common';
+import { Button } from 'primeng/button';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-footer',
-  imports: [CommonModule],
+  imports: [CommonModule, Button, NgOptimizedImage, TranslatePipe],
   templateUrl: './footer.html',
   styleUrl: './footer.scss',
 })
-export class Footer {}
+export class Footer {
+  public currentYear = new Date().getFullYear();
+  public openDiscord(): void {
+    window.open('https://discord.gg/53fDa94D', '_blank', 'noopener,noreferrer');
+  }
+}

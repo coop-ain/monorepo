@@ -5,12 +5,11 @@
         <img class="icon" ngSrc="assets/icons/logo.png" loading="lazy" alt="Discord icon" width="60" height="60" />
       </div>
       <div class="app-infos">
-        <h1 class="title">{{ 'app.mainTitle' | translate }}</h1>
+        <h1 class="title brand-logo">{{ 'app.mainTitle' | translate }}</h1>
         <p class="tagline">{{ 'app.subtitle' | translate }}</p>
       </div>
     </div>
-
-    <nav class="main-nav">
+    <nav class="main-nav" [ngClass]="{ 'flex-1': !this.authStore.isAuthenticated() }">
       <ul class="nav-list">
         <li class="nav-item">
           <a
@@ -19,11 +18,14 @@
             routerLinkActive="nav-link-active"
             tabindex="0">
             <span class="material-symbols-outlined"> stadia_controller </span>
-            <span class="nav-text">{{ 'nav.games' | translate }}</span>
+            <span class="nav-text section-title">{{ 'nav.games' | translate }}</span>
           </a>
         </li>
       </ul>
     </nav>
+    @if (this.authStore.isAuthenticated()) {
+      <app-game-library class="flex-1 min-h-0 overflow-y-auto invisible-scrollbar" />
+    }
     <div class="auth-section">
       @if (!this.authStore.isAuthenticated()) {
         <app-discord-auth-button />

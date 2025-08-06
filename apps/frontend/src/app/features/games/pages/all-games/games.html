@@ -1,36 +1,40 @@
-<h1>{{ 'gameList.title' | translate }}</h1>
+<div class="games-page-container">
+  <div>
+    <h1>{{ 'gameList.title' | translate }}</h1>
 
-<p-floatlabel variant="on" class="searchBar">
-  <p-iconfield>
-    @if (this.gameResource.isLoading()) {
-      <p-inputicon class="pi pi-spinner pi-spin" />
-    } @else {
-      <p-inputicon class="pi pi-search" />
+    <p-floatlabel variant="on" class="searchBar">
+      <p-iconfield>
+        @if (this.gameResource.isLoading()) {
+          <p-inputicon class="pi pi-spinner pi-spin" />
+        } @else {
+          <p-inputicon class="pi pi-search" />
+        }
+        <input
+          [disabled]="gameResource.isLoading()"
+          pInputText
+          id="on_label"
+          [(ngModel)]="searchInput"
+          autocomplete="off"
+          (keydown.enter)="onSearch()"
+          (keyup)="onTrackSearchInput()" />
+      </p-iconfield>
+      <label for="on_label">{{ 'gameList.searchPlaceholder' | translate }}</label>
+    </p-floatlabel>
+  </div>
+
+  <div class="game-list">
+    @for (game of this.gameResource.value().data; track game.igdbId) {
+      <app-game-card [game]="game" [loading]="gameResource.isLoading()" />
     }
-    <input
-      [disabled]="gameResource.isLoading()"
-      pInputText
-      id="on_label"
-      [(ngModel)]="searchInput"
-      autocomplete="off"
-      (keydown.enter)="onSearch()"
-      (keyup)="onTrackSearchInput()" />
-  </p-iconfield>
-  <label for="on_label">{{ 'gameList.searchPlaceholder' | translate }}</label>
-</p-floatlabel>
+  </div>
 
-<div class="game-list">
-  @for (game of this.gameResource.value().data; track game.igdbId) {
-    <app-game-card [game]="game" [loading]="gameResource.isLoading()" />
-  }
+  <p-paginator
+    class="paginator"
+    (onPageChange)="onPageChange($event)"
+    [first]="offset()"
+    [rows]="nbElementsPerPage()"
+    [totalRecords]="this.gameResource.value().total"
+    [showCurrentPageReport]="true"
+    [currentPageReportTemplate]="'{currentPage} / {totalPages}'"
+    [rowsPerPageOptions]="gameStore.itemsPerPageValues" />
 </div>
-
-<p-paginator
-  class="paginator"
-  (onPageChange)="onPageChange($event)"
-  [first]="offset()"
-  [rows]="nbElementsPerPage()"
-  [totalRecords]="this.gameResource.value().total"
-  [showCurrentPageReport]="true"
-  [currentPageReportTemplate]="'{currentPage} / {totalPages}'"
-  [rowsPerPageOptions]="[20, 50, 100]" />

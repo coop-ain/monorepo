@@ -8,18 +8,21 @@ import { AuthStore } from '../../../features/authentication/stores/auth.store';
 import { Avatar } from 'primeng/avatar';
 import { Menu } from 'primeng/menu';
 import { MenuItem, MessageService } from 'primeng/api';
+import { GameLibrary } from '../../../features/users/components/library/game-library';
+import { UtilsService } from '../../../core/services/utils.service';
 
 @Component({
   selector: 'app-sidebar',
   imports: [
     CommonModule,
     TranslatePipe,
-    RouterLink,
     RouterLinkActive,
     DiscordAuthButton,
     NgOptimizedImage,
     Avatar,
     Menu,
+    GameLibrary,
+    RouterLink,
   ],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss',
@@ -29,14 +32,15 @@ export class Sidebar {
   protected readonly authStore = inject(AuthStore);
   protected readonly toast = inject(MessageService);
   protected readonly languageService = inject(LanguageService);
+  protected readonly utils = inject(UtilsService);
   public profileItems: MenuItem[] = [
     {
-      label: this.languageService.translateText('nav.userMenu.profile'),
+      label: this.utils.translate('nav.userMenu.profile'),
       icon: 'pi pi-fw pi-user',
       routerLink: ['/profile'],
     },
     {
-      label: this.languageService.translateText('nav.userMenu.logout'),
+      label: this.utils.translate('nav.userMenu.logout'),
       icon: 'pi pi-sign-out',
       command: () => {
         this.logout();
@@ -48,7 +52,7 @@ export class Sidebar {
     this.authStore.logout().then(() => {
       this.toast.add({
         severity: 'success',
-        detail: this.languageService.translateText('nav.logout'),
+        detail: this.utils.translate('nav.logout'),
         life: 3000,
       });
     });

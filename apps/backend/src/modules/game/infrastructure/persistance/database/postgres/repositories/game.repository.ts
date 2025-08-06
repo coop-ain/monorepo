@@ -137,6 +137,7 @@ export class PrismaGameRepository {
     userId: string,
     options: { limit: number; offset: number }
   ): Promise<PaginationResponseDto<Game>> {
+    const { limit = 50, offset = 0 } = options;
     const [total, games] = await Promise.all([
       this.prisma.userLibrary.count({ where: { userId } }),
       this.prisma.userLibrary.findMany({
@@ -144,14 +145,18 @@ export class PrismaGameRepository {
         include: {
           game: true,
         },
-        take: options.limit,
-        skip: options.offset,
-        orderBy: { addedAt: 'desc' },
+        take: limit,
+        skip: offset,
+        orderBy: {
+          game: {
+            name: 'asc',
+          },
+        },
       }),
     ]);
 
     return {
-      ...PaginationUtils.createPaginationMeta(options.offset, options.limit, total),
+      ...PaginationUtils.createPaginationMeta(offset, limit, total),
       data: games.map(({ game }) => Game.fromDbModel(game)),
     };
   }

@@ -7,6 +7,7 @@ import { GetMyProfileUseCase } from './application/use-cases/get-my-profile.use-
 import { AddGameToLibraryUseCase } from './application/use-cases/add-game-to-library.use-case';
 import { GameModule } from '../game/game.module';
 import { RemoveGameFromLibraryUseCase } from './application/use-cases/remove-game-from-library.use-case';
+import { GetMyLibraryUseCase } from './application/use-cases/get-my-library.use-case';
 
 @Module({
   imports: [PostgresqlModule, GameModule],
@@ -19,6 +20,7 @@ import { RemoveGameFromLibraryUseCase } from './application/use-cases/remove-gam
     GetMyProfileUseCase,
     AddGameToLibraryUseCase,
     RemoveGameFromLibraryUseCase,
+    GetMyLibraryUseCase,
   ],
   exports: [USER_REPOSITORY],
 })

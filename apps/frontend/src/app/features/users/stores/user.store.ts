@@ -1,18 +1,43 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { env } from '../../../../environments/environment';
 import { httpResource } from '@angular/common/http';
+import { IGameLight, IPaginationResponse } from '@shared/src';
+import { AuthStore } from '../../authentication/stores/auth.store';
 
 @Injectable({ providedIn: 'root' })
 export class UserStore {
+  private readonly authStore = inject(AuthStore);
+  public readonly isAddGameLoading = computed(() => this.addGameToLibraryResource.isLoading());
+  public readonly isLibraryLoading = computed(() => this.libraryResource.isLoading());
+  public readonly isLibraryError = computed(() => this.libraryResource.error());
   private readonly apiUrl = `${env.apiUrl}/users`;
-
+  private readonly _library = signal<IPaginationResponse<IGameLight>>({
+    total: 0,
+    data: [],
+    page: 1,
+    limit: 50,
+    offset: 0,
+    totalPages: 0,
+    hasMore: false,
+  });
+  public readonly library = computed(() => {
+    const lib = this._library();
+    return {
+      ...lib,
+      data: [...lib.data].sort((a, b) =>
+        a.name.localeCompare(b.name, undefined, {
+          sensitivity: 'base',
+          numeric: true,
+        })
+      ),
+    };
+  });
   /* ADD GAME TO LIBRARY */
   private readonly gameIdToAdd = signal<string | null>(null);
   public readonly addGameToLibraryResource = httpResource<void>(
     () => {
       const gameId = this.gameIdToAdd();
       if (!gameId) return;
-      console.log('Call to add game to library');
       return {
         method: 'PUT',
         url: `${this.apiUrl}/library/${gameId}`,
@@ -23,14 +48,6 @@ export class UserStore {
       defaultValue: undefined,
     }
   );
-  public readonly isAddGameLoading = computed(() => this.addGameToLibraryResource.isLoading());
-  public readonly isAddGameError = computed(() => this.addGameToLibraryResource.error());
-
-  public addGameToLibrary(gameId: string): void {
-    if (this.gameIdToAdd() === gameId) return;
-    this.gameIdToAdd.set(gameId);
-  }
-
   /* REMOVE GAME FROM LIBRARY */
   private readonly gameIdToRemove = signal<string | null>(null);
   public readonly removeGameFromLibraryResource = httpResource<void>(
@@ -48,13 +65,103 @@ export class UserStore {
       defaultValue: undefined,
     }
   );
-  public readonly isRemoveGameLoading = computed(() =>
-    this.removeGameFromLibraryResource.isLoading()
+  /* GET USER LIBRARY */
+  private readonly libraryOptions = signal<{ limit?: number; offset?: number }>({
+    limit: 50,
+    offset: 0,
+  });
+  public readonly libraryResource = httpResource<IPaginationResponse<IGameLight>>(
+    () => {
+      if (!this.authStore.isAuthenticated()) return;
+      const { limit, offset } = this.libraryOptions();
+      return {
+        method: 'GET',
+        url: `${this.apiUrl}/library`,
+        params: {
+          limit: (limit || 50).toString(),
+          offset: (offset || 0).toString(),
+        },
+      };
+    },
+    {
+      defaultValue: {
+        total: 0,
+        data: [],
+        page: 1,
+        limit: 50,
+        offset: 0,
+        totalPages: 0,
+        hasMore: false,
+      },
+    }
   );
-  public readonly isRemoveGameError = computed(() => this.removeGameFromLibraryResource.error());
 
-  public removeGameFromLibrary(gameId: string): void {
-    if (this.gameIdToRemove() === gameId) return;
+  public constructor() {
+    effect(() => {
+      const serverLibrary = this.libraryResource.value();
+      if (serverLibrary && serverLibrary.data.length > 0) {
+        this._library.set(serverLibrary);
+      }
+    });
+  }
+
+  public async addGameToLibrary(gameToAdd: IGameLight): Promise<boolean> {
+    const current = this._library();
+    this._library.set({
+      ...current,
+      data: [...current.data, gameToAdd],
+      total: current.total + 1,
+    });
+
+    this.gameIdToAdd.set(gameToAdd.id);
+    this.addGameToLibraryResource.reload();
+
+    await this.waitForRequestCompletion(() => this.addGameToLibraryResource);
+    if (this.addGameToLibraryResource.error()) {
+      this._library.set(current);
+      return false;
+    }
+    return true;
+  }
+
+  public async removeGameFromLibrary(gameId: string): Promise<boolean> {
+    const current = this._library();
+
+    this._library.set({
+      ...current,
+      data: current.data.filter(game => game.id !== gameId),
+      total: current.total - 1,
+    });
+
     this.gameIdToRemove.set(gameId);
+    this.removeGameFromLibraryResource.reload();
+
+    await this.waitForRequestCompletion(() => this.removeGameFromLibraryResource);
+    if (this.removeGameFromLibraryResource.error()) {
+      this._library.set(current);
+      return false;
+    }
+    return true;
+  }
+
+  private waitForRequestCompletion(resourceGetter: () => any): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const checkStatus = () => {
+        const resource = resourceGetter();
+        console.log('Checking status', resource.isLoading());
+        if (!resource.isLoading()) {
+          if (resource.error()) {
+            reject(resource.error() as Error);
+          } else {
+            resolve();
+          }
+        } else {
+          // Vérifier à nouveau dans 50ms
+          setTimeout(checkStatus, 50);
+        }
+      };
+
+      checkStatus();
+    });
   }
 }

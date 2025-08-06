@@ -4,10 +4,13 @@ import {
   GetConnectedUser,
 } from '../../../../../shared/infrastructure/http/decorators/get-connected-user.decorator';
 import { UserDto } from '../../../application/dto/user.dto';
-import { Controller, Delete, Get, HttpCode, HttpStatus, Param, Put } from '@nestjs/common';
+import { Controller, Delete, Get, HttpCode, HttpStatus, Param, Put, Query } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AddGameToLibraryUseCase } from '../../../application/use-cases/add-game-to-library.use-case';
 import { RemoveGameFromLibraryUseCase } from '../../../application/use-cases/remove-game-from-library.use-case';
+import { PaginationResponseDto } from '@shared/src/lib/dto/pagination-response.dto';
+import { GameLightDto } from '../../../../game/application/dtos/game-light.dto';
+import { GetMyLibraryUseCase } from '../../../application/use-cases/get-my-library.use-case';
 
 @ApiTags('Users')
 @Controller('users')
@@ -15,7 +18,8 @@ export class UserController {
   constructor(
     private readonly getMyProfileUseCase: GetMyProfileUseCase,
     private readonly addGameToLibraryUseCase: AddGameToLibraryUseCase,
-    private readonly removeGameFromLibraryUseCase: RemoveGameFromLibraryUseCase
+    private readonly removeGameFromLibraryUseCase: RemoveGameFromLibraryUseCase,
+    private readonly getMyLibraryUseCase: GetMyLibraryUseCase
   ) {}
 
   @Get('@me')
@@ -32,6 +36,29 @@ export class UserController {
       console.log(Exception);
     }
   }
+
+  @Get('library')
+  @ApiOperation({ summary: "Get the connected user's game library with pagination" })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: "Returns the paginated list of games in user's library",
+    type: PaginationResponseDto,
+  })
+  async getLibrary(
+    @GetConnectedUser() user: ConnectedUser,
+    @Query('limit') limit?: number,
+    @Query('offset') offset?: number
+  ): Promise<PaginationResponseDto<GameLightDto>> {
+    // Parse query params and provide defaults
+    const limitNum = Number(limit) || 50;
+    const offsetNum = Number(offset) || 0;
+
+    return this.getMyLibraryUseCase.execute(user.id, {
+      limit: limitNum,
+      offset: offsetNum,
+    });
+  }
+
   @Put('library/:gameId')
   @ApiOperation({ summary: "Add a game to user's library" })
   @ApiParam({ name: 'gameId', type: String, description: 'The ID of the game to add' })

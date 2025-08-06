@@ -3,9 +3,11 @@ import { env } from '../../../../environments/environment';
 import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http';
 import { catchError, EMPTY, finalize, firstValueFrom, map, of, tap } from 'rxjs';
 import { IUser } from '@shared/src/lib/interfaces/user/user.interface';
+import { GameStore } from '../../games/stores/game.store';
 
 @Injectable({ providedIn: 'root' })
 export class AuthStore {
+  private readonly gameStore = inject(GameStore);
   public readonly isRefreshProcessing = signal<boolean>(false);
   public readonly isRefreshAlreadyProcessed = signal<boolean>(false);
   public readonly userResource: HttpResourceRef<IUser | null> = httpResource<IUser | null>(

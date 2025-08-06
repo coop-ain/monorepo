@@ -4,6 +4,9 @@
     "mainTitle": "COOP'AIN",
     "subtitle": "Trouvez vos coéquipiers"
   },
+  "auth": {
+    "onlyForConnected": "Vous devez être connecté pour utiliser cette fonctionnalité"
+  },
   "nav": {
     "games": "Tous les jeux",
     "discordLogin": "Connexion Discord",
@@ -19,8 +22,33 @@
   },
   "gameCard": {
     "loadingLabel": "Chargement du jeu",
-    "detailLabel": "Voir les détails de {{ name }}",
-    "addToLibrary": "Ajouter à la bibliothèque",
-    "addToLibraryAria": "Ajouter {{ name }} à la bibliothèque"
+    "detailLabel": "Voir les détails de {{ name }}"
+  },
+  "footer": {
+    "legalNotices": "Mentions légales",
+    "privacy": "Confidentialité",
+    "cookies": "Cookies",
+    "contact": "Contact",
+    "joinDiscord": "Rejoindre Discord",
+    "poweredBy": "Alimenté par",
+    "allRights": "Tous droits réservés",
+    "madeWith": "Fait avec",
+    "inBordeaux": "à Bordeaux"
+  },
+  "library": {
+    "add": {
+      "aria": "Ajouter {{ name }} à la bibliothèque",
+      "text": "Ajouter à la bibliothèque"
+    },
+    "remove": {
+      "aria": "Retirer {{ name }} de la bibliothèque",
+      "text": "Retirer de la bibliothèque"
+    }
+  },
+  "dev": {
+    "warn": "Attention",
+    "success": "Succès",
+    "error": "Erreur",
+    "info": "Info"
   }
 }

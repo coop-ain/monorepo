@@ -1,0 +1,11 @@
+@if (game) {
+  <p-button
+    [icon]="getAddLibraryIcon()"
+    [label]="showText ? (getLabel() | translate) : null"
+    [pTooltip]="!showText ? (getLabel() | translate) : null"
+    tooltipPosition="left"
+    (onClick)="onToggleFavorite($event)"
+    [attr.aria-label]="getAriaLabel() | translate: { name: game.name }"
+    [rounded]="true">
+  </p-button>
+}

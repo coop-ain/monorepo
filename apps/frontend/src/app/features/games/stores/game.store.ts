@@ -8,19 +8,10 @@ import { Router } from '@angular/router';
 export class GameStore {
   private readonly router = inject(Router);
   private readonly apiUrl = `${env.apiUrl}/games`;
-  public constructor() {
-    effect(() => {
-      const error = this.gameResource.error() as HttpErrorResponse;
-      if (error?.error.statusCode === 404) {
-        console.dir(error);
-        void this.router.navigateByUrl('/home');
-      }
-    });
-  }
-
+  public readonly itemsPerPageValues = [30, 50, 100];
   private previousSearchParams: IGameSearch = {
     search: '',
-    limit: 20,
+    limit: this.itemsPerPageValues[0],
     offset: 0,
   };
   private readonly searchParams = signal<IGameSearch>(this.previousSearchParams);
@@ -32,7 +23,7 @@ export class GameStore {
         url: `${this.apiUrl}/search`,
         params: {
           search: params.search || '',
-          limit: (params.limit || 20).toString(),
+          limit: (params.limit || this.itemsPerPageValues[0]).toString(),
           offset: (params.offset || 0).toString(),
         },
       };
@@ -42,13 +33,42 @@ export class GameStore {
         total: 0,
         data: [],
         page: 1,
-        limit: 20,
+        limit: this.itemsPerPageValues[0],
         offset: 0,
         totalPages: 0,
         hasMore: false,
       },
     }
   );
+  /* GAME DETAILS */
+  private readonly gameId = signal<string | null>(null);
+  public readonly gameResource = httpResource<IGame | null>(
+    () => {
+      if (!this.gameId()) {
+        return {
+          url: '',
+          disabled: true,
+        };
+      }
+
+      return {
+        url: `${this.apiUrl}/${this.gameId()}`,
+      };
+    },
+    {
+      defaultValue: null,
+    }
+  );
+
+  public constructor() {
+    effect(() => {
+      const error = this.gameResource.error() as HttpErrorResponse;
+      if (error?.error.statusCode === 404) {
+        console.dir(error);
+        void this.router.navigateByUrl('/home');
+      }
+    });
+  }
 
   public search(query: string, limit = 20, offset = 0): void {
     query = query.trim();
@@ -73,25 +93,6 @@ export class GameStore {
     };
   }
 
-  /* GAME DETAILS */
-  private readonly gameId = signal<string | null>(null);
-  public readonly gameResource = httpResource<IGame | null>(
-    () => {
-      if (!this.gameId()) {
-        return {
-          url: '',
-          disabled: true,
-        };
-      }
-
-      return {
-        url: `${this.apiUrl}/${this.gameId()}`,
-      };
-    },
-    {
-      defaultValue: null,
-    }
-  );
   public loadGame(id: string): void {
     if (this.gameId()?.trim() !== id.trim()) {
       this.gameResource.reload();

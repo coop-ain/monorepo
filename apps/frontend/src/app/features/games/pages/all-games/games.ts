@@ -28,9 +28,9 @@ import { TranslatePipe } from '@ngx-translate/core';
 })
 export class Games {
   public readonly offset = signal(0);
-  public readonly nbElementsPerPage = signal(20);
+  public readonly nbElementsPerPage = signal(50);
   protected readonly searchInput = signal('');
-  private readonly gameStore = inject(GameStore);
+  protected readonly gameStore = inject(GameStore);
   protected gameResource = this.gameStore.searchResource;
 
   public constructor() {
@@ -42,7 +42,7 @@ export class Games {
   }
 
   public onPageChange(event: PaginatorState) {
-    const rows = event.rows ?? 20;
+    const rows = event.rows ?? this.gameStore.itemsPerPageValues[0];
     const offset = event.first ?? 0;
     this.nbElementsPerPage.set(rows);
     this.offset.set(offset);
