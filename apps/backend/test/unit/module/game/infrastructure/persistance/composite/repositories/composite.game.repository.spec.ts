@@ -13,7 +13,6 @@ jest.mock(
 );
 import { Test, TestingModule } from '@nestjs/testing';
 import { CompositeGameRepository } from '../../../../../../../../src/modules/game/infrastructure/persistance/composite/repositories/composite.game.repository';
-import { GameCache } from '../../../../../../../../src/modules/game/infrastructure/persistance/cache/redis/repositories/game.cache';
 import { IGDBService } from '../../../../../../../../src/modules/game/infrastructure/external/igdb/igdb.service';
 import { GameSearchDto } from '../../../../../../../../src/modules/game/application/dtos/game-search.dto';
 import { GameLightDto } from '../../../../../../../../src/modules/game/application/dtos/game-light.dto';
@@ -22,16 +21,10 @@ import { PrismaGameRepository } from '../../../../../../../../src/modules/game/i
 
 describe('CompositeGameRepository', () => {
   let repository: CompositeGameRepository;
-  let mockGameCache: jest.Mocked<GameCache>;
   let mockPrismaRepository: jest.Mocked<PrismaGameRepository>;
   let mockIgdbService: jest.Mocked<IGDBService>;
 
   beforeEach(async () => {
-    mockGameCache = {
-      getGameSearch: jest.fn(),
-      setGameSearch: jest.fn(),
-    } as any;
-
     mockPrismaRepository = {
       search: jest.fn(),
       findByIgdbId: jest.fn(),
@@ -47,7 +40,6 @@ describe('CompositeGameRepository', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         CompositeGameRepository,
-        { provide: GameCache, useValue: mockGameCache },
         { provide: PrismaGameRepository, useValue: mockPrismaRepository },
         { provide: IGDBService, useValue: mockIgdbService },
       ],
@@ -63,30 +55,7 @@ describe('CompositeGameRepository', () => {
   describe('search', () => {
     const searchQuery = createGameSearchDto('minecraft', 20, 0);
 
-    it('should return cached results when available', async () => {
-      const cachedResult = {
-        total: 1,
-        data: [createMockGame()],
-        page: 1,
-        limit: 20,
-        offset: 0,
-        totalPages: 1,
-        hasMore: false,
-      };
-
-      mockGameCache.getGameSearch.mockResolvedValue(cachedResult);
-
-      const result = await repository.search(searchQuery);
-
-      expect(result).toEqual(cachedResult);
-      expect(mockGameCache.getGameSearch).toHaveBeenCalledWith('search:minecraft:limit20:offset0');
-      expect(mockPrismaRepository.search).not.toHaveBeenCalled();
-      expect(mockIgdbService.searchGames).not.toHaveBeenCalled();
-    });
-
     it('should fallback to IGDB when postgres has insufficient results', async () => {
-      mockGameCache.getGameSearch.mockResolvedValue(null);
-
       const postgresResult = {
         total: 0,
         data: [],
@@ -121,12 +90,9 @@ describe('CompositeGameRepository', () => {
         offset: 0,
       });
       expect(mockPrismaRepository.save).toHaveBeenCalled();
-      expect(mockGameCache.setGameSearch).toHaveBeenCalled();
     });
 
     it('should use postgres results when sufficient', async () => {
-      mockGameCache.getGameSearch.mockResolvedValue(null);
-
       const postgresResult = {
         total: 25,
         data: Array(20).fill(createMockGameLightDto()),
@@ -143,16 +109,10 @@ describe('CompositeGameRepository', () => {
       expect(result).toEqual(postgresResult);
       expect(mockPrismaRepository.search).toHaveBeenCalledWith(searchQuery);
       expect(mockIgdbService.searchGames).not.toHaveBeenCalled();
-      expect(mockGameCache.setGameSearch).toHaveBeenCalledWith(
-        'search:minecraft:limit20:offset0',
-        postgresResult
-      );
     });
 
     it('should build cache key correctly with IGDB fallback', async () => {
       const queryWithSpaces = createGameSearchDto('the witcher 3', 10, 30);
-
-      mockGameCache.getGameSearch.mockResolvedValue(null);
 
       mockPrismaRepository.search.mockResolvedValue({
         total: 0,
@@ -179,9 +139,6 @@ describe('CompositeGameRepository', () => {
 
       await repository.search(queryWithSpaces);
 
-      expect(mockGameCache.getGameSearch).toHaveBeenCalledWith(
-        'search:the_witcher_3:limit10:offset30'
-      );
       expect(mockIgdbService.searchGames).toHaveBeenCalledWith({
         search: 'the witcher 3',
         limit: 10,
@@ -298,6 +255,7 @@ function createMockIGDBGame() {
         id: 67890,
         image_id: 67890,
         url: 'https://images.igdb.com/igdb/image/upload/t_1080p/ar1abc.jpg',
+        artwork_type: 2,
       },
     ],
     created_at: 1431648000,
