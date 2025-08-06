@@ -5,6 +5,22 @@ import { TranslateModule } from '@ngx-translate/core';
 import { IGameLight, IPaginationResponse } from '@shared/src';
 import { GameStore } from '../../stores/game.store';
 
+class MockIntersectionObserver {
+  observe = jest.fn();
+  disconnect = jest.fn();
+  unobserve = jest.fn();
+}
+Object.defineProperty(window, 'IntersectionObserver', {
+  writable: true,
+  configurable: true,
+  value: MockIntersectionObserver,
+});
+
+Object.defineProperty(global, 'IntersectionObserver', {
+  writable: true,
+  configurable: true,
+  value: MockIntersectionObserver,
+});
 describe('Games', () => {
   let component: Games;
   let fixture: ComponentFixture<Games>;
@@ -13,13 +29,22 @@ describe('Games', () => {
     total: 100,
     data: [],
     page: 1,
-    limit: 20,
+    limit: 50,
     offset: 0,
-    totalPages: 5,
+    totalPages: 2,
     hasMore: true,
   };
 
   const mockGameStore = {
+    itemsPerPage: 50,
+    // searchParams: {
+    //   value: () => ({
+    //     search: '',
+    //     limit: 50,
+    //     offset: 0,
+    //   }),
+    //   set: jest.fn(),
+    // },
     searchResource: {
       value: () => mockResponse,
       isLoading: () => false,
@@ -30,7 +55,11 @@ describe('Games', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Games, TranslateModule.forRoot()],
-      providers: [provideHttpClient(), { provide: GameStore, useValue: mockGameStore }],
+      providers: [
+        provideHttpClient(),
+        { provide: GameStore, useValue: mockGameStore },
+        IntersectionObserver,
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Games);
@@ -44,21 +73,9 @@ describe('Games', () => {
   });
   it('should call gameStore.search on onSearch', () => {
     component['searchInput'].set('elden ring');
-    component['offset'].set(40);
-    component['nbElementsPerPage'].set(10);
-
     component.onSearch();
 
-    expect(mockGameStore.search).toHaveBeenCalledWith('elden ring', 10, 40);
-  });
-
-  it('should trigger search on page change', () => {
-    const spy = jest.spyOn(component, 'onSearch');
-    component.onPageChange({ first: 20, rows: 10, page: 2, pageCount: 10 });
-
-    expect(component.offset()).toBe(20);
-    expect(component.nbElementsPerPage()).toBe(10);
-    expect(spy).toHaveBeenCalled();
+    expect(mockGameStore.search).toHaveBeenCalledWith('elden ring', 50, 0);
   });
 
   it('should call search if input is only whitespace', () => {

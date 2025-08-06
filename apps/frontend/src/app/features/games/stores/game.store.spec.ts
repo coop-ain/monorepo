@@ -50,11 +50,13 @@ describe('GameStore', () => {
     expect(result.search).toBe('new');
   });
   it('should not update searchParams if values are the same', () => {
+    store.search('', 20, 0);
     const spy = jest.spyOn(store['searchParams'], 'set');
     store.search('', 20, 0);
     expect(spy).not.toHaveBeenCalled();
   });
   it('should not search empty space if previous search is empty', () => {
+    store.search('', 20, 0);
     const spy = jest.spyOn(store['searchParams'], 'set');
     store.search('       ', 20, 0);
     expect(spy).not.toHaveBeenCalled();

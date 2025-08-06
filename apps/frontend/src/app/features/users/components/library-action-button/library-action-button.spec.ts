@@ -1,5 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LibraryActionButton } from './library-action-button';
+import { MessageService } from 'primeng/api';
+import { provideHttpClient } from '@angular/common/http';
+import { TranslateModule } from '@ngx-translate/core';
 
 describe('LibraryActionButton', () => {
   let component: LibraryActionButton;
@@ -7,7 +10,8 @@ describe('LibraryActionButton', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LibraryActionButton],
+      imports: [LibraryActionButton, TranslateModule.forRoot()],
+      providers: [MessageService, provideHttpClient()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(LibraryActionButton);

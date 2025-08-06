@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GameLibrary } from './game-library';
+import { TranslateModule } from '@ngx-translate/core';
+import { provideHttpClient } from '@angular/common/http';
 
 describe('GameLibrary', () => {
   let component: GameLibrary;
@@ -7,7 +9,8 @@ describe('GameLibrary', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [GameLibrary],
+      imports: [GameLibrary, TranslateModule.forRoot()],
+      providers: [provideHttpClient()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(GameLibrary);

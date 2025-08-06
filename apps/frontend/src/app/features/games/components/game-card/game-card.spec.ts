@@ -10,6 +10,7 @@ describe('GameCard', () => {
   let fixture: ComponentFixture<GameCard>;
 
   const mockGame: IGameLight = {
+    id: 'gkgkkfgk',
     igdbId: 1,
     name: 'Test Game',
     coverUrl: 'test.jpg',
@@ -34,24 +35,5 @@ describe('GameCard', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-  it('should emit game on favorite toggle', () => {
-    const spy = jest.spyOn(component.toggleFavorite, 'emit');
-    component.game = mockGame;
-
-    const mockEvent = new Event('click');
-    component.onToggleFavorite(mockEvent);
-
-    expect(spy).toHaveBeenCalledWith(mockGame);
-  });
-
-  it('should not emit if game is null', () => {
-    const spy = jest.spyOn(component.toggleFavorite, 'emit');
-    component.game = null;
-
-    const mockEvent = new Event('click');
-    component.onToggleFavorite(mockEvent);
-
-    expect(spy).not.toHaveBeenCalled();
   });
 });
