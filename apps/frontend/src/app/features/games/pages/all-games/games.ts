@@ -69,10 +69,7 @@ export class Games implements OnDestroy, AfterViewInit {
         } else {
           this.allGames.update(current => {
             const merged = [...current, ...resource.data];
-
-            const uniqueGames = Array.from(new Map(merged.map(g => [g.igdbId, g])).values());
-
-            return uniqueGames;
+            return Array.from(new Map(merged.map(g => [g.igdbId, g])).values());
           });
         }
 
