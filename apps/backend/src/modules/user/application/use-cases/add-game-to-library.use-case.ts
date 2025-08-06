@@ -36,9 +36,7 @@ export class AddGameToLibraryUseCase {
     }
 
     const alreadyExists = await this.gameRepository.isGameInLibrary(userId, gameId);
-    if (alreadyExists) {
-      throw new BadRequestException('Game is already in user library');
-    }
+    if (alreadyExists) return;
 
     await this.gameRepository.addGameToLibrary(userId, gameId);
   }

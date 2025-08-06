@@ -6,6 +6,7 @@ import { UserController } from './infrastructure/http/controller/user.controller
 import { GetMyProfileUseCase } from './application/use-cases/get-my-profile.use-case';
 import { AddGameToLibraryUseCase } from './application/use-cases/add-game-to-library.use-case';
 import { GameModule } from '../game/game.module';
+import { RemoveGameFromLibraryUseCase } from './application/use-cases/remove-game-from-library.use-case';
 
 @Module({
   imports: [PostgresqlModule, GameModule],
@@ -17,6 +18,7 @@ import { GameModule } from '../game/game.module';
     },
     GetMyProfileUseCase,
     AddGameToLibraryUseCase,
+    RemoveGameFromLibraryUseCase,
   ],
   exports: [USER_REPOSITORY],
 })

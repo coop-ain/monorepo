@@ -4,7 +4,7 @@
   "license": "MIT",
   "scripts": {
     "dev:frontend": "cross-env NODE_ENV=development nx serve frontend --configuration=development",
-    "dev:backend": "cross-env NODE_ENV=development nx serve backend --configuration=development",
+    "dev:backend": "cross-env NODE_ENV=development nx serve backend --watch=false --configuration=development",
     "dev:all": "cross-env NODE_ENV=development nx run-many --target=serve --projects=frontend,backend --parallel",
     "build": "nx run-many --target=build --all --parallel",
     "build:frontend": "nx build frontend --configuration=production",

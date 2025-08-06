@@ -18,11 +18,12 @@
     >
     <div class="game-card__actions">
       <p-button
-        icon="pi pi-heart"
+        [icon]="getAddLibraryIcon()"
         [pTooltip]="'gameCard.addToLibrary' | translate"
         tooltipPosition="left"
         (onClick)="onToggleFavorite($event)"
-        [attr.aria-label]="'gameCard.addToLibraryAria' | translate: { name: game.name }">
+        [attr.aria-label]="'gameCard.addToLibraryAria' | translate: { name: game.name }"
+        [rounded]="true">
       </p-button>
     </div>
 
