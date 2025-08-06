@@ -8,22 +8,22 @@ import { Router } from '@angular/router';
 export class GameStore {
   private readonly router = inject(Router);
   private readonly apiUrl = `${env.apiUrl}/games`;
-  public readonly itemsPerPageValues = [30, 50, 100];
+  public readonly itemsPerPage = 50;
   private previousSearchParams: IGameSearch = {
     search: '',
-    limit: this.itemsPerPageValues[0],
+    limit: this.itemsPerPage,
     offset: 0,
   };
   private readonly searchParams = signal<IGameSearch>(this.previousSearchParams);
   public readonly searchResource = httpResource<IPaginationResponse<IGameLight>>(
     () => {
       const params = this.searchParams();
-
+      console.log('Search params', params);
       return {
         url: `${this.apiUrl}/search`,
         params: {
           search: params.search || '',
-          limit: (params.limit || this.itemsPerPageValues[0]).toString(),
+          limit: (params.limit || this.itemsPerPage).toString(),
           offset: (params.offset || 0).toString(),
         },
       };
@@ -33,7 +33,7 @@ export class GameStore {
         total: 0,
         data: [],
         page: 1,
-        limit: this.itemsPerPageValues[0],
+        limit: this.itemsPerPage,
         offset: 0,
         totalPages: 0,
         hasMore: false,

@@ -38,6 +38,7 @@
   overflow-x: hidden;
   height: 100%;
   min-width: 0;
+  scroll-behavior: smooth;
 
   &::-webkit-scrollbar {
     width: 8px;

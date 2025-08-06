@@ -15,4 +15,10 @@ export class UtilsService {
   public translate(key: string): string {
     return this.languageService.translateText(key);
   }
+
+  public scrollToTop(): void {
+    const element = document.getElementById('scroll-container');
+    if (!element) return;
+    element.scrollTop = 10;
+  }
 }

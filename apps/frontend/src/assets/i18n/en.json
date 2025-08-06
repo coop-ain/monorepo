@@ -18,13 +18,14 @@
   },
   "gameList": {
     "title": "Multiplayer game list",
-    "searchPlaceholder": "Search for a game..."
+    "searchPlaceholder": "Search for a game...",
+    "noResults": "No results found",
+    "allLoaded": "All results loaded",
+    "loading": "Loading games..."
   },
   "gameCard": {
     "loadingLabel": "Game card loading",
-    "detailLabel": "See details of {{ name }}",
-    "addToLibrary": "Add to library",
-    "addToLibraryAria": "Add {{ name }} to library"
+    "detailLabel": "See details of {{ name }}"
   },
   "footer": {
     "legalNotices": "Legal Notices",
@@ -36,6 +37,18 @@
     "allRights": "All rights reserved",
     "madeWith": "Made with",
     "inBordeaux": "in Bordeaux"
+  },
+  "library": {
+    "title": "Library",
+    "add": {
+      "aria": "Add {{ name }} to library",
+      "text": "Add to library"
+    },
+    "remove": {
+      "aria": "Remove {{ name }} from library",
+      "text": "Remove from library"
+    },
+    "goToGameAria": "Show details of {{ name }}"
   },
   "dev": {
     "warn": "Warning",

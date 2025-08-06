@@ -6,6 +6,7 @@ import { GameStore } from '../../stores/game.store';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { LibraryActionButton } from '../../../users/components/library-action-button/library-action-button';
+import { UtilsService } from '../../../../core/services/utils.service';
 
 @Component({
   selector: 'app-game',
@@ -16,6 +17,7 @@ import { LibraryActionButton } from '../../../users/components/library-action-bu
 export class Game implements OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly gameStore = inject(GameStore);
+  private readonly utils = inject(UtilsService);
   public game = computed(() => this.gameStore.gameResource.value());
   private readonly gameId = toSignal(this.route.paramMap.pipe(map(params => params.get('igdbId'))));
 
@@ -24,6 +26,7 @@ export class Game implements OnDestroy {
       const id = this.gameId();
       if (!id) return;
       this.gameStore.loadGame(id);
+      this.utils.scrollToTop();
     });
   }
 

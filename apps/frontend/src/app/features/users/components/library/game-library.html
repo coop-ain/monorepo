@@ -1,7 +1,7 @@
 <div class="user-library">
   <span class="title-section section-title">
     <i class="pi pi-book text-white"></i>
-    Bibliothèque
+    {{ 'library.title' | translate }}
   </span>
 
   @if (isLoading()) {
@@ -13,7 +13,7 @@
           <div
             tabindex="0"
             role="button"
-            [attr.aria-label]="'Aller au jeu ' + bookmark.name"
+            [attr.aria-label]="'library.goToGameAria' | translate: { name: bookmark.name }"
             (click)="utils.goToGameDetail(bookmark.igdbId)"
             (keydown.enter)="utils.goToGameDetail(bookmark.igdbId)"
             class="game-item flex items-center p-2 mb-1 rounded-lg text-white cursor-pointer focus:bg-purple-600/30 transition hover:bg-purple-600/30">

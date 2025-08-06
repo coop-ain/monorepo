@@ -18,7 +18,10 @@
   },
   "gameList": {
     "title": "Liste des jeux multijoueurs",
-    "searchPlaceholder": "Recherche un jeu..."
+    "searchPlaceholder": "Recherche un jeu...",
+    "noResults": "Aucun résultat",
+    "allLoaded": "Tous les résultats sont affichés",
+    "loading": "Chargement des jeux..."
   },
   "gameCard": {
     "loadingLabel": "Chargement du jeu",
@@ -36,6 +39,7 @@
     "inBordeaux": "à Bordeaux"
   },
   "library": {
+    "title": "Bibliothèque",
     "add": {
       "aria": "Ajouter {{ name }} à la bibliothèque",
       "text": "Ajouter à la bibliothèque"
@@ -43,7 +47,8 @@
     "remove": {
       "aria": "Retirer {{ name }} de la bibliothèque",
       "text": "Retirer de la bibliothèque"
-    }
+    },
+    "goToGameAria": "Voir les détails de {{ name }}"
   },
   "dev": {
     "warn": "Attention",
