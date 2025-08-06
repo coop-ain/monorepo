@@ -11,7 +11,7 @@
 
   /* Webkit browsers (Chrome, Safari, Edge) */
   &::-webkit-scrollbar {
-    width: 0px;
+    width: 0;
     background: transparent;
     display: none;
   }
@@ -29,7 +29,7 @@
     -ms-overflow-style: none;
 
     &::-webkit-scrollbar {
-      width: 0px;
+      width: 0;
       background: transparent;
       display: none;
     }
