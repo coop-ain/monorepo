@@ -18,7 +18,6 @@ export class GameStore {
   public readonly searchResource = httpResource<IPaginationResponse<IGameLight>>(
     () => {
       const params = this.searchParams();
-      console.log('Search params', params);
       return {
         url: `${this.apiUrl}/search`,
         params: {

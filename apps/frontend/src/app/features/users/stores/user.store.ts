@@ -52,7 +52,6 @@ export class UserStore {
     () => {
       const gameId = this.gameIdToRemove();
       if (!gameId) return;
-      console.log('Call to remove game from library');
       return {
         method: 'DELETE',
         url: `${this.apiUrl}/library/${gameId}`,
@@ -152,7 +151,6 @@ export class UserStore {
     return new Promise((resolve, reject) => {
       const checkStatus = () => {
         const resource = resourceGetter();
-        console.log('Checking status', resource.isLoading());
         if (!resource.isLoading()) {
           if (resource.error()) {
             reject(resource.error() as Error);
