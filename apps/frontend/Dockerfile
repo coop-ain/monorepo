@@ -4,7 +4,7 @@ WORKDIR /app
 
 RUN npm install -g pnpm
 
-COPY package*.json pnpm-lock.yaml nx.json tsconfig.base.json ./
+COPY package*.json pnpm-lock.yaml nx.json tsconfig.base.json postcss.config.js tailwind.config.js ./
 COPY apps/frontend ./apps/frontend
 COPY shared ./shared
 
