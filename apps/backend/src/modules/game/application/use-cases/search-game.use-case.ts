@@ -1,10 +1,11 @@
 import { GAME_REPOSITORY, IGameRepository } from '../../domain/ports/game.repository.interface';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { PaginationResponseDto } from '@shared/src/lib/dto/pagination-response.dto';
+import { PaginationResponseDto } from '../../../../shared/application/dto/pagination-response.dto';
 import { GameSearchDto } from '../dtos/game-search.dto';
 import { GameLightDto } from '../dtos/game-light.dto';
 import { GameCache } from '../../infrastructure/persistance/cache/redis/repositories/game.cache';
 import { ConnectedUser } from '../../../../shared/infrastructure/http/decorators/get-connected-user.decorator';
+import { GameException } from '../../domain/exceptions/game.exceptions';
 
 @Injectable()
 export class SearchGameUseCase {
@@ -19,6 +20,7 @@ export class SearchGameUseCase {
     request: GameSearchDto,
     user?: ConnectedUser
   ): Promise<PaginationResponseDto<GameLightDto>> {
+    if (!request) throw GameException.invalidSearchRequest();
     // 1. Récupérer depuis le cache
     let lightGames: PaginationResponseDto<GameLightDto>;
     const cachedLightGames = await this.cache.getGameSearch(request);

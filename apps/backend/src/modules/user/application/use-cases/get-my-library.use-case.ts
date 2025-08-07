@@ -5,7 +5,7 @@ import {
 } from '../../../game/domain/ports/game.repository.interface';
 import { IUserRepository, USER_REPOSITORY } from '../../domain/ports/user.repository.interface';
 import { UserException } from '../../domain/exceptions/user.exceptions';
-import { PaginationResponseDto } from '@root/shared/src/lib/dto/pagination-response.dto';
+import { PaginationResponseDto } from '../../../../shared/application/dto/pagination-response.dto';
 import { GameLightDto } from '../../../game/application/dtos/game-light.dto';
 
 @Injectable()

@@ -4,7 +4,7 @@ import { IGDBService } from '../../../external/igdb/igdb.service';
 import { PrismaGameRepository } from '../../database/postgres/repositories/game.repository';
 import { Game } from '../../../../domain/entities/game.entity';
 import { IgdbGameMapper } from '../../../external/igdb/igdb-game.mapper';
-import { PaginationResponseDto } from '@shared/src/lib/dto/pagination-response.dto';
+import { PaginationResponseDto } from '../../../../../../shared/application/dto/pagination-response.dto';
 import { GameSearchDto } from '../../../../application/dtos/game-search.dto';
 
 @Injectable()

@@ -1,7 +1,7 @@
 import { Controller, Get, Param, ParseIntPipe, Query, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { SearchGameUseCase } from '../../../application/use-cases/search-game.use-case';
-import { PaginationResponseDto } from '@shared/src/lib/dto/pagination-response.dto';
+import { PaginationResponseDto } from '../../../../../shared/application/dto/pagination-response.dto';
 import { GameSearchDto } from '../../../application/dtos/game-search.dto';
 import { GameLightDto } from '../../../application/dtos/game-light.dto';
 import { Public } from '../../../../../shared/infrastructure/http/decorators/public.decorator';

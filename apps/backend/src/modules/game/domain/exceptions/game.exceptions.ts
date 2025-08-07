@@ -26,4 +26,7 @@ export class GameException extends DomainException {
   static rateLimitExceeded(): GameException {
     return new GameException('IGDB API rate limit exceeded', 'IGDB_RATE_LIMIT_EXCEEDED');
   }
+  static invalidSearchRequest(): GameException {
+    return new GameException('Search request cannot be undefined', 'INVALID_SEARCH_REQUEST');
+  }
 }

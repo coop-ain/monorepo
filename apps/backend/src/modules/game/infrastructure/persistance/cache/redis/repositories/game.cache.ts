@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { RedisConfigurationService } from '../../../../../../../shared/infrastructure/database/redis/redis.configuration.service';
 import { CACHE_TTL } from '../../../../../../../shared/config/cache.config';
-import { PaginationResponseDto } from '@shared/src/lib/dto/pagination-response.dto';
+import { PaginationResponseDto } from '../../../../../../../shared/application/dto/pagination-response.dto';
 import { GameLightDto } from '../../../../../application/dtos/game-light.dto';
 import { GameSearchDto } from '../../../../../application/dtos/game-search.dto';
 
@@ -19,7 +19,7 @@ export class GameCache {
     try {
       await this.redis.set(`game:search:${key}`, JSON.stringify(games), CACHE_TTL.NEW);
     } catch (error) {
-      this.logger.error(`Erreur lors de la sauvegarde de la recherche ${key}:`, error);
+      this.logger.error(`Erreur lors de la sauvegarde de la recherche ${key}`, error);
     }
   }
 

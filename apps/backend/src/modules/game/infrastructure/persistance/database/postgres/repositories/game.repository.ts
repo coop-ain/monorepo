@@ -5,7 +5,7 @@ import {
 } from '../../../../../../../shared/infrastructure/database/postgresql/prisma/generated/prisma/client';
 import { Game } from '../../../../../domain/entities/game.entity';
 import { GameSearchDto } from '../../../../../application/dtos/game-search.dto';
-import { PaginationResponseDto } from '@shared/src/lib/dto/pagination-response.dto';
+import { PaginationResponseDto } from '../../../../../../../shared/application/dto/pagination-response.dto';
 import { PaginationUtils } from '@shared/src/lib/utils/pagination.utils';
 
 @Injectable()

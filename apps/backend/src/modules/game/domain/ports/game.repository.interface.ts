@@ -1,5 +1,5 @@
 import { Game } from '../entities/game.entity';
-import { PaginationResponseDto } from '@root/shared/src/lib/dto/pagination-response.dto';
+import { PaginationResponseDto } from '../../../../shared/application/dto/pagination-response.dto';
 import { GameSearchDto } from '../../application/dtos/game-search.dto';
 
 export const GAME_REPOSITORY = Symbol('GAME_REPOSITORY');

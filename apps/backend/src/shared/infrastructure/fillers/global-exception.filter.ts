@@ -2,9 +2,6 @@ import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from
 import { Response } from 'express';
 import { DomainException } from '../../domain/exceptions/domain.exception';
 
-/**
- * Standard format for all error responses.
- */
 interface ErrorResponse {
   statusCode: number;
   message: string;
@@ -62,7 +59,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       };
     }
 
-    // Fallback
     return {
       statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
       message: 'Internal server error',
@@ -86,6 +82,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       case 'INVALID_CREDENTIALS':
       case 'INVALID_DISCORD_ID':
       case 'GAME_SEARCH_FAILED':
+      case 'INVALID_SEARCH_REQUEST':
         return HttpStatus.BAD_REQUEST;
 
       case 'INVALID_TOKEN':

@@ -8,7 +8,7 @@ import { Controller, Delete, Get, HttpCode, HttpStatus, Param, Put, Query } from
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AddGameToLibraryUseCase } from '../../../application/use-cases/add-game-to-library.use-case';
 import { RemoveGameFromLibraryUseCase } from '../../../application/use-cases/remove-game-from-library.use-case';
-import { PaginationResponseDto } from '@shared/src/lib/dto/pagination-response.dto';
+import { PaginationResponseDto } from '../../../../../shared/application/dto/pagination-response.dto';
 import { GameLightDto } from '../../../../game/application/dtos/game-light.dto';
 import { GetMyLibraryUseCase } from '../../../application/use-cases/get-my-library.use-case';
 
