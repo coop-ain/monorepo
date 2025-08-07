@@ -3,13 +3,13 @@
 
   <p-floatlabel variant="on" class="searchBar">
     <p-iconfield>
-      @if (this.gameResource.isLoading()) {
+      @if (isLoading()) {
         <p-inputicon class="pi pi-spinner pi-spin" />
       } @else {
         <p-inputicon class="pi pi-search" />
       }
       <input
-        [disabled]="gameResource.isLoading()"
+        [disabled]="isLoading()"
         pInputText
         id="on_label"
         [(ngModel)]="searchInput"
@@ -22,7 +22,7 @@
 
   <div class="game-list">
     @for (game of allGames(); track game.igdbId) {
-      <app-game-card [game]="game" [loading]="gameResource.isLoading()" />
+      <app-game-card [game]="game" [loading]="isLoading()" />
     }
 
     @if (isLoadingMore()) {
@@ -33,12 +33,12 @@
     }
     <!-- Sentinel pour le scroll infini -->
     <div #scrollAnchor class="scroll-anchor"></div>
-    @if (!hasMore() && allGames().length > 0 && !gameResource.isLoading()) {
+    @if (!hasMore() && allGames().length > 0 && !isLoading()) {
       <div class="end-message">
         <p>{{ 'gameList.allLoaded' | translate }}</p>
       </div>
     }
-    @if (allGames().length === 0 && !gameResource.isLoading()) {
+    @if (allGames().length === 0 && !isLoading()) {
       <div class="no-results">
         <p>{{ 'gameList.noResults' | translate }}</p>
       </div>

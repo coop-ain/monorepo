@@ -1,12 +1,14 @@
 import {
   AfterViewInit,
   Component,
+  computed,
   effect,
   ElementRef,
   inject,
   OnDestroy,
   signal,
-  ViewChild,
+  untracked,
+  viewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GameCard } from '../../components/game-card/game-card';
@@ -17,7 +19,7 @@ import { InputIcon } from 'primeng/inputicon';
 import { FormsModule } from '@angular/forms';
 import { InputText } from 'primeng/inputtext';
 import { TranslatePipe } from '@ngx-translate/core';
-import { IGameLight } from '@shared/src';
+import { IGameLight, IPaginationResponse } from '@shared/src';
 import { debounceTime, Subject, takeUntil } from 'rxjs';
 import { UtilsService } from '../../../../core/services/utils.service';
 
@@ -37,14 +39,21 @@ import { UtilsService } from '../../../../core/services/utils.service';
   styleUrl: './games.scss',
 })
 export class Games implements OnDestroy, AfterViewInit {
-  @ViewChild('scrollAnchor', { static: true }) public scrollAnchor!: ElementRef<HTMLElement>;
-  protected readonly gameStore = inject(GameStore);
-  private readonly utils = inject(UtilsService);
-  protected gameResource = this.gameStore.searchResource;
+  protected readonly isLoading = computed(() => this.gameResource().isLoading());
+  protected readonly searchInput = signal('');
   protected readonly allGames = signal<IGameLight[]>([]);
   protected readonly hasMore = signal(true);
   protected readonly isLoadingMore = signal(false);
-  protected readonly searchInput = signal('');
+  protected readonly canLoadMore = computed(
+    () => this.hasMore() && !this.isLoadingMore() && !this.isLoading()
+  );
+  protected readonly isEmpty = computed(
+    () => this.allGames().length === 0 && !this.isLoading() && !this.isLoadingMore()
+  );
+  private readonly scrollAnchor = viewChild.required<ElementRef<HTMLElement>>('scrollAnchor');
+  private readonly gameStore = inject(GameStore);
+  protected readonly gameResource = computed(() => this.gameStore.searchResource);
+  private readonly utils = inject(UtilsService);
   private readonly destroy$ = new Subject<void>();
   private readonly searchSubject = new Subject<string>();
   private currentPage = 1;
@@ -54,36 +63,9 @@ export class Games implements OnDestroy, AfterViewInit {
   private intersectionObserver?: IntersectionObserver;
 
   public constructor() {
-    this.searchSubject.pipe(debounceTime(300), takeUntil(this.destroy$)).subscribe(() => {
-      this.resetAndSearch();
-    });
-
-    effect(() => {
-      const resource = this.gameResource.value();
-      const isLoading = this.gameResource.isLoading();
-
-      if (!isLoading && resource.data.length > 0) {
-        if (this.isInitialLoad || this.currentPage === 1) {
-          this.allGames.set(resource.data);
-          this.isInitialLoad = false;
-        } else {
-          this.allGames.update(current => {
-            const merged = [...current, ...resource.data];
-            return Array.from(new Map(merged.map(g => [g.igdbId, g])).values());
-          });
-        }
-
-        this.hasMore.set(resource.hasMore);
-        this.isLoadingMore.set(false);
-      } else if (!isLoading && resource.data.length === 0 && this.currentPage === 1) {
-        this.allGames.set([]);
-        this.hasMore.set(false);
-        this.isLoadingMore.set(false);
-      }
-    });
-
+    this.initializeSearchDebounce();
+    this.initializeGameResourceEffect();
     this.setupScrollListener();
-
     this.loadInitialGames();
   }
 
@@ -92,12 +74,15 @@ export class Games implements OnDestroy, AfterViewInit {
   }
 
   public ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
+    this.cleanup();
   }
 
   public onSearch(): void {
     this.resetAndSearch();
+  }
+
+  public onSearchInput(): void {
+    this.searchSubject.next(this.searchInput());
   }
 
   public onTrackSearchInput(): void {
@@ -106,52 +91,103 @@ export class Games implements OnDestroy, AfterViewInit {
     }
   }
 
-  private initIntersectionObserver(): void {
-    this.intersectionObserver = new IntersectionObserver(
-      entries => {
-        for (const entry of entries) {
-          if (
-            entry.isIntersecting &&
-            this.hasMore() &&
-            !this.isLoadingMore() &&
-            !this.gameResource.isLoading()
-          ) {
-            this.loadMoreGames();
-          }
-        }
-      },
-      {
-        root: null,
-        threshold: 0.9,
-      }
-    );
+  private initializeSearchDebounce(): void {
+    this.searchSubject
+      .pipe(debounceTime(300), takeUntil(this.destroy$))
+      .subscribe(() => this.resetAndSearch());
+  }
 
-    if (this.scrollAnchor?.nativeElement) {
-      this.intersectionObserver.observe(this.scrollAnchor.nativeElement);
+  private initializeGameResourceEffect(): void {
+    effect(() => {
+      const resource = this.gameResource().value();
+      const isLoading = this.gameResource().isLoading();
+
+      untracked(() => {
+        this.handleResourceUpdate(resource, isLoading);
+      });
+    });
+  }
+
+  private handleResourceUpdate(
+    resource: IPaginationResponse<IGameLight>,
+    isLoading: boolean
+  ): void {
+    if (isLoading) return;
+
+    if (resource.data.length > 0) {
+      this.handleGamesLoaded(resource);
+    } else if (this.currentPage === 1) {
+      this.handleEmptyResult();
+    }
+  }
+
+  private handleGamesLoaded(resource: IPaginationResponse<IGameLight>): void {
+    if (this.isInitialLoad || this.currentPage === 1) {
+      this.allGames.set(resource.data);
+      this.isInitialLoad = false;
+    } else {
+      this.allGames.update(current => this.mergeUniqueGames(current, resource.data));
+    }
+
+    this.hasMore.set(resource.hasMore);
+    this.isLoadingMore.set(false);
+  }
+
+  private handleEmptyResult(): void {
+    this.allGames.set([]);
+    this.hasMore.set(false);
+    this.isLoadingMore.set(false);
+  }
+
+  private mergeUniqueGames(current: IGameLight[], newGames: IGameLight[]): IGameLight[] {
+    const merged = [...current, ...newGames];
+    return Array.from(new Map(merged.map(game => [game.igdbId, game])).values());
+  }
+
+  private initIntersectionObserver(): void {
+    this.intersectionObserver = new IntersectionObserver(this.handleIntersection.bind(this), {
+      root: null,
+      threshold: 0.9,
+    });
+
+    const anchorElement = this.scrollAnchor()?.nativeElement;
+    if (anchorElement) {
+      this.intersectionObserver.observe(anchorElement);
+    }
+  }
+
+  private handleIntersection(entries: IntersectionObserverEntry[]): void {
+    for (const entry of entries) {
+      if (entry.isIntersecting && this.canLoadMore()) {
+        this.loadMoreGames();
+        break;
+      }
     }
   }
 
   private setupScrollListener(): void {
-    const handleScroll = () => {
-      const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
-      const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
-      if (
-        distanceFromBottom <= this.SCROLL_THRESHOLD &&
-        this.hasMore() &&
-        !this.gameResource.isLoading() &&
-        !this.isLoadingMore()
-      ) {
-        this.loadMoreGames();
-      }
-    };
     const scrollContainer = document.querySelector('.games-page-container');
     if (!scrollContainer) return;
 
+    const handleScroll = this.createScrollHandler();
     scrollContainer.addEventListener('scroll', handleScroll, { passive: true });
 
     this.destroy$.subscribe(() => {
       scrollContainer.removeEventListener('scroll', handleScroll);
     });
+  }
+
+  private createScrollHandler(): () => void {
+    return () => {
+      if (!this.canLoadMore()) return;
+
+      const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
+      const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
+
+      if (distanceFromBottom <= this.SCROLL_THRESHOLD) {
+        this.loadMoreGames();
+      }
+    };
   }
 
   private loadInitialGames(): void {
@@ -170,13 +206,22 @@ export class Games implements OnDestroy, AfterViewInit {
   }
 
   private resetAndSearch(): void {
+    this.batchStateReset();
+    this.utils.scrollToTop();
+    this.gameStore.search(this.searchInput(), this.ITEMS_PER_PAGE, 0);
+  }
+
+  private batchStateReset(): void {
     this.allGames.set([]);
     this.currentPage = 1;
     this.hasMore.set(true);
     this.isLoadingMore.set(false);
+    this.isInitialLoad = true;
+  }
 
-    this.utils.scrollToTop();
-
-    this.gameStore.search(this.searchInput(), this.ITEMS_PER_PAGE, 0);
+  private cleanup(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.intersectionObserver?.disconnect();
   }
 }

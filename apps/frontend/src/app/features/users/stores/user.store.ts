@@ -7,9 +7,6 @@ import { AuthStore } from '../../authentication/stores/auth.store';
 @Injectable({ providedIn: 'root' })
 export class UserStore {
   private readonly authStore = inject(AuthStore);
-  public readonly isAddGameLoading = computed(() => this.addGameToLibraryResource.isLoading());
-  public readonly isLibraryLoading = computed(() => this.libraryResource.isLoading());
-  public readonly isLibraryError = computed(() => this.libraryResource.error());
   private readonly apiUrl = `${env.apiUrl}/users`;
   private readonly _library = signal<IPaginationResponse<IGameLight>>({
     total: 0,
@@ -48,6 +45,7 @@ export class UserStore {
       defaultValue: undefined,
     }
   );
+  public readonly isAddGameLoading = computed(() => this.addGameToLibraryResource.isLoading());
   /* REMOVE GAME FROM LIBRARY */
   private readonly gameIdToRemove = signal<string | null>(null);
   public readonly removeGameFromLibraryResource = httpResource<void>(
@@ -95,6 +93,8 @@ export class UserStore {
       },
     }
   );
+  public readonly isLibraryLoading = computed(() => this.libraryResource.isLoading());
+  public readonly isLibraryError = computed(() => this.libraryResource.error());
 
   public constructor() {
     effect(() => {
@@ -116,8 +116,10 @@ export class UserStore {
     this.gameIdToAdd.set(gameToAdd.id);
     this.addGameToLibraryResource.reload();
 
-    await this.waitForRequestCompletion(() => this.addGameToLibraryResource);
-    if (this.addGameToLibraryResource.error()) {
+    try {
+      await this.waitForRequestCompletion(() => this.addGameToLibraryResource);
+    } catch (err) {
+      console.error('Error adding game to library:', err);
       this._library.set(current);
       return false;
     }
@@ -136,8 +138,10 @@ export class UserStore {
     this.gameIdToRemove.set(gameId);
     this.removeGameFromLibraryResource.reload();
 
-    await this.waitForRequestCompletion(() => this.removeGameFromLibraryResource);
-    if (this.removeGameFromLibraryResource.error()) {
+    try {
+      await this.waitForRequestCompletion(() => this.removeGameFromLibraryResource);
+    } catch (err) {
+      console.error('Error removing game from library:', err);
       this._library.set(current);
       return false;
     }

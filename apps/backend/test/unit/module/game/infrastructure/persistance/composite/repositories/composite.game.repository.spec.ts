@@ -188,6 +188,78 @@ describe('CompositeGameRepository', () => {
       expect(mockPrismaRepository.save).not.toHaveBeenCalled();
     });
   });
+  describe('addGameToLibrary', () => {
+    it('should call postgres.addGameToLibrary with userId and gameId', async () => {
+      const userId = 'user1';
+      const gameId = 'game1';
+      mockPrismaRepository.addGameToLibrary = jest.fn().mockResolvedValue(undefined);
+
+      await repository.addGameToLibrary(userId, gameId);
+
+      expect(mockPrismaRepository.addGameToLibrary).toHaveBeenCalledWith(userId, gameId);
+    });
+  });
+
+  describe('removeGameFromLibrary', () => {
+    it('should call postgres.removeGameFromLibrary with userId and gameId', async () => {
+      const userId = 'user2';
+      const gameId = 'game2';
+      mockPrismaRepository.removeGameFromLibrary = jest.fn().mockResolvedValue(undefined);
+
+      await repository.removeGameFromLibrary(userId, gameId);
+
+      expect(mockPrismaRepository.removeGameFromLibrary).toHaveBeenCalledWith(userId, gameId);
+    });
+  });
+
+  describe('isGameInLibrary', () => {
+    it('should return true/false from postgres.isGameInLibrary', async () => {
+      const userId = 'user3';
+      const gameId = 'game3';
+      mockPrismaRepository.isGameInLibrary = jest.fn().mockResolvedValue(true);
+
+      const result = await repository.isGameInLibrary(userId, gameId);
+
+      expect(result).toBe(true);
+      expect(mockPrismaRepository.isGameInLibrary).toHaveBeenCalledWith(userId, gameId);
+    });
+  });
+
+  describe('getLibraryGames', () => {
+    it('should return paginated games from postgres.getLibraryGames', async () => {
+      const userId = 'user4';
+      const options = { limit: 10, offset: 0 };
+      const mockPaginated = {
+        total: 1,
+        data: [createMockGame()],
+        page: 1,
+        limit: 10,
+        offset: 0,
+        totalPages: 1,
+        hasMore: false,
+      };
+      mockPrismaRepository.getLibraryGames = jest.fn().mockResolvedValue(mockPaginated);
+
+      const result = await repository.getLibraryGames(userId, options);
+
+      expect(result).toEqual(mockPaginated);
+      expect(mockPrismaRepository.getLibraryGames).toHaveBeenCalledWith(userId, options);
+    });
+  });
+
+  describe('findUserGamesByGameIds', () => {
+    it('should return gameIds from postgres.findUserGamesByGameIds', async () => {
+      const userId = 'user5';
+      const gameIds = ['game1', 'game2'];
+      const mockResult = ['game1'];
+      mockPrismaRepository.findUserGamesByGameIds = jest.fn().mockResolvedValue(mockResult);
+
+      const result = await repository.findUserGamesByGameIds(userId, gameIds);
+
+      expect(result).toEqual(mockResult);
+      expect(mockPrismaRepository.findUserGamesByGameIds).toHaveBeenCalledWith(userId, gameIds);
+    });
+  });
 });
 
 function createGameSearchDto(search = '', limit = 20, offset = 0): GameSearchDto {
