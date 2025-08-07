@@ -21,6 +21,7 @@
     "test:backend:unit": "nx test backend --configuration=unit",
     "test:frontend": "nx test frontend",
     "test:backend": "nx test backend",
+    "test:shared": "nx test shared",
     "test:e2e": "nx run-many --target=e2e --all",
     "lint": "npx nx run-many -t lint --parallel=3",
     "lint:fix": "npx nx run-many -t lint --fix --parallel=3",
