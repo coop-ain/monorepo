@@ -8,8 +8,8 @@ export class GameException extends DomainException {
     this.code = code;
   }
 
-  static notFound(igdbId: number): GameException {
-    return new GameException('Game not found', 'GAME_NOT_FOUND', { igdbId });
+  static notFound(id: number | string): GameException {
+    return new GameException('Game not found', 'GAME_NOT_FOUND', { id });
   }
 
   static searchFailed(query: string, cause?: Error): GameException {
@@ -25,5 +25,8 @@ export class GameException extends DomainException {
 
   static rateLimitExceeded(): GameException {
     return new GameException('IGDB API rate limit exceeded', 'IGDB_RATE_LIMIT_EXCEEDED');
+  }
+  static invalidSearchRequest(): GameException {
+    return new GameException('Search request cannot be undefined', 'INVALID_SEARCH_REQUEST');
   }
 }

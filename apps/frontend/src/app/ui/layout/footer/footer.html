@@ -1,7 +1,43 @@
-<footer class="content-footer">
-  <div class="footer-content">
-    <div class="footer-info">
-      <span class="footer-text">© 2025 Coopain • Discord Community</span>
+<footer class="footer-container">
+  <div class="footer-main">
+    <div class="footer-content">
+      <div class="footer-links">
+        <a href="/mentions-legales" class="footer-link">{{ 'footer.legalNotices' | translate }}</a>
+        <a href="/politique-confidentialite" class="footer-link">{{ 'footer.privacy' | translate }}</a>
+        <a href="/cookies" class="footer-link">{{ 'footer.cookies' | translate }}</a>
+        <a href="/contact" class="footer-link">{{ 'footer.contact' | translate }}</a>
+      </div>
+
+      <div class="footer-actions">
+        <p-button
+          [label]="'footer.joinDiscord' | translate"
+          icon="pi pi-discord"
+          [text]="false"
+          size="small"
+          styleClass="discord-btn"
+          (click)="openDiscord()"
+          (keydown.enter)="openDiscord()"></p-button>
+
+        <a href="https://www.igdb.com/" target="_blank" rel="noopener noreferrer" class="igdb-link">
+          <span>{{ 'footer.poweredBy' | translate }}</span>
+          <img ngSrc="assets/icons/igdb.svg" alt="IGDB Logo" class="igdb-logo" width="48" height="24" />
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-copyright">
+    <div class="footer-content">
+      <div class="copyright-content">
+        <span
+          >© {{ currentYear }} <span class="brand-logo">COOP'AIN</span> - {{ 'footer.allRights' | translate }}</span
+        >
+        <div class="made-with">
+          <span>{{ 'footer.madeWith' | translate }}</span>
+          <i class="pi pi-heart-fill text-red-500"></i>
+          <span>{{ 'footer.inBordeaux' | translate }}</span>
+        </div>
+      </div>
     </div>
   </div>
 </footer>

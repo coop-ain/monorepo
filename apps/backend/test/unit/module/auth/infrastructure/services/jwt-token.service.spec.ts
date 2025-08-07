@@ -1,98 +1,187 @@
-import { JwtTokenService } from '../../../../../../src/modules/auth/infrastructure/services/jwt-token.service';
+import { BadRequestException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
+import { JwtTokenService } from '../../../../../../src/modules/auth/infrastructure/services/jwt-token.service';
 import { AuthCache } from '../../../../../../src/modules/auth/infrastructure/persistance/redis/repositories/auth.cache';
-import { BadRequestException } from '@nestjs/common';
-import { TokensDto } from '../../../../../../src/modules/auth/application/dtos/tokens.dto';
+import { JwtPayload } from '../../../../../../src/modules/auth/infrastructure/types/jwt-payload.type';
 
 describe('JwtTokenService', () => {
   let service: JwtTokenService;
-  let jwtService: jest.Mocked<JwtService>;
-  let configService: jest.Mocked<ConfigService>;
-  let cache: jest.Mocked<AuthCache>;
-
-  const mockPayload = { sub: 'user-id', username: 'Test', email: 'test@mail.com' };
+  let jwtService: Partial<JwtService>;
+  let configService: Partial<ConfigService>;
+  let cache: Partial<AuthCache>;
 
   beforeEach(() => {
     jwtService = {
       signAsync: jest.fn(),
       verifyAsync: jest.fn(),
-    } as any;
-
+    };
     configService = {
-      get: jest.fn().mockReturnValue('jwt-secret'),
-    } as any;
-
+      get: jest.fn(),
+    };
     cache = {
       getRefreshToken: jest.fn(),
-      deleteRefreshToken: jest.fn(),
       saveRefreshToken: jest.fn(),
-    } as any;
+      deleteRefreshToken: jest.fn(),
+    };
 
-    service = new JwtTokenService(jwtService, configService, cache);
-  });
-
-  it('should generate tokens on authenticateUser', async () => {
-    jwtService.signAsync
-      .mockResolvedValueOnce('access-token')
-      .mockResolvedValueOnce('refresh-token');
-
-    const result = await service.authenticateUser('user-id', 'Test', 'test@mail.com');
-
-    expect(jwtService.signAsync).toHaveBeenCalledTimes(2);
-    expect(result).toEqual<TokensDto>({
-      userId: 'user-id',
-      accessToken: 'access-token',
-      refreshToken: 'refresh-token',
-    });
-  });
-
-  it('should return payload when verifyToken is valid', async () => {
-    jwtService.verifyAsync.mockResolvedValue(mockPayload);
-
-    const result = await service.verifyToken('valid-token');
-
-    expect(result).toEqual(mockPayload);
-  });
-
-  it('should return null when verifyToken throws', async () => {
-    jwtService.verifyAsync.mockRejectedValue(new Error('Invalid token'));
-
-    const result = await service.verifyToken('invalid-token');
-
-    expect(result).toBeNull();
-  });
-
-  it('should renew tokens successfully', async () => {
-    jwtService.verifyAsync.mockResolvedValue(mockPayload);
-    cache.getRefreshToken.mockResolvedValue(mockPayload);
-    jwtService.signAsync
-      .mockResolvedValueOnce('new-access-token')
-      .mockResolvedValueOnce('new-refresh-token');
-
-    const result = await service.renewAuthentication('refresh-token');
-
-    expect(cache.deleteRefreshToken).toHaveBeenCalledWith('refresh-token');
-    expect(cache.saveRefreshToken).toHaveBeenCalledWith('new-refresh-token', mockPayload);
-    expect(result).toEqual({
-      userId: mockPayload.sub,
-      accessToken: 'new-access-token',
-      refreshToken: 'new-refresh-token',
-    });
-  });
-
-  it('should throw BadRequestException if token is invalid', async () => {
-    jwtService.verifyAsync.mockResolvedValue(null);
-
-    await expect(service.renewAuthentication('invalid')).rejects.toThrow(BadRequestException);
-  });
-
-  it('should throw BadRequestException if no token found in cache', async () => {
-    jwtService.verifyAsync.mockResolvedValue(mockPayload);
-    cache.getRefreshToken.mockResolvedValue(null);
-
-    await expect(service.renewAuthentication('refresh')).rejects.toThrow(
-      new BadRequestException('No token found')
+    service = new JwtTokenService(
+      jwtService as JwtService,
+      configService as ConfigService,
+      cache as AuthCache
     );
+  });
+
+  describe('authenticateUser', () => {
+    it('should generate access and refresh tokens and return TokensDto', async () => {
+      (configService.get as jest.Mock).mockImplementation((key: string) => {
+        if (key === 'JWT_SECRET') return 'access-secret';
+        if (key === 'JWT_REFRESH_SECRET') return 'refresh-secret';
+      });
+
+      (jwtService.signAsync as jest.Mock)
+        .mockResolvedValueOnce('access-token')
+        .mockResolvedValueOnce('refresh-token');
+
+      const result = await service.authenticateUser('user1', 'user1name', 'user1@email.com');
+
+      expect(jwtService.signAsync).toHaveBeenCalledTimes(2);
+
+      expect(jwtService.signAsync).toHaveBeenNthCalledWith(
+        1,
+        { sub: 'user1', username: 'user1name', email: 'user1@email.com' },
+        { secret: 'access-secret', expiresIn: expect.anything() }
+      );
+      expect(jwtService.signAsync).toHaveBeenNthCalledWith(
+        2,
+        { sub: 'user1', username: 'user1name', email: 'user1@email.com' },
+        { secret: 'refresh-secret', expiresIn: expect.anything() }
+      );
+
+      expect(result).toEqual({
+        userId: 'user1',
+        accessToken: 'access-token',
+        refreshToken: 'refresh-token',
+      });
+    });
+  });
+
+  describe('generateToken', () => {
+    it('should call jwtService.signAsync with access token secret by default', async () => {
+      (configService.get as jest.Mock).mockReturnValue('secret');
+      (jwtService.signAsync as jest.Mock).mockResolvedValue('signed-token');
+
+      const token = await service.generateToken({ sub: 'id', username: 'u', email: 'e' });
+
+      expect(configService.get).toHaveBeenCalledWith('JWT_SECRET');
+      expect(jwtService.signAsync).toHaveBeenCalledWith(
+        { sub: 'id', username: 'u', email: 'e' },
+        { secret: 'secret', expiresIn: expect.anything() }
+      );
+      expect(token).toBe('signed-token');
+    });
+
+    it('should call jwtService.signAsync with refresh token secret if isRefresh=true', async () => {
+      (configService.get as jest.Mock).mockReturnValue('refresh-secret');
+      (jwtService.signAsync as jest.Mock).mockResolvedValue('refresh-signed-token');
+
+      const token = await service.generateToken({ sub: 'id', username: 'u', email: 'e' }, true);
+
+      expect(configService.get).toHaveBeenCalledWith('JWT_REFRESH_SECRET');
+      expect(jwtService.signAsync).toHaveBeenCalledWith(
+        { sub: 'id', username: 'u', email: 'e' },
+        { secret: 'refresh-secret', expiresIn: expect.anything() }
+      );
+      expect(token).toBe('refresh-signed-token');
+    });
+  });
+
+  describe('verifyToken', () => {
+    it('should return payload if token is valid', async () => {
+      (configService.get as jest.Mock).mockReturnValue('secret');
+      (jwtService.verifyAsync as jest.Mock).mockResolvedValue({
+        sub: 'user1',
+        username: 'user1name',
+        email: 'user1@email.com',
+      });
+
+      const payload = await service.verifyToken('token');
+
+      expect(payload).toEqual({
+        sub: 'user1',
+        username: 'user1name',
+        email: 'user1@email.com',
+      });
+    });
+
+    it('should return null if verification throws', async () => {
+      (configService.get as jest.Mock).mockReturnValue('secret');
+      (jwtService.verifyAsync as jest.Mock).mockRejectedValue(new Error('invalid token'));
+
+      const payload = await service.verifyToken('token');
+
+      expect(payload).toBeNull();
+    });
+  });
+
+  describe('renewAuthentication', () => {
+    const sessionToken = 'session-token';
+    const payload: JwtPayload = { sub: 'userId', username: 'username', email: 'email' };
+
+    beforeEach(() => {
+      jest.spyOn(service['logger'], 'warn').mockImplementation(() => {});
+    });
+
+    it('should throw BadRequestException if verifyToken returns null', async () => {
+      jest.spyOn(service, 'verifyToken').mockResolvedValueOnce(null);
+
+      await expect(service.renewAuthentication(sessionToken)).rejects.toThrow(BadRequestException);
+      expect(service['logger'].warn).toHaveBeenCalled();
+    });
+
+    it('should throw BadRequestException if no token found in cache', async () => {
+      jest.spyOn(service, 'verifyToken').mockResolvedValueOnce(payload);
+      (cache.getRefreshToken as jest.Mock).mockResolvedValue(null);
+
+      await expect(service.renewAuthentication(sessionToken)).rejects.toThrow(BadRequestException);
+    });
+
+    it('should delete old token, generate new tokens and save refresh token in cache', async () => {
+      jest.spyOn(service, 'verifyToken').mockResolvedValueOnce(payload);
+      (cache.getRefreshToken as jest.Mock).mockResolvedValue(payload);
+      (cache.deleteRefreshToken as jest.Mock).mockResolvedValue(undefined);
+      jest.spyOn(service, 'authenticateUser').mockResolvedValue({
+        userId: payload.sub,
+        accessToken: 'new-access',
+        refreshToken: 'new-refresh',
+      });
+      (cache.saveRefreshToken as jest.Mock).mockResolvedValue(undefined);
+
+      const tokens = await service.renewAuthentication(sessionToken);
+
+      expect(cache.deleteRefreshToken).toHaveBeenCalledWith(sessionToken);
+      expect(service.authenticateUser).toHaveBeenCalledWith(
+        payload.sub,
+        payload.username,
+        payload.email
+      );
+      expect(cache.saveRefreshToken).toHaveBeenCalledWith('new-refresh', payload);
+
+      expect(tokens).toEqual({
+        userId: payload.sub,
+        accessToken: 'new-access',
+        refreshToken: 'new-refresh',
+      });
+    });
+  });
+
+  describe('logout', () => {
+    it('should delete refresh token in cache', async () => {
+      (cache.deleteRefreshToken as jest.Mock).mockResolvedValue(undefined);
+
+      await service.logout('refresh-token');
+
+      expect(cache.deleteRefreshToken).toHaveBeenCalledWith('refresh-token');
+    });
   });
 });

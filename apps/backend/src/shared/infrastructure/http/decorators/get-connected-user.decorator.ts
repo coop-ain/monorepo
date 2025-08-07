@@ -1,7 +1,7 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 import { AuthException } from '../../../../modules/auth/domain/exceptions/auth.exceptions';
 
-interface RequestWithUser extends Request {
+export interface RequestWithUser extends Request {
   user?: { sub: string };
 }
 

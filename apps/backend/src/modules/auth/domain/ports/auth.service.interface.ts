@@ -6,4 +6,6 @@ export interface IAuthService {
   authenticateUser(userId: string, username: string, email: string): Promise<TokensDto>;
 
   renewAuthentication(sessionToken: string): Promise<TokensDto>;
+
+  logout(refreshToken: string): Promise<void>;
 }

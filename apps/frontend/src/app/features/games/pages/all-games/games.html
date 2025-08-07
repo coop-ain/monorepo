@@ -1,36 +1,47 @@
-<h1>{{ 'gameList.title' | translate }}</h1>
+<div class="games-page-container">
+  <h1>{{ 'gameList.title' | translate }}</h1>
 
-<p-floatlabel variant="on" class="searchBar">
-  <p-iconfield>
-    @if (this.gameResource.isLoading()) {
-      <p-inputicon class="pi pi-spinner pi-spin" />
-    } @else {
-      <p-inputicon class="pi pi-search" />
+  <p-floatlabel variant="on" class="searchBar">
+    <p-iconfield>
+      @if (isLoading()) {
+        <p-inputicon class="pi pi-spinner pi-spin" />
+      } @else {
+        <p-inputicon class="pi pi-search" />
+      }
+      <input
+        [disabled]="isLoading()"
+        pInputText
+        id="on_label"
+        [(ngModel)]="searchInput"
+        autocomplete="off"
+        (keydown.enter)="onSearch()"
+        (keyup)="onTrackSearchInput()" />
+    </p-iconfield>
+    <label for="on_label">{{ 'gameList.searchPlaceholder' | translate }}</label>
+  </p-floatlabel>
+
+  <div class="game-list">
+    @for (game of allGames(); track game.igdbId) {
+      <app-game-card [game]="game" [loading]="isLoading()" />
     }
-    <input
-      [disabled]="gameResource.isLoading()"
-      pInputText
-      id="on_label"
-      [(ngModel)]="searchInput"
-      autocomplete="off"
-      (keydown.enter)="onSearch()"
-      (keyup)="onTrackSearchInput()" />
-  </p-iconfield>
-  <label for="on_label">{{ 'gameList.searchPlaceholder' | translate }}</label>
-</p-floatlabel>
 
-<div class="game-list">
-  @for (game of this.gameResource.value().data; track game.igdbId) {
-    <app-game-card [game]="game" [loading]="gameResource.isLoading()" />
-  }
+    @if (isLoadingMore()) {
+      <div class="loading-indicator">
+        <div class="spinner"></div>
+        <p>{{ 'gameList.loading' | translate }}</p>
+      </div>
+    }
+    <!-- Sentinel pour le scroll infini -->
+    <div #scrollAnchor class="scroll-anchor"></div>
+    @if (!hasMore() && allGames().length > 0 && !isLoading()) {
+      <div class="end-message">
+        <p>{{ 'gameList.allLoaded' | translate }}</p>
+      </div>
+    }
+    @if (allGames().length === 0 && !isLoading()) {
+      <div class="no-results">
+        <p>{{ 'gameList.noResults' | translate }}</p>
+      </div>
+    }
+  </div>
 </div>
-
-<p-paginator
-  class="paginator"
-  (onPageChange)="onPageChange($event)"
-  [first]="offset()"
-  [rows]="nbElementsPerPage()"
-  [totalRecords]="this.gameResource.value().total"
-  [showCurrentPageReport]="true"
-  [currentPageReportTemplate]="'{currentPage} / {totalPages}'"
-  [rowsPerPageOptions]="[20, 50, 100]" />

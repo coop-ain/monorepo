@@ -35,12 +35,11 @@ model Game {
   totalRating      Float?
   totalRatingCount Int?
 
-  weightedScore Decimal? @map("weighted_score")
+  weightedScore Decimal? @default(dbgenerated()) @map("weighted_score")
 
   // Images IGDB
   coverUrl String?
 
-  // Relations
   alternativeNames String[]
   artworkUrls      String[]
 
@@ -48,26 +47,11 @@ model Game {
   createdAt Int
   updatedAt Int
 
+  // Relations
+  inUserLibraries UserLibrary[]
+
   @@map("games")
 }
-
-// model GameAlternativeName {
-//   id     String @id @default(cuid())
-//   name   String
-//   gameId String
-//   game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
-//
-//   @@map("game_alternative_names")
-// }
-//
-// model GameArtwork {
-//   id     String @id @default(cuid())
-//   url    String
-//   gameId String
-//   game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
-//
-//   @@map("game_artworks")
-// }
 
 //=================================
 // 👤 USER MODELS
@@ -90,10 +74,27 @@ model User {
   createdAt Int @default(dbgenerated("extract(epoch from now())::int"))
   updatedAt Int @default(dbgenerated("extract(epoch from now())::int"))
 
-  // relations
+  // Relations
+  library UserLibrary[]
 
   @@index([discordId])
   @@map("users")
+}
+
+//=================================
+//  USER - GAME -> LIBRARY
+//=================================
+model UserLibrary {
+  user   User   @relation(fields: [userId], references: [id])
+  userId String
+
+  game   Game   @relation(fields: [gameId], references: [id])
+  gameId String
+
+  addedAt Int @default(dbgenerated("extract(epoch from now())::int"))
+
+  @@id([userId, gameId])
+  @@map("user_game_library")
 }
 
 //=================================

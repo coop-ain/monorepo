@@ -9,6 +9,7 @@ import { GameModule } from '../modules/game/game.module';
 import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup';
 import { APP_FILTER } from '@nestjs/core';
 import { JwtCookieAuthGuard } from '../shared/infrastructure/http/guards/jwt-cookie-auth.guard';
+import { OptionalJwtCookieGuard } from '../shared/infrastructure/http/guards/optional-jwt-cookie.guard';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { JwtCookieAuthGuard } from '../shared/infrastructure/http/guards/jwt-coo
     },
     AppService,
     JwtCookieAuthGuard,
+    OptionalJwtCookieGuard,
   ],
 })
 export class AppModule {}

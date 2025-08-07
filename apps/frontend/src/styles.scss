@@ -1,27 +1,35 @@
-@layer tailwind-base, primeng, tailwind-utilities;
+@use "./_mixins.scss" as mixins;
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@layer tailwind-base {
-  @tailwind base;
-}
-
-@layer tailwind-utilities {
-  @tailwind components;
-  @tailwind utilities;
-}
-
 @import "primeicons/primeicons.css";
+@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Audiowide&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
 
 :root {
   --navbar-width: 256px;
+  --primary-color: #3b82f6;
+  --primary-color-text: #ffffff;
+  --font-primary: "Poppins", "Segoe UI", system-ui, sans-serif;
+  --font-accent: "Orbitron", sans-serif;
+  --font-logo: "Audiowide", "Poppins", sans-serif;
+  /* Titres */
+  --text-xs: 0.75rem; /* 12px - Labels, badges */
+  --text-sm: 0.875rem; /* 14px - Captions, meta */
+  --text-base: 1rem; /* 16px - Body text */
+  --text-lg: 1.125rem; /* 18px - Large body */
+  --text-xl: 1.25rem; /* 20px - H4 */
+  --text-2xl: 1.5rem; /* 24px - H3 */
+  --text-3xl: 1.875rem; /* 30px - H2 */
+  --text-4xl: 2.25rem; /* 36px - H1 */
+  --text-5xl: 3rem; /* 48px - Hero titles */
 }
 
 html {
   position: relative;
-  font-family: serif;
   font-weight: normal;
   font-size: 16px;
 
@@ -31,4 +39,65 @@ html {
   max-height: 100dvh;
   max-width: 100dvw;
   width: 100dvw;
+}
+
+body {
+  font-family: var(--font-primary), system-ui;
+  font-size: var(--text-base);
+}
+
+h1,
+h2,
+h3,
+.section-title {
+  font-family: var(--font-accent), sans-serif;
+}
+
+h1 {
+  font-size: var(--text-4xl);
+}
+
+h2 {
+  font-size: var(--text-3xl);
+}
+
+h3 {
+  font-size: var(--text-2xl);
+}
+
+h4 {
+  font-size: var(--text-xl);
+}
+
+h5 {
+  font-size: var(--text-lg);
+}
+
+h6 {
+  font-size: var(--text-base);
+}
+
+.brand-logo {
+  font-family: var(--font-logo), sans-serif;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --text-4xl: 2.5rem; /* 40px au lieu de 36px */
+    --text-3xl: 2rem; /* 32px au lieu de 30px */
+    --text-5xl: 3.5rem; /* 56px au lieu de 48px */
+  }
+}
+
+/* Desktop (1024px+) - Plus généreux */
+@media (min-width: 1097px) {
+  :root {
+    --text-4xl: 3rem; /* 48px */
+    --text-3xl: 2.25rem; /* 36px */
+    --text-5xl: 4rem; /* 64px */
+  }
+}
+
+.invisible-scrollbar {
+  @include mixins.invisible-scrollbar;
 }

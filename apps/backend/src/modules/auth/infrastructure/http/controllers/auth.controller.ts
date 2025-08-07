@@ -56,24 +56,10 @@ export class AuthController {
     description: 'Redirects to frontend with cookies set',
   })
   async discordCallback(@Req() req: Request & { user: DiscordUserDto }, @Res() res: Response) {
-    console.log('🔥 Request headers:', {
-      origin: req.headers.origin,
-      userAgent: req.headers['user-agent'],
-      host: req.headers.host,
-    });
     const tokens = await this.loginWithDiscordUseCase.execute(req.user);
-    console.log('🔥 About to set cookies with values:', {
-      accessLength: tokens.accessToken.length,
-      refreshLength: tokens.refreshToken.length,
-      maxAgeAccess: AUTH_CONFIG.ACCESS_COOKIE_MAX_AGE,
-      maxAgeRefresh: AUTH_CONFIG.REFRESH_COOKIE_MAX_AGE,
-    });
-
     this.setAuthCookies(res, tokens);
-
     const frontUrl = this.configService.get<string>('FRONTEND_APP_URL');
     const redirectUrl = `${frontUrl}/discord-callback`;
-    console.log('🔥 Redirecting to:', redirectUrl);
     return res.redirect(redirectUrl);
   }
 

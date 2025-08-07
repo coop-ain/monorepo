@@ -1,29 +1,35 @@
 @if (loading) {
-  <div class="game-card" [attr.aria-label]="'gameCard.loadingLabel' | translate" [class.loading]="loading">
-    <p-skeleton width="100%" height="100%" class="game-card__cover"></p-skeleton>
+  <div
+    class="flex flex-col w-full aspect-[3/4] rounded-xl overflow-hidden relative bg-surface-200 p-shadow-2"
+    aria-label="gameCard.loadingLabel">
+    <p-skeleton width="100%" height="100%" styleClass="block" borderRadius="var(--game-card-border-radius)" />
+
+    <div class="absolute top-3 right-3">
+      <p-skeleton shape="circle" size="2.5rem" />
+    </div>
+
+    <div class="flex flex-col gap-2 px-4 mt-auto pb-2 absolute bottom-0 left-0 right-0">
+      <p-skeleton width="70%" height="1.2rem" />
+      <p-skeleton width="40%" height="1rem" />
+    </div>
   </div>
 } @else if (game) {
   <a
     class="game-card"
-    [routerLink]="languageService.buildRoute(['games', game.igdbId.toString()])"
     [attr.aria-label]="'gameCard.detailLabel' | translate: { name: game.name }"
-    tabindex="0">
+    tabindex="0"
+    (click)="utils.goToGameDetail(game.igdbId)"
+    (keydown.enter)="utils.goToGameDetail(game.igdbId)">
     @if (game.coverUrl) {
-      <img [ngSrc]="game.coverUrl" [fill]="true" [alt]="game.name" class="game-card__cover" />
+      <img [ngSrc]="game.coverUrl" width="264" height="352" [alt]="game.name" class="game-card__cover" />
     }
 
     <div class="game-card__shine"></div>
 
     <div class="game-card__gradient"></div>
-    >
+
     <div class="game-card__actions">
-      <p-button
-        icon="pi pi-heart"
-        [pTooltip]="'gameCard.addToLibrary' | translate"
-        tooltipPosition="left"
-        (onClick)="onToggleFavorite($event)"
-        [attr.aria-label]="'gameCard.addToLibraryAria' | translate: { name: game.name }">
-      </p-button>
+      <app-library-action-button [game]="game" />
     </div>
 
     <div class="game-card__content">

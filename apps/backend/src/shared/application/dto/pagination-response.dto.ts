@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IPaginationResponse } from '../interfaces/pagination-response.interface';
+import { IPaginationResponse } from '@shared/src/lib/interfaces/pagination-response.interface';
 
 export class PaginationResponseDto<T> implements IPaginationResponse<T> {
   @ApiProperty({ description: "Nombre total d'éléments" })

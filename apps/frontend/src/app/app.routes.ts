@@ -17,6 +17,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/games/pages/all-games/games').then(c => c.Games),
       },
       {
+        path: 'games/:igdbId',
+        loadComponent: () => import('./features/games/pages/game-details/game').then(c => c.Game),
+      },
+      {
         path: '**',
         redirectTo: 'home',
       },
