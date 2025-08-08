@@ -30,6 +30,7 @@ import { PaginationResponseDto } from '../../../../../shared/application/dto/pag
 import { AnnouncementFiltersDto } from '../../../application/dto/announcement-filters.dto';
 import { GetGameAnnouncementsUseCase } from '../../../application/use-cases/get-game-announcements.use-case';
 import { GetMyJoinedAnnouncementsUseCase } from '../../../application/use-cases/get-my-joined-announcements.use-case';
+import { GetMyPostedAnnouncementsUseCase } from '../../../application/use-cases/get-my-posted-announcements.use-case';
 
 @ApiTags('Announcements')
 @Controller('announcements')
@@ -41,7 +42,8 @@ export class AnnouncementController {
     private readonly joinAnnouncementUseCase: JoinAnnouncementUseCase,
     private readonly leaveAnnouncementUseCase: LeaveAnnouncementUseCase,
     private readonly getGameAnnouncementsUseCase: GetGameAnnouncementsUseCase,
-    private readonly getMyJoinedAnnouncementsUseCase: GetMyJoinedAnnouncementsUseCase
+    private readonly getMyJoinedAnnouncementsUseCase: GetMyJoinedAnnouncementsUseCase,
+    private readonly getMyPostedAnnouncementsUseCase: GetMyPostedAnnouncementsUseCase
   ) {}
 
   @Public()
@@ -92,6 +94,28 @@ export class AnnouncementController {
     @Param('callerId') callerId: string
   ): Promise<PaginationResponseDto<AnnouncementWithRelationsDto>> {
     return await this.getMyJoinedAnnouncementsUseCase.execute(callerId, filters);
+  }
+
+  @Public()
+  @Get('my/posted/:callerId')
+  @ApiOperation({
+    summary: 'Get my posted announcements',
+    description: 'Retrieve paginated announcements where the current user is the owner',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Successfully retrieved posted announcements',
+    type: PaginationResponseDto<AnnouncementWithRelationsDto>,
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'User not authenticated',
+  })
+  async getMyPostedAnnouncements(
+    @Query() filters: AnnouncementFiltersDto,
+    @Param('callerId') callerId: string
+  ): Promise<PaginationResponseDto<AnnouncementWithRelationsDto>> {
+    return await this.getMyPostedAnnouncementsUseCase.execute(callerId, filters);
   }
 
   @Public()

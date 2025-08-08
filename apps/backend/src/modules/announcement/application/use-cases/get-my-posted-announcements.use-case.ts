@@ -1,20 +1,23 @@
-// import { ANNOUNCEMENT_REPOSITORY, IAnnouncementRepository } from '../../domain/ports/announcement.repository.interface';
-// import { Inject, Injectable } from '@nestjs/common';
-// import { IAnnouncementFilters } from '@shared/src/lib/interfaces/announcement/announcement-filter.interface';
-// import { IPaginationResponse } from '@shared/src';
-// import { IAnnouncementWithRelations } from '@shared/src/lib/interfaces/announcement/announcement-with-relations.interface';
-//
-// @Injectable()
-// export class GetMyPostedAnnouncementsUseCase {
-//   constructor(
-//     @Inject(ANNOUNCEMENT_REPOSITORY)
-//     private readonly announcementRepository: IAnnouncementRepository
-//   ) {}
-//
-//   async execute(
-//     userId: string,
-//     filters: IAnnouncementFilters = {}
-//   ): Promise<IPaginationResponse<IAnnouncementWithRelations>> {
-//     return this.announcementRepository.findOwnerAnnouncements(userId, filters);
-//   }
-// }
+import { Inject, Injectable } from '@nestjs/common';
+import {
+  ANNOUNCEMENT_QUERY_HANDLER,
+  IAnnouncementQueryHandler,
+} from '../ports/announcement-query.handler';
+import { PaginationResponseDto } from '../../../../shared/application/dto/pagination-response.dto';
+import { AnnouncementWithRelationsDto } from '../dto/announcement-with-relations.dto';
+import { AnnouncementFiltersDto } from '../dto/announcement-filters.dto';
+
+@Injectable()
+export class GetMyPostedAnnouncementsUseCase {
+  constructor(
+    @Inject(ANNOUNCEMENT_QUERY_HANDLER)
+    private readonly announcementQueryHandler: IAnnouncementQueryHandler
+  ) {}
+
+  async execute(
+    userId: string,
+    filters: AnnouncementFiltersDto = {}
+  ): Promise<PaginationResponseDto<AnnouncementWithRelationsDto>> {
+    return this.announcementQueryHandler.findUserPostedAnnouncements(userId, filters);
+  }
+}
