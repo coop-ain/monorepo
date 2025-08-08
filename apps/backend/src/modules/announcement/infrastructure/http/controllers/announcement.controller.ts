@@ -29,6 +29,7 @@ import { LeaveAnnouncementUseCase } from '../../../application/use-cases/leave-a
 import { PaginationResponseDto } from '../../../../../shared/application/dto/pagination-response.dto';
 import { AnnouncementFiltersDto } from '../../../application/dto/announcement-filters.dto';
 import { GetGameAnnouncementsUseCase } from '../../../application/use-cases/get-game-announcements.use-case';
+import { GetMyJoinedAnnouncementsUseCase } from '../../../application/use-cases/get-my-joined-announcements.use-case';
 
 @ApiTags('Announcements')
 @Controller('announcements')
@@ -39,7 +40,8 @@ export class AnnouncementController {
     private readonly updateAnnouncementUseCase: UpdateAnnouncementUseCase,
     private readonly joinAnnouncementUseCase: JoinAnnouncementUseCase,
     private readonly leaveAnnouncementUseCase: LeaveAnnouncementUseCase,
-    private readonly getGameAnnouncementsUseCase: GetGameAnnouncementsUseCase
+    private readonly getGameAnnouncementsUseCase: GetGameAnnouncementsUseCase,
+    private readonly getMyJoinedAnnouncementsUseCase: GetMyJoinedAnnouncementsUseCase
   ) {}
 
   @Public()
@@ -68,6 +70,28 @@ export class AnnouncementController {
     @Param('callerId') callerId: string
   ): Promise<PaginationResponseDto<AnnouncementWithRelationsDto>> {
     return await this.getGameAnnouncementsUseCase.execute(gameId, filters, callerId);
+  }
+
+  @Public()
+  @Get('my/joined/:callerId')
+  @ApiOperation({
+    summary: 'Get my joined announcements',
+    description: 'Retrieve paginated announcements where the current user is a participant',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Successfully retrieved joined announcements',
+    type: PaginationResponseDto<AnnouncementWithRelationsDto>,
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'User not authenticated',
+  })
+  async getMyJoinedAnnouncements(
+    @Query() filters: AnnouncementFiltersDto,
+    @Param('callerId') callerId: string
+  ): Promise<PaginationResponseDto<AnnouncementWithRelationsDto>> {
+    return await this.getMyJoinedAnnouncementsUseCase.execute(callerId, filters);
   }
 
   @Public()
