@@ -187,8 +187,8 @@ export class PrismaAnnouncementQueryRepository implements IAnnouncementQueryHand
       data.updatedAt,
       data.userId,
       data.gameId,
-      data.estimatedDuration,
-      data.participants.map(p => p.user.id)
+      data.participants.map(p => p.user.id),
+      data.estimatedDuration
     );
 
     return {

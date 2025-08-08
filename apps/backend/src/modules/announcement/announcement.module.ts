@@ -7,6 +7,7 @@ import { ANNOUNCEMENT_QUERY_HANDLER } from './application/ports/announcement-que
 import { AnnouncementController } from './infrastructure/http/controllers/announcement.controller';
 import { PostAnnouncementUseCase } from './application/use-cases/post-announcement.use-case';
 import { UpdateAnnouncementUseCase } from './application/use-cases/update-announcement.use-case';
+import { JoinAnnouncementUseCase } from './application/use-cases/join-announcement.use-case';
 
 @Module({
   imports: [PostgresqlModule],
@@ -22,6 +23,7 @@ import { UpdateAnnouncementUseCase } from './application/use-cases/update-announ
     },
     PostAnnouncementUseCase,
     UpdateAnnouncementUseCase,
+    JoinAnnouncementUseCase,
   ],
   exports: [ANNOUNCEMENT_REPOSITORY, ANNOUNCEMENT_QUERY_HANDLER],
 })

@@ -7,6 +7,14 @@ import {
 import { PrismaClient } from '../../../../../../shared/infrastructure/database/postgresql/prisma/generated/prisma/client';
 import { Announcement } from '../../../../domain/entities/announcement.entity';
 
+const INCLUDE_PARTICIPANTS_IDS = {
+  participants: {
+    select: {
+      userId: true,
+    },
+  },
+} as const;
+
 @Injectable()
 export class PrismaAnnouncementRepository implements IAnnouncementRepository {
   private readonly logger = new Logger(PrismaAnnouncementRepository.name);
@@ -16,6 +24,7 @@ export class PrismaAnnouncementRepository implements IAnnouncementRepository {
   async findById(id: string): Promise<Announcement | null> {
     const announcement = await this.prisma.announcement.findUnique({
       where: { id },
+      include: INCLUDE_PARTICIPANTS_IDS,
     });
 
     return announcement ? Announcement.fromDbModel(announcement) : null;
@@ -81,6 +90,7 @@ export class PrismaAnnouncementRepository implements IAnnouncementRepository {
         ...updateData,
         updatedAt: Date.now() / 1000,
       },
+      include: INCLUDE_PARTICIPANTS_IDS,
     });
 
     return Announcement.fromDbModel(updatedAnnouncement);

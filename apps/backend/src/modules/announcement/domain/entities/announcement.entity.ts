@@ -27,11 +27,15 @@ export class Announcement {
     public readonly updatedAt: number,
     public readonly userId: string,
     public readonly gameId: string,
-    public readonly estimatedDuration?: number,
-    public readonly participantIds: string[] = []
+    public readonly participantIds: string[] = [],
+    public readonly estimatedDuration?: number
   ) {}
 
-  static fromDbModel(data: AnnouncementModel): Announcement {
+  static fromDbModel(
+    data: AnnouncementModel & {
+      participants?: { userId: string }[];
+    }
+  ): Announcement {
     return new Announcement(
       data.id,
       data.title,
@@ -44,6 +48,7 @@ export class Announcement {
       data.updatedAt,
       data.userId,
       data.gameId,
+      data.participants?.map(p => p.userId) || [],
       data.estimatedDuration
     );
   }
@@ -55,7 +60,7 @@ export class Announcement {
 
     this.validateDescription(data.description);
 
-    this.validateNbWantedPlayers(data.nbWantedPlayers);
+    this.validateNbWantedPlayers(data.nbWantedPlayers, 0);
 
     if (data.sessionDate <= Math.floor(Date.now() / 1000))
       throw AnnouncementException.pastSessionDate();
@@ -64,25 +69,6 @@ export class Announcement {
       ...data,
       status: AnnouncementStatus.OPEN,
     };
-  }
-
-  static canAddParticipant(
-    callerId: string,
-    ownerId: string,
-    participantIds: string[],
-    status: AnnouncementStatus,
-    nbWantedPlayers: number
-  ): boolean {
-    if (participantIds.length >= nbWantedPlayers) throw AnnouncementException.full();
-
-    if (status !== AnnouncementStatus.OPEN) throw AnnouncementException.invalidStatus(status);
-
-    if (participantIds.includes(callerId))
-      throw AnnouncementException.duplicateParticipant(callerId);
-
-    if (callerId === ownerId) throw AnnouncementException.selfJoin();
-
-    return true;
   }
 
   static canBeCancelled(
@@ -107,10 +93,15 @@ export class Announcement {
       throw AnnouncementException.descriptionTooShort(this.MIN_DESCRIPTION);
   }
 
-  private static validateNbWantedPlayers(nbWantedPlayers: number): void {
+  private static validateNbWantedPlayers(
+    nbWantedPlayers: number,
+    nbCurrentParticipants: number
+  ): void {
     if (nbWantedPlayers <= 0) throw AnnouncementException.invalidPlayerCount();
     if (nbWantedPlayers > this.MAX_PLAYERS)
       throw AnnouncementException.tooManyPlayers(this.MAX_PLAYERS);
+    if (nbWantedPlayers < nbCurrentParticipants)
+      throw Error('You cannot reduce the number of players');
   }
 
   private static validateTitle(title: string): void {
@@ -144,8 +135,22 @@ export class Announcement {
     return true;
   }
 
+  canAddParticipant(callerId: string): boolean {
+    if (this.participantIds.length >= this.nbWantedPlayers) throw AnnouncementException.full();
+
+    if (this.status !== AnnouncementStatus.OPEN)
+      throw AnnouncementException.invalidStatus(this.status);
+
+    if (this.participantIds.includes(callerId))
+      throw AnnouncementException.duplicateParticipant(callerId);
+
+    if (callerId === this.userId) throw AnnouncementException.selfJoin();
+
+    return true;
+  }
+
   validateUpdate(updateData: UpdateAnnouncementData, callerId: string): void {
-    this.canEdit(callerId, updateData.status as AnnouncementStatus);
+    this.validateCanEdit(callerId, updateData.status as AnnouncementStatus);
     if (updateData.title !== undefined) {
       Announcement.validateTitle(updateData.title);
     }
@@ -155,7 +160,7 @@ export class Announcement {
     }
 
     if (updateData.nbWantedPlayers !== undefined) {
-      Announcement.validateNbWantedPlayers(updateData.nbWantedPlayers);
+      Announcement.validateNbWantedPlayers(updateData.nbWantedPlayers, this.participantIds.length);
     }
 
     if (updateData.sessionDate !== undefined) {
@@ -187,7 +192,7 @@ export class Announcement {
     return userId !== this.userId && !this.isFull() && !this.participantIds.includes(userId);
   }
 
-  canEdit(userId: string, newStatus?: AnnouncementStatus): boolean {
+  validateCanEdit(userId: string, newStatus?: AnnouncementStatus): boolean {
     if (userId !== this.userId) {
       throw new Error('You are not the owner of this announcement');
     }
@@ -197,6 +202,19 @@ export class Announcement {
     if (this.isCancelled()) {
       if (newStatus === undefined || newStatus !== AnnouncementStatus.OPEN)
         throw new Error('You cannot edit a cancelled announcement');
+    }
+    return true;
+  }
+
+  canEdit(userId: string): boolean {
+    if (userId !== this.userId) {
+      return false;
+    }
+    if (this.isClosed()) {
+      return false;
+    }
+    if (this.isCancelled()) {
+      return false;
     }
     return true;
   }
