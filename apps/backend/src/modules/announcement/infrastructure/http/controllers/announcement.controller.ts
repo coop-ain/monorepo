@@ -1,4 +1,15 @@
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -15,6 +26,9 @@ import { UpdateAnnouncementUseCase } from '../../../application/use-cases/update
 import { UpdateAnnouncementDto } from '../../../application/dto/update-announcement.dto';
 import { JoinAnnouncementUseCase } from '../../../application/use-cases/join-announcement.use-case';
 import { LeaveAnnouncementUseCase } from '../../../application/use-cases/leave-announcement.use-case';
+import { PaginationResponseDto } from '../../../../../shared/application/dto/pagination-response.dto';
+import { AnnouncementFiltersDto } from '../../../application/dto/announcement-filters.dto';
+import { GetGameAnnouncementsUseCase } from '../../../application/use-cases/get-game-announcements.use-case';
 
 @ApiTags('Announcements')
 @Controller('announcements')
@@ -24,8 +38,37 @@ export class AnnouncementController {
     private readonly postAnnouncementUseCase: PostAnnouncementUseCase,
     private readonly updateAnnouncementUseCase: UpdateAnnouncementUseCase,
     private readonly joinAnnouncementUseCase: JoinAnnouncementUseCase,
-    private readonly leaveAnnouncementUseCase: LeaveAnnouncementUseCase
+    private readonly leaveAnnouncementUseCase: LeaveAnnouncementUseCase,
+    private readonly getGameAnnouncementsUseCase: GetGameAnnouncementsUseCase
   ) {}
+
+  @Public()
+  @Get('game/:gameId/:callerId')
+  @ApiOperation({
+    summary: 'Get announcements for a specific game',
+    description: 'Retrieve paginated announcements for a game with optional filters',
+  })
+  @ApiParam({
+    name: 'gameId',
+    description: 'Game ID',
+    example: 'cme30j0pr0000i5gchixwk2qu',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Successfully retrieved game announcements',
+    type: PaginationResponseDto<AnnouncementWithRelationsDto>,
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Invalid filters or pagination parameters',
+  })
+  async getGameAnnouncements(
+    @Param('gameId') gameId: string,
+    @Query() filters: AnnouncementFiltersDto,
+    @Param('callerId') callerId: string
+  ): Promise<PaginationResponseDto<AnnouncementWithRelationsDto>> {
+    return await this.getGameAnnouncementsUseCase.execute(gameId, filters, callerId);
+  }
 
   @Public()
   @Post()
