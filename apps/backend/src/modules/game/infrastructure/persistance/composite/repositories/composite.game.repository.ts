@@ -23,7 +23,6 @@ export class CompositeGameRepository implements IGameRepository {
     if (!igdbGame) return null;
     return await this.postgres.save(IgdbGameMapper.toDomain(igdbGame));
   }
-
   async search(query: GameSearchDto): Promise<PaginationResponseDto<Game>> {
     let games: PaginationResponseDto<Game>;
     const gamesSavedInDB: Game[] = [];
@@ -52,11 +51,9 @@ export class CompositeGameRepository implements IGameRepository {
 
     return games;
   }
-
   async save(game: Game): Promise<Game> {
     return await this.postgres.save(game);
   }
-
   async addGameToLibrary(userId: string, gameId: string): Promise<void> {
     return await this.postgres.addGameToLibrary(userId, gameId);
   }

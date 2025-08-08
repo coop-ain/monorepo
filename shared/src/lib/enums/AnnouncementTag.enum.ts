@@ -1,0 +1,17 @@
+export enum AnnouncementTag {
+  PVP = 'pvp',
+  PVE = 'pve',
+  RP = 'rp',
+  RANKED = 'ranked',
+  SPEEDRUN = 'speedrun',
+  CASUAL = 'casual',
+  COMPETITIVE = 'competitive',
+  BEGINNERS = 'beginners',
+  EXPERIENCED = 'experienced',
+  TRY_HARD = 'try hard',
+  COACHING_WELCOME = 'coaching welcome',
+  COMPLETIONIST = 'completionist',
+  MIC_REQUIRED = 'micro required',
+  STREAMER_MODE = 'streamer mode',
+  CHILL = 'chill',
+}

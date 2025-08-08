@@ -1,0 +1,30 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { Game } from '../../domain/entities/game.entity';
+import { PrismaGameExtraLight } from '../../../announcement/infrastructure/persistance/database/postgres/announcement-query.repository';
+
+export class GameExtraLightDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  coverUrl: string;
+
+  static fromEntity(game: Game): GameExtraLightDto {
+    return {
+      id: game.id,
+      name: game.name,
+      coverUrl: game.coverUrl,
+    };
+  }
+
+  static fromPrisma(game: PrismaGameExtraLight): GameExtraLightDto {
+    return {
+      id: game.id,
+      name: game.name,
+      coverUrl: game.coverUrl,
+    };
+  }
+}

@@ -114,11 +114,11 @@ model Announcement {
   estimatedDuration Int?
 
   // ENUMS
-  status    AnnouncementStatus @default(OPEN)
-  tags      AnnouncementTag[]
+  status    String
+  tags      String[]
   // Métadonnées
-  createdAt Int                @default(dbgenerated("extract(epoch from now())::int"))
-  updatedAt Int                @default(dbgenerated("extract(epoch from now())::int"))
+  createdAt Int      @default(dbgenerated("extract(epoch from now())::int"))
+  updatedAt Int      @default(dbgenerated("extract(epoch from now())::int"))
 
   // Relations
   game         Game                      @relation(fields: [gameId], references: [id])
@@ -160,31 +160,6 @@ enum PlatformType {
   NINTENDO_SWITCH_2
 
   @@map("platform_types")
-}
-
-enum AnnouncementStatus {
-  OPEN
-  FULL
-  CLOSED
-  CANCELLED
-}
-
-enum AnnouncementTag {
-  PVP
-  PVE
-  RP
-  RANKED
-  SPEEDRUN
-  CASUAL
-  COMPETITIVE
-  BEGINNERS
-  EXPERIENCED
-  TRY_HARD
-  COACHING_WELCOME
-  COMPLETIONIST
-  MIC_REQUIRED
-  STREAMER_MODE
-  CHILL
 }
 
 enum ParticipantStatus {

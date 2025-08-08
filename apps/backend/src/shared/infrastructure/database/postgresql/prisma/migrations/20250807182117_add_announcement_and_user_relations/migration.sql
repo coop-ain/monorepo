@@ -5,6 +5,12 @@ ALTER TABLE "user_game_library" ALTER COLUMN "addedAt" SET DEFAULT extract(epoch
 ALTER TABLE "users" ALTER COLUMN "createdAt" SET DEFAULT extract(epoch from now())::int,
 ALTER COLUMN "updatedAt" SET DEFAULT extract(epoch from now())::int;
 
+-- DropEnum
+DROP TYPE "AnnouncementStatus";
+
+-- DropEnum
+DROP TYPE "AnnouncementTag";
+
 -- CreateTable
 CREATE TABLE "announcements" (
     "id" TEXT NOT NULL,
@@ -13,8 +19,8 @@ CREATE TABLE "announcements" (
     "nbWantedPlayers" INTEGER NOT NULL,
     "sessionDate" INTEGER NOT NULL,
     "estimatedDuration" INTEGER,
-    "status" "AnnouncementStatus" NOT NULL DEFAULT 'OPEN',
-    "tags" "AnnouncementTag"[],
+    "status" TEXT NOT NULL,
+    "tags" TEXT[],
     "createdAt" INTEGER NOT NULL DEFAULT extract(epoch from now())::int,
     "updatedAt" INTEGER NOT NULL DEFAULT extract(epoch from now())::int,
     "gameId" TEXT NOT NULL,

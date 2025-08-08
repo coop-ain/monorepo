@@ -1,0 +1,227 @@
+import { AnnouncementModel } from '../../../../shared/infrastructure/database/postgresql/prisma/generated/prisma/models/Announcement';
+import { AnnouncementStatus } from '@shared/src/lib/enums/AnnouncementStatus.enum';
+import { AnnouncementTag } from '@shared/src/lib/enums/AnnouncementTag.enum';
+import { AnnouncementException } from '../exceptions/announcement.exceptions';
+import {
+  CreateAnnouncementData,
+  UpdateAnnouncementData,
+} from '../ports/announcement.repository.interface';
+
+export class Announcement {
+  static readonly ONE_HOUR_S = 60 * 60;
+  static readonly MAX_TITLE = 100;
+  static readonly MIN_TITLE = 5;
+  static readonly MAX_DESCRIPTION = 1000;
+  static readonly MIN_DESCRIPTION = 10;
+  static readonly MAX_PLAYERS = 20;
+
+  constructor(
+    public readonly id: string,
+    public readonly title: string,
+    public readonly description: string,
+    public readonly nbWantedPlayers: number,
+    public readonly sessionDate: number,
+    public status: AnnouncementStatus,
+    public readonly tags: AnnouncementTag[],
+    public readonly createdAt: number,
+    public readonly updatedAt: number,
+    public readonly userId: string,
+    public readonly gameId: string,
+    public readonly estimatedDuration?: number,
+    public readonly participantIds: string[] = []
+  ) {}
+
+  static fromDbModel(data: AnnouncementModel): Announcement {
+    return new Announcement(
+      data.id,
+      data.title,
+      data.description,
+      data.nbWantedPlayers,
+      data.sessionDate,
+      data.status as AnnouncementStatus,
+      data.tags as AnnouncementTag[],
+      data.createdAt,
+      data.updatedAt,
+      data.userId,
+      data.gameId,
+      data.estimatedDuration
+    );
+  }
+
+  static create(data: CreateAnnouncementData): CreateAnnouncementData {
+    this.validateTitle(data.title);
+
+    if (!data.tags?.length) throw AnnouncementException.emptyTags();
+
+    this.validateDescription(data.description);
+
+    this.validateNbWantedPlayers(data.nbWantedPlayers);
+
+    if (data.sessionDate <= Math.floor(Date.now() / 1000))
+      throw AnnouncementException.pastSessionDate();
+
+    return {
+      ...data,
+      status: AnnouncementStatus.OPEN,
+    };
+  }
+
+  static canAddParticipant(
+    callerId: string,
+    ownerId: string,
+    participantIds: string[],
+    status: AnnouncementStatus,
+    nbWantedPlayers: number
+  ): boolean {
+    if (participantIds.length >= nbWantedPlayers) throw AnnouncementException.full();
+
+    if (status !== AnnouncementStatus.OPEN) throw AnnouncementException.invalidStatus(status);
+
+    if (participantIds.includes(callerId))
+      throw AnnouncementException.duplicateParticipant(callerId);
+
+    if (callerId === ownerId) throw AnnouncementException.selfJoin();
+
+    return true;
+  }
+
+  static canBeCancelled(
+    callerId: string,
+    ownerId: string,
+    currentStatus: AnnouncementStatus
+  ): boolean {
+    if (callerId !== ownerId) throw new Error('You are not the owner of this announcement');
+    if (currentStatus === AnnouncementStatus.CLOSED) return false;
+    return true;
+  }
+
+  static areWantedPlayersFull(nbPlayers: number, nbWantedPlayer: number): boolean {
+    return nbPlayers === nbWantedPlayer;
+  }
+
+  private static validateDescription(description: string): void {
+    if (!description?.trim()) throw AnnouncementException.emptyDescription();
+    if (description.length > this.MAX_DESCRIPTION)
+      throw AnnouncementException.descriptionTooLong(this.MAX_DESCRIPTION);
+    if (description.length < this.MIN_DESCRIPTION)
+      throw AnnouncementException.descriptionTooShort(this.MIN_DESCRIPTION);
+  }
+
+  private static validateNbWantedPlayers(nbWantedPlayers: number): void {
+    if (nbWantedPlayers <= 0) throw AnnouncementException.invalidPlayerCount();
+    if (nbWantedPlayers > this.MAX_PLAYERS)
+      throw AnnouncementException.tooManyPlayers(this.MAX_PLAYERS);
+  }
+
+  private static validateTitle(title: string): void {
+    if (!title?.trim()) throw AnnouncementException.emptyTitle();
+    if (title.length > Announcement.MAX_TITLE)
+      throw AnnouncementException.titleTooLong(Announcement.MAX_TITLE);
+    if (title.length < Announcement.MIN_TITLE)
+      throw AnnouncementException.titleTooShort(Announcement.MIN_TITLE);
+  }
+
+  private static canChangeTo(
+    newStatus: AnnouncementStatus,
+    currentStatus: AnnouncementStatus,
+    updatedSessionDate: number,
+    updatedNbWantedPlayers: number,
+    currentNbPlayers: number
+  ): boolean {
+    if (currentStatus === AnnouncementStatus.CANCELLED && newStatus !== AnnouncementStatus.OPEN)
+      return false;
+
+    if (newStatus === AnnouncementStatus.CLOSED) {
+      return updatedSessionDate <= Date.now();
+    }
+
+    if (newStatus === AnnouncementStatus.FULL && currentNbPlayers === updatedNbWantedPlayers) {
+      return true;
+    }
+    if (newStatus === AnnouncementStatus.CANCELLED && currentStatus === AnnouncementStatus.CLOSED) {
+      return false;
+    }
+    return true;
+  }
+
+  validateUpdate(updateData: UpdateAnnouncementData, callerId: string): void {
+    this.canEdit(callerId, updateData.status as AnnouncementStatus);
+    if (updateData.title !== undefined) {
+      Announcement.validateTitle(updateData.title);
+    }
+
+    if (updateData.description !== undefined) {
+      Announcement.validateDescription(updateData.description);
+    }
+
+    if (updateData.nbWantedPlayers !== undefined) {
+      Announcement.validateNbWantedPlayers(updateData.nbWantedPlayers);
+    }
+
+    if (updateData.sessionDate !== undefined) {
+      if (updateData.sessionDate <= Date.now()) throw AnnouncementException.pastSessionDate();
+    }
+
+    if (updateData.status !== undefined && updateData.status !== this.status) {
+      if (
+        !Announcement.canChangeTo(
+          updateData.status as AnnouncementStatus,
+          this.status,
+          updateData.sessionDate,
+          updateData.nbWantedPlayers,
+          this.participantIds.length
+        )
+      ) {
+        throw AnnouncementException.invalidStatusTransition(
+          this.status,
+          updateData.status as AnnouncementStatus
+        );
+      }
+    }
+    if (updateData.tags !== undefined) {
+      if (!updateData.tags?.length) throw AnnouncementException.emptyTags();
+    }
+  }
+
+  canJoin(userId: string): boolean {
+    return userId !== this.userId && !this.isFull() && !this.participantIds.includes(userId);
+  }
+
+  canEdit(userId: string, newStatus?: AnnouncementStatus): boolean {
+    if (userId !== this.userId) {
+      throw new Error('You are not the owner of this announcement');
+    }
+    if (this.isClosed()) {
+      throw new Error('You cannot edit a closed announcement');
+    }
+    if (this.isCancelled()) {
+      if (newStatus === undefined || newStatus !== AnnouncementStatus.OPEN)
+        throw new Error('You cannot edit a cancelled announcement');
+    }
+    return true;
+  }
+
+  canCancel(userId: string): boolean {
+    return userId === this.userId && !this.isClosed();
+  }
+
+  isStartingSoon(): boolean {
+    return this.sessionDate - Math.floor(Date.now() / 1000) < Announcement.ONE_HOUR_S;
+  }
+
+  isFull(): boolean {
+    return this.participantIds.length === this.nbWantedPlayers;
+  }
+
+  isCancelled(): boolean {
+    return this.status === AnnouncementStatus.CANCELLED;
+  }
+
+  isClosed(): boolean {
+    return this.status === AnnouncementStatus.CLOSED;
+  }
+
+  isOpen(): boolean {
+    return this.status === AnnouncementStatus.OPEN;
+  }
+}

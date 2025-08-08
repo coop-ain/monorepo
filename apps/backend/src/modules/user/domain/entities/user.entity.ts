@@ -1,4 +1,5 @@
 import { UserModel } from '../../../../shared/infrastructure/database/postgresql/prisma/generated/prisma/models/User';
+import { UserDisplayHelper } from '../helpers/user-display.helper';
 
 export class User {
   constructor(
@@ -16,13 +17,11 @@ export class User {
   ) {}
 
   get avatarUrl(): string | null {
-    return this.avatar
-      ? `https://cdn.discordapp.com/avatars/${this.discordId}/${this.avatar}.png`
-      : null;
+    return UserDisplayHelper.avatarUrl(this.discordId, this.avatar);
   }
 
   get displayName(): string {
-    return this.globalName || this.username;
+    return UserDisplayHelper.displayName(this.globalName, this.username);
   }
 
   static createFromDiscordAuth(data: {

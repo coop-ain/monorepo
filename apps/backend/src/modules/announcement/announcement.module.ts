@@ -1,0 +1,28 @@
+import { Module } from '@nestjs/common';
+import { ANNOUNCEMENT_REPOSITORY } from './domain/ports/announcement.repository.interface';
+import { PrismaAnnouncementRepository } from './infrastructure/persistance/database/postgres/announcement.repository';
+import { PostgresqlModule } from '../../shared/infrastructure/database/postgresql/postgresql.module';
+import { PrismaAnnouncementQueryRepository } from './infrastructure/persistance/database/postgres/announcement-query.repository';
+import { ANNOUNCEMENT_QUERY_HANDLER } from './application/ports/announcement-query.handler';
+import { AnnouncementController } from './infrastructure/http/controllers/announcement.controller';
+import { PostAnnouncementUseCase } from './application/use-cases/post-announcement.use-case';
+import { UpdateAnnouncementUseCase } from './application/use-cases/update-announcement.use-case';
+
+@Module({
+  imports: [PostgresqlModule],
+  controllers: [AnnouncementController],
+  providers: [
+    {
+      provide: ANNOUNCEMENT_REPOSITORY,
+      useClass: PrismaAnnouncementRepository,
+    },
+    {
+      provide: ANNOUNCEMENT_QUERY_HANDLER,
+      useClass: PrismaAnnouncementQueryRepository,
+    },
+    PostAnnouncementUseCase,
+    UpdateAnnouncementUseCase,
+  ],
+  exports: [ANNOUNCEMENT_REPOSITORY, ANNOUNCEMENT_QUERY_HANDLER],
+})
+export class AnnouncementModule {}

@@ -6,7 +6,7 @@ import {
 import { Game } from '../../../../../domain/entities/game.entity';
 import { GameSearchDto } from '../../../../../application/dtos/game-search.dto';
 import { PaginationResponseDto } from '../../../../../../../shared/application/dto/pagination-response.dto';
-import { PaginationUtils } from '@shared/src/lib/utils/pagination.utils';
+import { Utils } from '../../../../../../../shared/utils/utils';
 
 @Injectable()
 export class PrismaGameRepository {
@@ -56,12 +56,13 @@ export class PrismaGameRepository {
       }),
     ]);
 
-    const pagination = PaginationUtils.createPaginationMeta(query.offset, query.limit, total);
-    this.logger.debug(`pagination: ${JSON.stringify(pagination)}`);
-    return {
-      ...pagination,
-      data: games.map(game => Game.fromDbModel(game)),
-    } as PaginationResponseDto<Game>;
+    return Utils.buildPaginationResponseDto(
+      games,
+      total,
+      query.offset,
+      query.limit,
+      Game.fromDbModel
+    );
   }
 
   async save(game: Game): Promise<Game> {
@@ -96,10 +97,6 @@ export class PrismaGameRepository {
     });
 
     return Game.fromDbModel(savedGame);
-  }
-
-  async delete(id: string): Promise<void> {
-    await this.prisma.game.delete({ where: { id } });
   }
 
   // ────────────────────────────────
@@ -138,7 +135,7 @@ export class PrismaGameRepository {
     options: { limit: number; offset: number }
   ): Promise<PaginationResponseDto<Game>> {
     const { limit = 50, offset = 0 } = options;
-    const [total, games] = await Promise.all([
+    const [total, userLibraryItems] = await Promise.all([
       this.prisma.userLibrary.count({ where: { userId } }),
       this.prisma.userLibrary.findMany({
         where: { userId },
@@ -154,11 +151,9 @@ export class PrismaGameRepository {
         },
       }),
     ]);
-
-    return {
-      ...PaginationUtils.createPaginationMeta(offset, limit, total),
-      data: games.map(({ game }) => Game.fromDbModel(game)),
-    };
+    return Utils.buildPaginationResponseDto(userLibraryItems, total, offset, limit, ({ game }) =>
+      Game.fromDbModel(game)
+    );
   }
   async findUserGamesByGameIds(userId: string, gameIds: string[]): Promise<string[]> {
     if (gameIds.length === 0) return [];

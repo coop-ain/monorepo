@@ -1,0 +1,46 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsArray, IsEnum, IsInt, IsOptional, IsString, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import { AnnouncementTag } from '@shared/src/lib/enums/AnnouncementTag.enum';
+import { AnnouncementStatus } from '@shared/src/lib/enums/AnnouncementStatus.enum';
+
+export class AnnouncementFiltersDto {
+  @ApiPropertyOptional({ minimum: 1, maximum: 100, default: 20 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  limit?: number = 20;
+
+  @ApiPropertyOptional({ minimum: 0, default: 0 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  offset?: number = 0;
+
+  @ApiPropertyOptional({ type: [String], enum: AnnouncementTag })
+  @IsOptional()
+  @IsArray()
+  tags?: AnnouncementTag[];
+
+  @ApiPropertyOptional({ type: [String], enum: AnnouncementStatus })
+  @IsOptional()
+  @IsArray()
+  statuses?: AnnouncementStatus[];
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  search?: string;
+
+  @ApiPropertyOptional({ enum: ['createdAt', 'sessionDate', 'nbWantedPlayers'] })
+  @IsOptional()
+  @IsEnum(['createdAt', 'sessionDate', 'nbWantedPlayers'])
+  sortBy?: 'createdAt' | 'sessionDate' | 'nbWantedPlayers';
+
+  @ApiPropertyOptional({ enum: ['asc', 'desc'] })
+  @IsOptional()
+  @IsEnum(['asc', 'desc'])
+  sortDirection?: 'asc' | 'desc';
+}
