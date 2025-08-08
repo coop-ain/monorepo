@@ -8,6 +8,7 @@ import { AnnouncementController } from './infrastructure/http/controllers/announ
 import { PostAnnouncementUseCase } from './application/use-cases/post-announcement.use-case';
 import { UpdateAnnouncementUseCase } from './application/use-cases/update-announcement.use-case';
 import { JoinAnnouncementUseCase } from './application/use-cases/join-announcement.use-case';
+import { LeaveAnnouncementUseCase } from './application/use-cases/leave-announcement.use-case';
 
 @Module({
   imports: [PostgresqlModule],
@@ -24,6 +25,7 @@ import { JoinAnnouncementUseCase } from './application/use-cases/join-announceme
     PostAnnouncementUseCase,
     UpdateAnnouncementUseCase,
     JoinAnnouncementUseCase,
+    LeaveAnnouncementUseCase,
   ],
   exports: [ANNOUNCEMENT_REPOSITORY, ANNOUNCEMENT_QUERY_HANDLER],
 })

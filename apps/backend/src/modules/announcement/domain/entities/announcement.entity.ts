@@ -27,7 +27,7 @@ export class Announcement {
     public readonly updatedAt: number,
     public readonly userId: string,
     public readonly gameId: string,
-    public readonly participantIds: string[] = [],
+    public participantIds: string[] = [],
     public readonly estimatedDuration?: number
   ) {}
 
@@ -188,6 +188,18 @@ export class Announcement {
     }
   }
 
+  validateCanLeave(userId: string): void {
+    if (userId === this.userId) throw new Error('You cannot leave your own announcement');
+    if (!this.participantIds.includes(userId))
+      throw new Error('You are not a participant of this announcement');
+    if (this.isClosed()) throw new Error('You cannot leave a closed announcement');
+    if (this.isCancelled()) throw new Error('You cannot leave a cancelled announcement');
+  }
+
+  canLeave(userId: string): boolean {
+    return userId !== this.userId && this.participantIds.includes(userId);
+  }
+
   canJoin(userId: string): boolean {
     return userId !== this.userId && !this.isFull() && !this.participantIds.includes(userId);
   }
@@ -241,5 +253,40 @@ export class Announcement {
 
   isOpen(): boolean {
     return this.status === AnnouncementStatus.OPEN;
+  }
+
+  /**
+   * Met à jour le statut de l'annonce selon son état actuel
+   * @returns Le nouveau statut si changé, undefined sinon
+   */
+  updateStatusBasedOnConditions(): AnnouncementStatus | undefined {
+    const currentTime = Math.floor(Date.now() / 1000);
+    let newStatus: AnnouncementStatus | undefined;
+
+    if (currentTime >= this.sessionDate && this.status !== AnnouncementStatus.CLOSED) {
+      newStatus = AnnouncementStatus.CLOSED;
+    } else if (this.isFull() && this.status === AnnouncementStatus.OPEN) {
+      newStatus = AnnouncementStatus.FULL;
+    } else if (
+      !this.isFull() &&
+      this.status === AnnouncementStatus.FULL &&
+      currentTime < this.sessionDate
+    ) {
+      newStatus = AnnouncementStatus.OPEN;
+    }
+
+    if (newStatus && newStatus !== this.status) {
+      this.status = newStatus;
+      return newStatus;
+    }
+
+    return undefined;
+  }
+  /**
+   * Vérifie et corrige le statut, retourne true si changement
+   */
+  ensureCorrectStatus(): boolean {
+    const newStatus = this.updateStatusBasedOnConditions();
+    return newStatus !== undefined;
   }
 }

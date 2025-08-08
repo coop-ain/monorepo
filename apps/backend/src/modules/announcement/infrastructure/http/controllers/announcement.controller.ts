@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -14,6 +14,7 @@ import { Public } from '../../../../../shared/infrastructure/http/decorators/pub
 import { UpdateAnnouncementUseCase } from '../../../application/use-cases/update-announcement.use-case';
 import { UpdateAnnouncementDto } from '../../../application/dto/update-announcement.dto';
 import { JoinAnnouncementUseCase } from '../../../application/use-cases/join-announcement.use-case';
+import { LeaveAnnouncementUseCase } from '../../../application/use-cases/leave-announcement.use-case';
 
 @ApiTags('Announcements')
 @Controller('announcements')
@@ -22,7 +23,8 @@ export class AnnouncementController {
   constructor(
     private readonly postAnnouncementUseCase: PostAnnouncementUseCase,
     private readonly updateAnnouncementUseCase: UpdateAnnouncementUseCase,
-    private readonly joinAnnouncementUseCase: JoinAnnouncementUseCase
+    private readonly joinAnnouncementUseCase: JoinAnnouncementUseCase,
+    private readonly leaveAnnouncementUseCase: LeaveAnnouncementUseCase
   ) {}
 
   @Public()
@@ -94,5 +96,37 @@ export class AnnouncementController {
     @Param('callerId') callerId: string
   ): Promise<AnnouncementWithRelationsDto> {
     return await this.joinAnnouncementUseCase.execute(announcementId, callerId);
+  }
+
+  @Public()
+  @Delete(':id/leave/:callerId')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Leave an announcement',
+    description: 'Remove the current user from an announcement as a participant',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'Announcement ID',
+    example: 'cme30xjma0003i5aw01uyzz30',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Successfully left the announcement',
+    type: AnnouncementWithRelationsDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Announcement not found',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Cannot leave this announcement (not a participant, announcement closed, etc.)',
+  })
+  async leaveAnnouncement(
+    @Param('id') announcementId: string,
+    @Param('callerId') callerId: string
+  ): Promise<AnnouncementWithRelationsDto> {
+    return await this.leaveAnnouncementUseCase.execute(announcementId, callerId);
   }
 }
