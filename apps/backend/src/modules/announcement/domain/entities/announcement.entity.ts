@@ -2,10 +2,7 @@ import { AnnouncementModel } from '../../../../shared/infrastructure/database/po
 import { AnnouncementStatus } from '@shared/src/lib/enums/AnnouncementStatus.enum';
 import { AnnouncementTag } from '@shared/src/lib/enums/AnnouncementTag.enum';
 import { AnnouncementException } from '../exceptions/announcement.exceptions';
-import {
-  CreateAnnouncementData,
-  UpdateAnnouncementData,
-} from '../ports/announcement.repository.interface';
+import { ICreateAnnouncementData, IUpdateAnnouncementData } from '@shared/src';
 
 export class Announcement {
   static readonly ONE_HOUR_S = 60 * 60;
@@ -53,7 +50,7 @@ export class Announcement {
     );
   }
 
-  static create(data: CreateAnnouncementData): CreateAnnouncementData {
+  static create(data: ICreateAnnouncementData): ICreateAnnouncementData {
     this.validateTitle(data.title);
 
     if (!data.tags?.length) throw AnnouncementException.emptyTags();
@@ -144,7 +141,7 @@ export class Announcement {
     return true;
   }
 
-  validateUpdate(updateData: UpdateAnnouncementData, callerId: string): void {
+  validateUpdate(updateData: IUpdateAnnouncementData, callerId: string): void {
     this.validateCanEdit(callerId, updateData.status as AnnouncementStatus);
     if (updateData.title !== undefined) {
       Announcement.validateTitle(updateData.title);

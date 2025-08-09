@@ -24,10 +24,10 @@ export class PostAnnouncementUseCase {
     createData: CreateAnnouncementDto,
     userId: string
   ): Promise<AnnouncementWithRelationsDto> {
-    const domainCreateData = createData.toDomain(userId);
+    const domainCreateData = createData.toDomain();
     const validatedData = Announcement.create(domainCreateData);
 
-    const createdAnnouncement = await this.announcementRepository.create(validatedData);
+    const createdAnnouncement = await this.announcementRepository.create(validatedData, userId);
 
     return await this.announcementQueryHandler.findAnnouncementWithDetails(
       createdAnnouncement.id,

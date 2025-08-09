@@ -3,8 +3,10 @@ import { IsArray, IsEnum, IsInt, IsOptional, IsString, Min } from 'class-validat
 import { Type } from 'class-transformer';
 import { AnnouncementTag } from '@shared/src/lib/enums/AnnouncementTag.enum';
 import { AnnouncementStatus } from '@shared/src/lib/enums/AnnouncementStatus.enum';
+import { DtoFor } from '../../../../shared/application/dto/dto.types';
+import { IAnnouncementFilters } from '@shared/src/lib/interfaces/announcement/announcement-filter.interface';
 
-export class AnnouncementFiltersDto {
+export class AnnouncementFiltersDto implements DtoFor<IAnnouncementFilters> {
   @ApiPropertyOptional({ minimum: 1, maximum: 100, default: 20 })
   @IsOptional()
   @Type(() => Number)

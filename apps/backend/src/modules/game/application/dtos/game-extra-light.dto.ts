@@ -1,8 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Game } from '../../domain/entities/game.entity';
 import { PrismaGameExtraLight } from '../../../announcement/infrastructure/persistance/database/postgres/announcement-query.repository';
+import { DtoFor } from '../../../../shared/application/dto/dto.types';
+import { IGameExtraLight } from '@shared/src/lib/interfaces/game/game-extra-light.interface';
 
-export class GameExtraLightDto {
+export class GameExtraLightDto implements DtoFor<IGameExtraLight> {
   @ApiProperty()
   id: string;
 

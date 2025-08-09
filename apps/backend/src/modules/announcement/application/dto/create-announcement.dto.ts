@@ -11,10 +11,11 @@ import {
   Max,
   Min,
 } from 'class-validator';
-import { CreateAnnouncementData } from '../../domain/ports/announcement.repository.interface';
+import { ICreateAnnouncementData } from '@shared/src/lib/domain/modules/announcement/create-announcement-data.interface';
+import { DtoFor } from '../../../../shared/application/dto/dto.types';
 import { AnnouncementStatus } from '@shared/src/lib/enums/AnnouncementStatus.enum';
 
-export class CreateAnnouncementDto {
+export class CreateAnnouncementDto implements DtoFor<ICreateAnnouncementData, 'status'> {
   @ApiProperty({ minLength: 5, maxLength: 100 })
   @IsNotEmpty()
   @IsString()
@@ -53,12 +54,11 @@ export class CreateAnnouncementDto {
   @Min(1)
   estimatedDuration?: number;
 
-  toDomain(userId: string): CreateAnnouncementData {
+  toDomain(): ICreateAnnouncementData {
     return {
       ...this,
       tags: this.tags as string[],
-      userId,
-      status: AnnouncementStatus.OPEN,
+      status: AnnouncementStatus.OPEN as string,
     };
   }
 }

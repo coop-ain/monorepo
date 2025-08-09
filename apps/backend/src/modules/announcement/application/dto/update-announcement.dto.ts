@@ -11,11 +11,12 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
-import { UpdateAnnouncementData } from '../../domain/ports/announcement.repository.interface';
+import { IUpdateAnnouncementData } from '@shared/src/lib/domain/modules/announcement/update-announcement-data.interface';
 import { AnnouncementTag } from '@shared/src/lib/enums/AnnouncementTag.enum';
 import { AnnouncementStatus } from '@shared/src/lib/enums/AnnouncementStatus.enum';
+import { DtoFor } from '../../../../shared/application/dto/dto.types';
 
-export class UpdateAnnouncementDto {
+export class UpdateAnnouncementDto implements DtoFor<IUpdateAnnouncementData> {
   @ApiPropertyOptional({ minLength: 5, maxLength: 100 })
   @IsOptional()
   @IsString()
@@ -61,7 +62,7 @@ export class UpdateAnnouncementDto {
   @IsEnum(AnnouncementStatus)
   status?: AnnouncementStatus;
 
-  toDomain(): UpdateAnnouncementData {
+  toDomain(): IUpdateAnnouncementData {
     return {
       ...this,
       tags: this.tags as string[],

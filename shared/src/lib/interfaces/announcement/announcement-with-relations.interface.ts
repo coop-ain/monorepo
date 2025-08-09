@@ -7,5 +7,4 @@ export interface IAnnouncementWithRelations {
   owner: IPublicUser;
   game: IGameExtraLight;
   participants: IPublicUser[];
-  participantCount: number;
 }

@@ -11,5 +11,9 @@ export interface IAnnouncement {
   tags: AnnouncementTag[];
   createdAt: number;
   nbParticipants: number;
+  canJoin: boolean;
+  canEdit: boolean;
+  canCancel: boolean;
+  isStartingSoon: boolean;
   estimatedDuration?: number;
 }

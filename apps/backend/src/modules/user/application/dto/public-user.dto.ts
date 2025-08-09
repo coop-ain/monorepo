@@ -3,8 +3,10 @@ import { UserDto } from './user.dto';
 import { User } from '../../domain/entities/user.entity';
 import { UserDisplayHelper } from '../../domain/helpers/user-display.helper';
 import { PrismaPublicUserPayload } from '../../../announcement/infrastructure/persistance/database/postgres/announcement-query.repository';
+import { DtoFor } from '../../../../shared/application/dto/dto.types';
+import { IPublicUser } from '@shared/src/lib/interfaces/user/public-user.interface';
 
-export class PublicUserDto {
+export class PublicUserDto implements DtoFor<IPublicUser> {
   @ApiProperty()
   id: string;
 

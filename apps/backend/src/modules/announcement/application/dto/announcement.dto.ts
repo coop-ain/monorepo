@@ -2,8 +2,10 @@ import { AnnouncementTag } from '@shared/src/lib/enums/AnnouncementTag.enum';
 import { ApiProperty } from '@nestjs/swagger';
 import { AnnouncementStatus } from '@shared/src/lib/enums/AnnouncementStatus.enum';
 import { Announcement } from '../../domain/entities/announcement.entity';
+import { DtoFor } from '../../../../shared/application/dto/dto.types';
+import { IAnnouncement } from '@shared/src/lib/interfaces/announcement/announcement.interface';
 
-export class AnnouncementDto {
+export class AnnouncementDto implements DtoFor<IAnnouncement> {
   @ApiProperty()
   id: string;
 

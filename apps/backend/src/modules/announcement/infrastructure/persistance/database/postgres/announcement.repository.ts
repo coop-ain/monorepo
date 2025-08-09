@@ -1,11 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
-import {
-  CreateAnnouncementData,
-  IAnnouncementRepository,
-  UpdateAnnouncementData,
-} from '../../../../domain/ports/announcement.repository.interface';
+import { IAnnouncementRepository } from '../../../../domain/ports/announcement.repository.interface';
 import { PrismaClient } from '../../../../../../shared/infrastructure/database/postgresql/prisma/generated/prisma/client';
 import { Announcement } from '../../../../domain/entities/announcement.entity';
+import { ICreateAnnouncementData, IUpdateAnnouncementData } from '@shared/src';
 
 const INCLUDE_PARTICIPANTS_IDS = {
   participants: {
@@ -37,40 +34,16 @@ export class PrismaAnnouncementRepository implements IAnnouncementRepository {
     return count > 0;
   }
 
-  async findParticipantIds(announcementId: string): Promise<string[]> {
-    const participants = await this.prisma.announcementParticipant.findMany({
-      where: { announcementId },
-      select: { userId: true },
-    });
-
-    return participants.map(p => p.userId);
-  }
-
-  async getParticipantCount(announcementId: string): Promise<number> {
-    return this.prisma.announcementParticipant.count({
-      where: { announcementId },
-    });
-  }
-
-  async isParticipant(userId: string, announcementId: string): Promise<boolean> {
-    const participant = await this.prisma.announcementParticipant.findUnique({
-      where: {
-        userId_announcementId: { userId, announcementId },
-      },
-    });
-    return !!participant;
-  }
-
-  async create(data: CreateAnnouncementData): Promise<Announcement> {
+  async create(data: ICreateAnnouncementData, userId: string): Promise<Announcement> {
     const createdAnnouncement = await this.prisma.announcement.create({
       data: {
         title: data.title,
         description: data.description,
         nbWantedPlayers: data.nbWantedPlayers,
         sessionDate: data.sessionDate,
-        status: data.status,
         tags: data.tags,
-        userId: data.userId,
+        userId: userId,
+        status: data.status,
         gameId: data.gameId,
         estimatedDuration: data.estimatedDuration,
       },
@@ -79,10 +52,10 @@ export class PrismaAnnouncementRepository implements IAnnouncementRepository {
     return Announcement.fromDbModel(createdAnnouncement);
   }
 
-  async update(id: string, data: UpdateAnnouncementData): Promise<Announcement> {
+  async update(id: string, data: IUpdateAnnouncementData): Promise<Announcement> {
     const updateData = Object.fromEntries(
       Object.entries(data).filter(([, value]) => value !== undefined)
-    ) as UpdateAnnouncementData;
+    ) as IUpdateAnnouncementData;
 
     const updatedAnnouncement = await this.prisma.announcement.update({
       where: { id },
