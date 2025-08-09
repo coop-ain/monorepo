@@ -9,15 +9,9 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
-import {
-  ApiBearerAuth,
-  ApiCreatedResponse,
-  ApiOperation,
-  ApiParam,
-  ApiResponse,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiCreatedResponse, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AnnouncementWithRelationsDto } from '../../../application/dto/announcement-with-relations.dto';
 import { CreateAnnouncementDto } from '../../../application/dto/create-announcement.dto';
 import { PostAnnouncementUseCase } from '../../../application/use-cases/post-announcement.use-case';
@@ -32,10 +26,15 @@ import { GetGameAnnouncementsUseCase } from '../../../application/use-cases/get-
 import { GetMyJoinedAnnouncementsUseCase } from '../../../application/use-cases/get-my-joined-announcements.use-case';
 import { GetMyPostedAnnouncementsUseCase } from '../../../application/use-cases/get-my-posted-announcements.use-case';
 import { CancelAnnouncementUseCase } from '../../../application/use-cases/cancel-announcement.use-case';
+import { OptionalJwtCookieGuard } from '../../../../../shared/infrastructure/http/guards/optional-jwt-cookie.guard';
+import { GetOptionalUser } from '../../../../../shared/infrastructure/http/decorators/get-optional-connected-user.decorator';
+import {
+  ConnectedUser,
+  GetConnectedUser,
+} from '../../../../../shared/infrastructure/http/decorators/get-connected-user.decorator';
 
 @ApiTags('Announcements')
 @Controller('announcements')
-@ApiBearerAuth()
 export class AnnouncementController {
   constructor(
     private readonly postAnnouncementUseCase: PostAnnouncementUseCase,
@@ -49,7 +48,8 @@ export class AnnouncementController {
   ) {}
 
   @Public()
-  @Get('game/:gameId/:callerId')
+  @UseGuards(OptionalJwtCookieGuard)
+  @Get('game/:gameId')
   @ApiOperation({
     summary: 'Get announcements for a specific game',
     description: 'Retrieve paginated announcements for a game with optional filters',
@@ -71,13 +71,12 @@ export class AnnouncementController {
   async getGameAnnouncements(
     @Param('gameId') gameId: string,
     @Query() filters: AnnouncementFiltersDto,
-    @Param('callerId') callerId: string
+    @GetOptionalUser() user?: ConnectedUser
   ): Promise<PaginationResponseDto<AnnouncementWithRelationsDto>> {
-    return await this.getGameAnnouncementsUseCase.execute(gameId, filters, callerId);
+    return await this.getGameAnnouncementsUseCase.execute(gameId, filters, user.id);
   }
 
-  @Public()
-  @Get('my/joined/:callerId')
+  @Get('my/joined')
   @ApiOperation({
     summary: 'Get my joined announcements',
     description: 'Retrieve paginated announcements where the current user is a participant',
@@ -93,13 +92,12 @@ export class AnnouncementController {
   })
   async getMyJoinedAnnouncements(
     @Query() filters: AnnouncementFiltersDto,
-    @Param('callerId') callerId: string
+    @GetConnectedUser() connectedUser: ConnectedUser
   ): Promise<PaginationResponseDto<AnnouncementWithRelationsDto>> {
-    return await this.getMyJoinedAnnouncementsUseCase.execute(callerId, filters);
+    return await this.getMyJoinedAnnouncementsUseCase.execute(connectedUser.id, filters);
   }
 
-  @Public()
-  @Get('my/posted/:callerId')
+  @Get('my/posted')
   @ApiOperation({
     summary: 'Get my posted announcements',
     description: 'Retrieve paginated announcements where the current user is the owner',
@@ -115,12 +113,11 @@ export class AnnouncementController {
   })
   async getMyPostedAnnouncements(
     @Query() filters: AnnouncementFiltersDto,
-    @Param('callerId') callerId: string
+    @GetConnectedUser() connectedUser: ConnectedUser
   ): Promise<PaginationResponseDto<AnnouncementWithRelationsDto>> {
-    return await this.getMyPostedAnnouncementsUseCase.execute(callerId, filters);
+    return await this.getMyPostedAnnouncementsUseCase.execute(connectedUser.id, filters);
   }
 
-  @Public()
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
@@ -141,26 +138,23 @@ export class AnnouncementController {
     description: 'User not authenticated',
   })
   async createAnnouncement(
-    @Body() createAnnouncementDto: CreateAnnouncementDto
+    @Body() createAnnouncementDto: CreateAnnouncementDto,
+    @GetConnectedUser() connectedUser: ConnectedUser
   ): Promise<AnnouncementWithRelationsDto> {
-    return await this.postAnnouncementUseCase.execute(
-      createAnnouncementDto,
-      'cme30j7fd001ei5gc4ubnzdl6'
-    );
+    return await this.postAnnouncementUseCase.execute(createAnnouncementDto, connectedUser.id);
   }
 
-  @Public()
   @Patch(':id')
   @ApiOperation({ summary: 'Update announcement' })
   async updateAnnouncement(
     @Param('id') id: string,
-    @Body() updateDto: UpdateAnnouncementDto
+    @Body() updateDto: UpdateAnnouncementDto,
+    @GetConnectedUser() connectedUser: ConnectedUser
   ): Promise<AnnouncementWithRelationsDto> {
-    return this.updateAnnouncementUseCase.execute(id, updateDto, 'cme30j7fd001ei5gc4ubnzdl6');
+    return this.updateAnnouncementUseCase.execute(id, updateDto, connectedUser.id);
   }
 
-  @Public()
-  @Patch(':id/cancel/:callerId')
+  @Patch(':id/cancel')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Cancel an announcement',
@@ -191,13 +185,12 @@ export class AnnouncementController {
   })
   async cancelAnnouncement(
     @Param('id') announcementId: string,
-    @Param('callerId') callerId: string
+    @GetConnectedUser() connectedUser: ConnectedUser
   ): Promise<AnnouncementWithRelationsDto> {
-    return await this.cancelAnnouncementUseCase.execute(announcementId, callerId);
+    return await this.cancelAnnouncementUseCase.execute(announcementId, connectedUser.id);
   }
 
-  @Public()
-  @Post(':id/join/:callerId')
+  @Post(':id/join')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Join an announcement',
@@ -223,12 +216,11 @@ export class AnnouncementController {
   })
   async joinAnnouncement(
     @Param('id') announcementId: string,
-    @Param('callerId') callerId: string
+    @GetConnectedUser() connectedUser: ConnectedUser
   ): Promise<AnnouncementWithRelationsDto> {
-    return await this.joinAnnouncementUseCase.execute(announcementId, callerId);
+    return await this.joinAnnouncementUseCase.execute(announcementId, connectedUser.id);
   }
 
-  @Public()
   @Delete(':id/leave/:callerId')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
@@ -255,8 +247,8 @@ export class AnnouncementController {
   })
   async leaveAnnouncement(
     @Param('id') announcementId: string,
-    @Param('callerId') callerId: string
+    @GetConnectedUser() connectedUser: ConnectedUser
   ): Promise<AnnouncementWithRelationsDto> {
-    return await this.leaveAnnouncementUseCase.execute(announcementId, callerId);
+    return await this.leaveAnnouncementUseCase.execute(announcementId, connectedUser.id);
   }
 }
