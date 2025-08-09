@@ -31,6 +31,7 @@ import { AnnouncementFiltersDto } from '../../../application/dto/announcement-fi
 import { GetGameAnnouncementsUseCase } from '../../../application/use-cases/get-game-announcements.use-case';
 import { GetMyJoinedAnnouncementsUseCase } from '../../../application/use-cases/get-my-joined-announcements.use-case';
 import { GetMyPostedAnnouncementsUseCase } from '../../../application/use-cases/get-my-posted-announcements.use-case';
+import { CancelAnnouncementUseCase } from '../../../application/use-cases/cancel-announcement.use-case';
 
 @ApiTags('Announcements')
 @Controller('announcements')
@@ -43,7 +44,8 @@ export class AnnouncementController {
     private readonly leaveAnnouncementUseCase: LeaveAnnouncementUseCase,
     private readonly getGameAnnouncementsUseCase: GetGameAnnouncementsUseCase,
     private readonly getMyJoinedAnnouncementsUseCase: GetMyJoinedAnnouncementsUseCase,
-    private readonly getMyPostedAnnouncementsUseCase: GetMyPostedAnnouncementsUseCase
+    private readonly getMyPostedAnnouncementsUseCase: GetMyPostedAnnouncementsUseCase,
+    private readonly cancelAnnouncementUseCase: CancelAnnouncementUseCase
   ) {}
 
   @Public()
@@ -155,6 +157,43 @@ export class AnnouncementController {
     @Body() updateDto: UpdateAnnouncementDto
   ): Promise<AnnouncementWithRelationsDto> {
     return this.updateAnnouncementUseCase.execute(id, updateDto, 'cme30j7fd001ei5gc4ubnzdl6');
+  }
+
+  @Public()
+  @Patch(':id/cancel/:callerId')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Cancel an announcement',
+    description:
+      'Cancel an announcement (only owner can cancel, cannot cancel closed announcements)',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'Announcement ID',
+    example: 'cm1abc123def456',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Successfully cancelled the announcement',
+    type: AnnouncementWithRelationsDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Announcement not found',
+  })
+  @ApiResponse({
+    status: HttpStatus.FORBIDDEN,
+    description: 'Cannot cancel this announcement (not owner or announcement already closed)',
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'User not authenticated',
+  })
+  async cancelAnnouncement(
+    @Param('id') announcementId: string,
+    @Param('callerId') callerId: string
+  ): Promise<AnnouncementWithRelationsDto> {
+    return await this.cancelAnnouncementUseCase.execute(announcementId, callerId);
   }
 
   @Public()

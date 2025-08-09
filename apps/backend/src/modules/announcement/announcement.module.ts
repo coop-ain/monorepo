@@ -12,6 +12,7 @@ import { LeaveAnnouncementUseCase } from './application/use-cases/leave-announce
 import { GetGameAnnouncementsUseCase } from './application/use-cases/get-game-announcements.use-case';
 import { GetMyJoinedAnnouncementsUseCase } from './application/use-cases/get-my-joined-announcements.use-case';
 import { GetMyPostedAnnouncementsUseCase } from './application/use-cases/get-my-posted-announcements.use-case';
+import { CancelAnnouncementUseCase } from './application/use-cases/cancel-announcement.use-case';
 
 @Module({
   imports: [PostgresqlModule],
@@ -32,6 +33,7 @@ import { GetMyPostedAnnouncementsUseCase } from './application/use-cases/get-my-
     GetGameAnnouncementsUseCase,
     GetMyJoinedAnnouncementsUseCase,
     GetMyPostedAnnouncementsUseCase,
+    CancelAnnouncementUseCase,
   ],
   exports: [ANNOUNCEMENT_REPOSITORY, ANNOUNCEMENT_QUERY_HANDLER],
 })

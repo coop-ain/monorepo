@@ -71,16 +71,6 @@ export class Announcement {
     };
   }
 
-  static canBeCancelled(
-    callerId: string,
-    ownerId: string,
-    currentStatus: AnnouncementStatus
-  ): boolean {
-    if (callerId !== ownerId) throw new Error('You are not the owner of this announcement');
-    if (currentStatus === AnnouncementStatus.CLOSED) return false;
-    return true;
-  }
-
   static areWantedPlayersFull(nbPlayers: number, nbWantedPlayer: number): boolean {
     return nbPlayers === nbWantedPlayer;
   }
@@ -135,17 +125,22 @@ export class Announcement {
     return true;
   }
 
-  canAddParticipant(callerId: string): boolean {
-    if (this.participantIds.length >= this.nbWantedPlayers) throw AnnouncementException.full();
+  validateCanBeCancelled(callerId: string): boolean {
+    if (callerId !== this.userId) throw new Error('You are not the owner of this announcement');
+    if (this.status === AnnouncementStatus.CLOSED) return false;
+    return true;
+  }
 
+  canAddParticipant(callerId: string): boolean {
     if (this.status !== AnnouncementStatus.OPEN)
       throw AnnouncementException.invalidStatus(this.status);
 
-    if (this.participantIds.includes(callerId))
-      throw AnnouncementException.duplicateParticipant(callerId);
-
     if (callerId === this.userId) throw AnnouncementException.selfJoin();
 
+    if (this.participantIds.length >= this.nbWantedPlayers) throw AnnouncementException.full();
+
+    if (this.participantIds.includes(callerId))
+      throw AnnouncementException.duplicateParticipant(callerId);
     return true;
   }
 
