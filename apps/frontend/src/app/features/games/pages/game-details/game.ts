@@ -10,6 +10,8 @@ import { UtilsService } from '../../../../core/services/utils.service';
 import { Button } from 'primeng/button';
 import { CreateAnnouncementDialog } from '../../../announcement/components/create-announcement/create-announcement-dialog';
 import { GameAnnouncementList } from '../../../announcement/components/game-announcement-list/game-announcement-list';
+import { TranslatePipe } from '@ngx-translate/core';
+import { AuthStore } from '../../../authentication/stores/auth.store';
 
 @Component({
   selector: 'app-game',
@@ -21,17 +23,19 @@ import { GameAnnouncementList } from '../../../announcement/components/game-anno
     Button,
     CreateAnnouncementDialog,
     GameAnnouncementList,
+    TranslatePipe,
   ],
   templateUrl: './game.html',
   styleUrl: './game.scss',
 })
 export class Game implements OnDestroy {
+  public createAnnouncementVisible = false;
   private readonly route = inject(ActivatedRoute);
   private readonly gameStore = inject(GameStore);
-  private readonly utils = inject(UtilsService);
   public game = computed(() => this.gameStore.gameResource.value());
+  private readonly authStore = inject(AuthStore);
+  private readonly utils = inject(UtilsService);
   private readonly gameId = toSignal(this.route.paramMap.pipe(map(params => params.get('igdbId'))));
-  public createAnnouncementVisible = false;
 
   public constructor() {
     effect(() => {
@@ -47,12 +51,10 @@ export class Game implements OnDestroy {
   }
 
   public openCreateAnnouncementDialog(): void {
+    if (!this.authStore.isAuthenticated()) {
+      this.utils.showUserConnectedOnlyToast();
+      return;
+    }
     this.createAnnouncementVisible = true;
-  }
-  public closeCreateAnnouncementDialog(): void {
-    this.createAnnouncementVisible = false;
-  }
-  public onAnnouncementCreated(): void {
-    this.createAnnouncementVisible = false;
   }
 }

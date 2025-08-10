@@ -28,9 +28,8 @@
     <!-- Annonces -->
     <div class="announcements-container">
       <app-game-announcement-list [gameId]="game()!.id" />
-
       <p-button
-        label=" + Créer une annonce"
+        [label]="'announcement.createButton' | translate"
         [raised]="true"
         class="create-announcement-btn"
         (click)="openCreateAnnouncementDialog()"

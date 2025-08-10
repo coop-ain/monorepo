@@ -1,9 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { LanguageService } from './language.service';
+import { MessageService } from 'primeng/api';
 
 @Injectable({ providedIn: 'root' })
 export class UtilsService {
+  protected readonly toast = inject(MessageService);
   private readonly router = inject(Router);
   private readonly languageService = inject(LanguageService);
 
@@ -20,6 +22,15 @@ export class UtilsService {
     const element = document.getElementById('scroll-container');
     if (!element) return;
     element.scrollTop = 10;
+  }
+
+  public showUserConnectedOnlyToast(): void {
+    this.toast.add({
+      severity: 'warn',
+      summary: this.translate('dev.warn'),
+      detail: this.translate('auth.onlyForConnected'),
+      life: 3000,
+    });
   }
 }
 

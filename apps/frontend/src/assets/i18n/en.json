@@ -62,6 +62,7 @@
     "info": "Info"
   },
   "announcement": {
+    "createButton": "+ Create announcement",
     "create": {
       "title": "Create Announcement",
       "dialog": {
