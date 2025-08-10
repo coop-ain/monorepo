@@ -1,6 +1,7 @@
 import { AnnouncementWithRelationsDto } from '../dto/announcement-with-relations.dto';
 import { PaginationResponseDto } from '../../../../shared/application/dto/pagination-response.dto';
 import { AnnouncementFiltersDto } from '../dto/announcement-filters.dto';
+import { AnnouncementLightDto } from '../dto/announcement-light.dto';
 
 export const ANNOUNCEMENT_QUERY_HANDLER = Symbol('ANNOUNCEMENT_QUERY_HANDLER');
 
@@ -14,15 +15,15 @@ export abstract class IAnnouncementQueryHandler {
     gameId: string,
     filters: AnnouncementFiltersDto,
     currentUserId?: string
-  ): Promise<PaginationResponseDto<AnnouncementWithRelationsDto>>;
+  ): Promise<PaginationResponseDto<AnnouncementLightDto>>;
 
   abstract findUserJoinedAnnouncements(
     userId: string,
     filters: AnnouncementFiltersDto
-  ): Promise<PaginationResponseDto<AnnouncementWithRelationsDto>>;
+  ): Promise<PaginationResponseDto<AnnouncementLightDto>>;
 
   abstract findUserPostedAnnouncements(
     userId: string,
     filters: AnnouncementFiltersDto
-  ): Promise<PaginationResponseDto<AnnouncementWithRelationsDto>>;
+  ): Promise<PaginationResponseDto<AnnouncementLightDto>>;
 }

@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { ANNOUNCEMENT_REPOSITORY } from './domain/ports/announcement.repository.interface';
 import { PrismaAnnouncementRepository } from './infrastructure/persistance/database/postgres/announcement.repository';
 import { PostgresqlModule } from '../../shared/infrastructure/database/postgresql/postgresql.module';
@@ -13,9 +13,10 @@ import { GetGameAnnouncementsUseCase } from './application/use-cases/get-game-an
 import { GetMyJoinedAnnouncementsUseCase } from './application/use-cases/get-my-joined-announcements.use-case';
 import { GetMyPostedAnnouncementsUseCase } from './application/use-cases/get-my-posted-announcements.use-case';
 import { CancelAnnouncementUseCase } from './application/use-cases/cancel-announcement.use-case';
+import { AuthModule } from '../auth/auth.module';
 
 @Module({
-  imports: [PostgresqlModule],
+  imports: [PostgresqlModule, forwardRef(() => AuthModule)],
   controllers: [AnnouncementController],
   providers: [
     {

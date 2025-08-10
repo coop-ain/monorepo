@@ -4,8 +4,8 @@ import {
   IAnnouncementQueryHandler,
 } from '../ports/announcement-query.handler';
 import { PaginationResponseDto } from '../../../../shared/application/dto/pagination-response.dto';
-import { AnnouncementWithRelationsDto } from '../dto/announcement-with-relations.dto';
 import { AnnouncementFiltersDto } from '../dto/announcement-filters.dto';
+import { AnnouncementLightDto } from '../dto/announcement-light.dto';
 
 @Injectable()
 export class GetMyPostedAnnouncementsUseCase {
@@ -17,7 +17,7 @@ export class GetMyPostedAnnouncementsUseCase {
   async execute(
     userId: string,
     filters: AnnouncementFiltersDto = {}
-  ): Promise<PaginationResponseDto<AnnouncementWithRelationsDto>> {
+  ): Promise<PaginationResponseDto<AnnouncementLightDto>> {
     return this.announcementQueryHandler.findUserPostedAnnouncements(userId, filters);
   }
 }

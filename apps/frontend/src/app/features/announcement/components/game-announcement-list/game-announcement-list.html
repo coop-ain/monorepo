@@ -1,0 +1,7 @@
+@if (announcements().data.length > 0) {
+  <div class="announcement-list">
+    @for (announcement of announcements().data; track announcement.id) {
+      <app-announcement-card [announcement]="announcement" />
+    }
+  </div>
+}

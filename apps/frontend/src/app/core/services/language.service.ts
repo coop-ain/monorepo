@@ -56,12 +56,11 @@ export class LanguageService {
     this.setupLanguageEffects();
   }
 
-  public translateText(key: string): string {
+  public translateText(key: string, params?: Record<string, string>): string {
+    if (params) {
+      return this.translate.instant(key, params);
+    }
     return this.translate.instant(key);
-  }
-
-  private getDefaultLanguage(): string {
-    return this.defaultLanguage;
   }
 
   public async changeLanguage(
@@ -134,6 +133,10 @@ export class LanguageService {
 
   public buildRoute(segments: string[]): string[] {
     return ['/', this.currentLanguage(), ...segments];
+  }
+
+  private getDefaultLanguage(): string {
+    return this.defaultLanguage;
   }
 
   private initializeLanguage(): void {

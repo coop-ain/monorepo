@@ -9,6 +9,7 @@ export class GameStore {
   private readonly router = inject(Router);
   private readonly apiUrl = `${env.apiUrl}/games`;
   public readonly itemsPerPage = 50;
+  public initSearch = signal(false);
   private previousSearchParams: IGameSearch = {
     search: '',
     limit: this.itemsPerPage,
@@ -17,6 +18,7 @@ export class GameStore {
   private readonly searchParams = signal<IGameSearch>(this.previousSearchParams);
   public readonly searchResource = httpResource<IPaginationResponse<IGameLight>>(
     () => {
+      if (!this.initSearch()) return;
       const params = this.searchParams();
       return {
         url: `${this.apiUrl}/search`,

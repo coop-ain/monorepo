@@ -1,3 +1,5 @@
+@use "../../../styles/mixins" as mixins;
+
 .layout-container {
   display: grid;
   grid-template-columns: 1fr;
@@ -40,22 +42,7 @@
   min-width: 0;
   scroll-behavior: smooth;
 
-  &::-webkit-scrollbar {
-    width: 8px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.1);
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: rgba(99, 102, 241, 0.6);
-    border-radius: 4px;
-
-    &:hover {
-      background: rgba(99, 102, 241, 0.8);
-    }
-  }
+  @include mixins.app-scrollbar();
 }
 
 .page-content {

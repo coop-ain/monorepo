@@ -26,6 +26,16 @@
 
     <!-- Filtres -->
     <!-- Annonces -->
-    <div class="announcements-container"></div>
+    <div class="announcements-container">
+      <app-game-announcement-list [gameId]="game()!.id" />
+
+      <p-button
+        label=" + Créer une annonce"
+        [raised]="true"
+        class="create-announcement-btn"
+        (click)="openCreateAnnouncementDialog()"
+        (keydown.enter)="openCreateAnnouncementDialog()" />
+      <app-create-announcement-dialog [game]="game()!" [(visible)]="createAnnouncementVisible" />
+    </div>
   </div>
 }

@@ -4,6 +4,7 @@ import { AuthStore } from '../../authentication/stores/auth.store';
 import { IGameLight } from '@shared/src';
 import { computed, signal } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
+import { waitForRequestCompletion } from '@frontend/src/app/features/announcement/components/create-announcement/create-announcement-dialog';
 
 describe('UserStore', () => {
   let store: UserStore;
@@ -17,6 +18,7 @@ describe('UserStore', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
+      imports: [waitForRequestCompletion],
       providers: [UserStore, { provide: AuthStore, useValue: authStoreMock }, provideHttpClient()],
     });
 

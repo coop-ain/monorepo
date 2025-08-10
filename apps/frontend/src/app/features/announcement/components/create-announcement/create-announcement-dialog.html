@@ -1,0 +1,275 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [breakpoints]="{ '960px': '75vw', '640px': '95vw' }"
+  [style]="{ width: '90vw', maxWidth: '500px' }"
+  [header]="'announcement.create.title' | translate"
+  class="create-announcement-dialog"
+  (onHide)="onCancel()"
+  aria-labelledby="dialog-header"
+  aria-describedby="dialog-description">
+  <div id="dialog-description" class="sr-only">
+    {{ 'announcement.create.dialog.description' | translate }}
+  </div>
+
+  <div id="game-description" class="mb-4 p-3 bg-primary-50 border-l-4 border-primary-500 rounded">
+    <i class="pi pi-gamepad-2 mr-2 text-primary-600"></i>
+    <strong>{{ game().name }}</strong>
+  </div>
+
+  <form
+    [formGroup]="form"
+    (ngSubmit)="onSubmit()"
+    class="flex flex-col gap-0"
+    novalidate
+    [attr.aria-label]="'announcement.create.form.label' | translate">
+    <!-- GameId -->
+    <input type="hidden" formControlName="gameId" />
+
+    <!-- Titre -->
+    <div class="form-field">
+      <label for="title" class="form-label">
+        {{ 'announcement.create.fields.title.label' | translate }}
+        <span class="text-red-500 ml-1">*</span>
+      </label>
+      @if (titleControl().invalid && titleControl().touched) {
+        <small id="title-error" class="form-error">
+          {{ titleErrorMessage() }}
+        </small>
+      }
+      <input
+        pInputText
+        id="title"
+        formControlName="title"
+        class="w-full"
+        [class.ng-invalid]="titleControl().invalid && titleControl().touched"
+        maxlength="100"
+        aria-describedby="title-error title-hint"
+        [attr.aria-invalid]="titleControl().invalid && titleControl().touched"
+        autocomplete="off"
+        placeholder="{{ 'announcement.create.fields.title.placeholder' | translate }}" />
+      <small id="title-hint" class="form-hint form-counter">
+        {{
+          'announcement.create.fields.title.counter'
+            | translate
+              : {
+                  current: titleControl().value?.length || 0,
+                  max: 100,
+                }
+        }}
+      </small>
+    </div>
+
+    <!-- Description -->
+    <div class="form-field">
+      <label for="description" class="form-label">
+        {{ 'announcement.create.fields.description.label' | translate }}
+        <span class="text-red-500 ml-1">*</span>
+      </label>
+      @if (descriptionControl().invalid && descriptionControl().touched) {
+        <small id="description-error" class="form-error">
+          {{ descriptionErrorMessage() }}
+        </small>
+      }
+      <textarea
+        pInputTextarea
+        id="description"
+        formControlName="description"
+        rows="12"
+        class="w-full resize-none"
+        [class.ng-invalid]="descriptionControl().invalid && descriptionControl().touched"
+        maxlength="1000"
+        aria-describedby="description-error description-hint"
+        [attr.aria-invalid]="descriptionControl().invalid && descriptionControl().touched"
+        placeholder="{{ 'announcement.create.fields.description.placeholder' | translate }}"></textarea>
+      <small id="description-hint" class="form-hint form-counter">
+        {{
+          'announcement.create.fields.description.counter'
+            | translate
+              : {
+                  current: descriptionControl().value?.length || 0,
+                  max: 1000,
+                }
+        }}
+      </small>
+    </div>
+
+    <!-- Nombre de joueurs -->
+    <div class="form-field">
+      <label for="nbWantedPlayers" class="form-label">
+        {{ 'announcement.create.fields.players.label' | translate }}
+        <span class="text-red-500 ml-1">*</span>
+      </label>
+      @if (playersControl().invalid && playersControl().touched) {
+        <small id="players-error" class="form-error">
+          {{ 'announcement.create.fields.players.error.range' | translate }}
+        </small>
+      }
+      <div class="number-input-container">
+        <p-inputNumber
+          id="nbWantedPlayers"
+          formControlName="nbWantedPlayers"
+          [min]="1"
+          [max]="20"
+          [showButtons]="true"
+          buttonLayout="horizontal"
+          inputId="horizontal"
+          decrementButtonClass="p-button-secondary"
+          incrementButtonClass="p-button-secondary"
+          incrementButtonIcon="pi pi-plus"
+          decrementButtonIcon="pi pi-minus"
+          class="w-full"
+          [class.ng-invalid]="playersControl().invalid && playersControl().touched"
+          aria-describedby="players-error players-hint"
+          [attr.aria-invalid]="playersControl().invalid && playersControl().touched"
+          [inputStyle]="{ 'text-align': 'center', 'font-size': '16px' }" />
+      </div>
+      <small id="players-hint" class="form-hint">
+        {{ 'announcement.create.fields.players.hint' | translate }}
+      </small>
+    </div>
+
+    <!-- Date et heure -->
+    <div class="form-field">
+      <label for="sessionDate" class="form-label">
+        {{ 'announcement.create.fields.date.label' | translate }}
+        <span class="text-red-500 ml-1">*</span>
+      </label>
+      @if (dateControl().invalid && dateControl().touched) {
+        <small id="date-error" class="form-error">
+          {{ 'announcement.create.fields.date.error.future' | translate }}
+        </small>
+      }
+      <p-datepicker
+        id="sessionDate"
+        formControlName="sessionTimestamp"
+        [attr.aria-invalid]="dateControl().invalid && dateControl().touched"
+        [class.ng-invalid]="dateControl().invalid && dateControl().touched"
+        [showTime]="true"
+        [hourFormat]="'24'"
+        [minDate]="minDate"
+        [placeholder]="'announcement.create.fields.date.placeholder' | translate"
+        [touchUI]="isMobile()"
+        [showIcon]="true"
+        iconDisplay="input"
+        dateFormat="dd/mm/yy"
+        class="w-full"
+        aria-describedby="date-error date-hint"
+        [inputStyle]="{ 'font-size': '16px' }"
+        [style]="{ width: '100%' }"
+        [appendTo]="'body'"></p-datepicker>
+      <small id="date-hint" class="form-hint">
+        @if (sessionDateForDisplay()) {
+          {{
+            'announcement.create.fields.date.preview' | translate: { date: formatDateForUser(sessionDateForDisplay()!) }
+          }}
+        } @else {
+          {{ 'announcement.create.fields.date.hint' | translate }}
+        }
+      </small>
+    </div>
+
+    <!-- Tags -->
+    <div class="form-field">
+      <span class="form-label">
+        {{ 'announcement.create.fields.tags.label' | translate }}
+        <span class="text-red-500 ml-1">*</span>
+      </span>
+      @if (tagsInvalid()) {
+        <small id="tags-error" class="form-error">
+          {{ 'announcement.create.fields.tags.error.required' | translate }}
+        </small>
+      }
+      <div
+        class="tags-container"
+        [class.p-invalid]="tagsInvalid()"
+        aria-describedby="tags-hint tags-error"
+        [attr.aria-invalid]="tagsInvalid()">
+        @for (tag of Object.values(AnnouncementTag); track tag) {
+          <app-tag
+            [tag]="tag"
+            [isSelected]="isTagSelected(tag)"
+            (click)="toggleTag(tag)"
+            (keydown.enter)="toggleTag(tag)"
+            class="tag-item"
+            [attr.aria-pressed]="isTagSelected(tag)"
+            role="button"
+            tabindex="0" />
+        }
+      </div>
+      <small id="tags-hint" class="form-hint form-counter">
+        {{ 'announcement.create.fields.tags.counter' | translate: { count: selectedTags().length } }}
+      </small>
+    </div>
+
+    <!-- Durée estimée (optionnel) -->
+    <div class="form-field">
+      <label for="estimatedDuration" class="form-label">
+        {{ 'announcement.create.fields.duration.label' | translate }}
+        <span class="text-surface-500 ml-1">({{ 'common.optional' | translate }})</span>
+      </label>
+      <div class="number-input-container">
+        <p-inputNumber
+          id="estimatedDuration"
+          formControlName="estimatedDuration"
+          [min]="1"
+          [max]="48"
+          suffix=" h"
+          [showButtons]="true"
+          buttonLayout="horizontal"
+          incrementButtonIcon="pi pi-plus"
+          decrementButtonIcon="pi pi-minus"
+          class="w-full"
+          aria-describedby="duration-hint"
+          [inputStyle]="{ 'text-align': 'center', 'font-size': '16px' }"
+          placeholder="2" />
+      </div>
+      <small id="duration-hint" class="form-hint">
+        {{ 'announcement.create.fields.duration.hint' | translate }}
+      </small>
+      @if (form.get('estimatedDuration')?.value) {
+        <br />
+        <strong>{{
+          'announcement.create.fields.duration.preview'
+            | translate: { duration: formatDuration(form.get('estimatedDuration')?.value!) }
+        }}</strong>
+      }
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="dialog-actions">
+      <p-button
+        [label]="'common.actions.cancel' | translate"
+        icon="pi pi-times"
+        [text]="true"
+        (onClick)="onCancel()"
+        severity="secondary"
+        class="cancel-btn"
+        type="button"
+        aria-describedby="cancel-hint" />
+      <div id="cancel-hint" class="sr-only">{{ 'announcement.create.actions.cancel_hint' | translate }}</div>
+
+      <p-button
+        [label]="'announcement.create.actions.submit' | translate"
+        severity="success"
+        icon="pi pi-check"
+        (onClick)="onSubmit()"
+        [loading]="isSubmitting()"
+        [disabled]="!isFormValid()"
+        class="submit-btn"
+        type="submit"
+        [attr.aria-describedby]="!isFormValid() ? 'submit-disabled-hint' : 'submit-hint'" />
+      @if (!isFormValid()) {
+        <div id="submit-disabled-hint" class="sr-only">
+          {{ 'announcement.create.actions.submit_disabled_hint' | translate }}
+        </div>
+      } @else {
+        <div id="submit-hint" class="sr-only">{{ 'announcement.create.actions.submit_hint' | translate }}</div>
+      }
+    </div>
+  </ng-template>
+</p-dialog>

@@ -1,4 +1,4 @@
-@use "./_mixins.scss" as mixins;
+@use "styles/mixins" as mixins;
 
 @tailwind base;
 @tailwind components;
@@ -10,9 +10,14 @@
 @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
 
 :root {
-  --navbar-width: 256px;
-  --primary-color: #3b82f6;
-  --primary-color-text: #ffffff;
+  --primary-color-text: #fbf8ff;
+  --primary-color: #4f46e5;
+  --secondary-color: #7132ff;
+  --tertiary-color: #dc20bc;
+  --tertiary-hover-color: #7d1471;
+  --tertiary-soft-hover-color: rgb(220 32 188 / 0.2);
+  --accent-color: rgb(76, 236, 213);
+  --accent-hover-color: #97f8e6;
   --font-primary: "Poppins", "Segoe UI", system-ui, sans-serif;
   --font-accent: "Orbitron", sans-serif;
   --font-logo: "Audiowide", "Poppins", sans-serif;
@@ -26,12 +31,36 @@
   --text-3xl: 1.875rem; /* 30px - H2 */
   --text-4xl: 2.25rem; /* 36px - H1 */
   --text-5xl: 3rem; /* 48px - Hero titles */
+
+  /* Override Primeng */
+  --p-button-primary-color: var(--primary-color-text) !important;
+  --p-button-primary-hover-color: var(--primary-color-text) !important;
+  --p-dialog-color: var(--primary-color-text) !important;
+  --p-text-color: var(--primary-color-text) !important;
+
+  --p-button-success-background: var(--accent-color) !important;
+  --p-button-success-border-color: var(--accent-color) !important;
+  --p-button-success-hover-background: var(--accent-hover-color) !important;
+  --p-button-success-hover-border-color: var(--accent-hover-color) !important;
+  --p-button-success-active-background: var(--accent-hover-color) !important;
+  --p-button-success-active-border-color: var(--accent-hover-color) !important;
+
+  /* Tags colors */
+  --purple-base: 139, 92, 246;
+  --blue-base: 99, 102, 241;
+  --orange-base: 251, 146, 60;
+  --green-base: 52, 211, 153;
+  --red-base: 248, 113, 113;
+  --yellow-base: 250, 204, 21;
+  --pink-base: 244, 114, 182;
+  --cyan-base: 34, 211, 238;
 }
 
 html {
   position: relative;
   font-weight: normal;
   font-size: 16px;
+  color: var(--primary-color-text);
 
   background: linear-gradient(180deg, #00002c 0%, #4000b1 100%);
 
@@ -100,4 +129,18 @@ h6 {
 
 .invisible-scrollbar {
   @include mixins.invisible-scrollbar;
+}
+
+.p-button-primary {
+  color: #ffffff !important;
+}
+
+:root ::ng-deep p-button {
+  color: white !important;
+
+  button {
+    span {
+      color: white !important;
+    }
+  }
 }

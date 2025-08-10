@@ -76,6 +76,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     switch (code) {
       case 'GAME_NOT_FOUND':
       case 'USER_NOT_FOUND':
+      case 'RESOURCE_NOT_FOUND':
         return HttpStatus.NOT_FOUND;
 
       case 'USER_ALREADY_EXISTS':
@@ -83,6 +84,19 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       case 'INVALID_DISCORD_ID':
       case 'GAME_SEARCH_FAILED':
       case 'INVALID_SEARCH_REQUEST':
+      case 'INVALID_USER_ID':
+      case 'ANNOUNCEMENT_TITLE_TOO_LONG':
+      case 'ANNOUNCEMENT_TITLE_TOO_SHORT':
+      case 'ANNOUNCEMENT_TITLE_EMPTY':
+      case 'ANNOUNCEMENT_DESCRIPTION_TOO_LONG':
+      case 'ANNOUNCEMENT_DESCRIPTION_TOO_SHORT':
+      case 'ANNOUNCEMENT_DESCRIPTION_EMPTY':
+      case 'ANNOUNCEMENT_TAGS_EMPTY':
+      case 'ANNOUNCEMENT_INVALID_PLAYER_COUNT':
+      case 'ANNOUNCEMENT_TOO_MANY_PLAYERS':
+      case 'ANNOUNCEMENT_PAST_DATE':
+      case 'ANNOUNCEMENT_INVALID_STATUS_TRANSITION':
+      case 'ANNOUNCEMENT_INVALID_STATUS':
         return HttpStatus.BAD_REQUEST;
 
       case 'INVALID_TOKEN':
@@ -90,16 +104,27 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       case 'MISSING_TOKEN':
       case 'REFRESH_TOKEN_NOT_FOUND':
       case 'DISCORD_AUTH_FAILED':
+      case 'UNAUTHORIZED_ACTION':
         return HttpStatus.UNAUTHORIZED;
 
       case 'ACCOUNT_DISABLED':
+      case 'FORBIDDEN_ACTION':
         return HttpStatus.FORBIDDEN;
+
+      case 'ANNOUNCEMENT_EXISTING_ACTIVE_ANNOUNCEMENT':
+      case 'ANNOUNCEMENT_DUPLICATE_PARTICIPANT':
+      case 'ANNOUNCEMENT_SELF_JOIN':
+      case 'ANNOUNCEMENT_FULL':
+        return HttpStatus.CONFLICT;
 
       case 'IGDB_API_UNAVAILABLE':
         return HttpStatus.SERVICE_UNAVAILABLE;
 
       case 'IGDB_RATE_LIMIT_EXCEEDED':
         return HttpStatus.TOO_MANY_REQUESTS;
+
+      case 'OPERATION_FAILED':
+        return HttpStatus.INTERNAL_SERVER_ERROR;
 
       default:
         return HttpStatus.BAD_REQUEST;

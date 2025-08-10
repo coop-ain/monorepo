@@ -3,7 +3,6 @@ import { AnnouncementStatus } from '@shared/src/lib/enums/AnnouncementStatus.enu
 
 export class AnnouncementException extends DomainException {
   readonly code: string;
-  tatic;
 
   private constructor(message: string, code: string, details?: unknown) {
     super(message, details);
@@ -12,6 +11,13 @@ export class AnnouncementException extends DomainException {
 
   static full(): AnnouncementException {
     return new AnnouncementException('Announcement is full', 'ANNOUNCEMENT_FULL');
+  }
+
+  static existingActiveAnnouncement(): AnnouncementException {
+    return new AnnouncementException(
+      `You already have an active announcement for this game`,
+      'ANNOUNCEMENT_EXISTING_ACTIVE_ANNOUNCEMENT'
+    );
   }
 
   static invalidStatus(status: string): AnnouncementException {

@@ -48,12 +48,142 @@
       "aria": "Remove {{ name }} from library",
       "text": "Remove from library"
     },
-    "goToGameAria": "Show details of {{ name }}"
+    "goToGameAria": "Show details of {{ name }}",
+    "noGames": "You don't have any games in your library yet"
   },
   "dev": {
     "warn": "Warning",
     "success": "Success",
     "error": "Error",
     "info": "Info"
+  },
+  "announcement": {
+    "create": {
+      "title": "Create Announcement",
+      "dialog": {
+        "description": "Form to create a new teammate search announcement"
+      },
+      "form": {
+        "label": "Announcement creation form"
+      },
+      "fields": {
+        "title": {
+          "label": "Announcement Title",
+          "placeholder": "Farming session...",
+          "counter": "{{current}}/{{max}} characters",
+          "error": {
+            "required": "Title is required",
+            "minlength": "Title must be at least 3 characters long",
+            "maxlength": "Title cannot exceed {{max}} characters"
+          }
+        },
+        "description": {
+          "label": "Description",
+          "placeholder": "Hi ! I'm Looking for teammates for...",
+          "counter": "{{current}}/{{max}} characters",
+          "error": {
+            "required": "Description is required",
+            "minlength": "Description must be at least 10 characters long",
+            "maxlength": "Description cannot exceed {{max}} characters"
+          }
+        },
+        "tags": {
+          "label": "Tags",
+          "counter": "{{count}} tag(s) selected",
+          "error": {
+            "required": "At least one tag must be selected"
+          }
+        },
+        "players": {
+          "label": "Number of Players Wanted",
+          "hint": "How many players are you looking for (excluding yourself)?",
+          "error": {
+            "required": "Number of players is required",
+            "range": "Number of players must be between 1 and 20"
+          }
+        },
+        "date": {
+          "label": "Session Date & Time",
+          "placeholder": "Select date and time",
+          "hint": "When do you want to organize this session?",
+          "preview": "Session scheduled for {{date}}",
+          "error": {
+            "required": "Date and time are required",
+            "future": "Date and time must be in the future"
+          }
+        },
+        "duration": {
+          "label": "Estimated Duration",
+          "hint": "How long do you plan to play?",
+          "preview": "Session of approximately {{duration}}"
+        }
+      },
+      "actions": {
+        "label": "Available actions",
+        "cancel_hint": "Cancel creation and close window",
+        "submit_hint": "Create announcement with entered information",
+        "submit_disabled_hint": "Please fill in all required fields to continue",
+        "submit": "Submit"
+      },
+      "toast": {
+        "success": "You announcement has been created !",
+        "error": "An error occurred: {{error}}"
+      }
+    },
+    "tags": {
+      "pvp": "PvP",
+      "pve": "PvE",
+      "rp": "Role Playing",
+      "ranked": "Ranked",
+      "speedrun": "Speedrun",
+      "casual": "Casual",
+      "competitive": "Competitive",
+      "beginners": "Beginner",
+      "experienced": "Experienced",
+      "tryHard": "Try Hard",
+      "coachingWelcome": "Help/Coaching Welcome",
+      "completionist": "Completionist",
+      "micRequired": "Mic Required",
+      "streamerMode": "Will be Streaming",
+      "chill": "Chill"
+    }
+  },
+  "common": {
+    "required": "required",
+    "optional": "optional",
+    "loading": "Loading...",
+    "actions": {
+      "cancel": "Cancel",
+      "save": "Save",
+      "delete": "Delete",
+      "edit": "Edit",
+      "create": "Create",
+      "search": "Search",
+      "filter": "Filter",
+      "clear": "Clear",
+      "submit": "Submit",
+      "back": "Back",
+      "next": "Next",
+      "previous": "Previous",
+      "close": "Close"
+    },
+    "validation": {
+      "required": "This field is required",
+      "email": "Please enter a valid email address",
+      "min": "Value must be greater than or equal to {{min}}",
+      "max": "Value must be less than or equal to {{max}}",
+      "minlength": "Must contain at least {{min}} characters",
+      "maxlength": "Cannot exceed {{max}} characters"
+    },
+    "time": {
+      "minute": "minute",
+      "minutes": "minutes",
+      "hour": "hour",
+      "hours": "hours",
+      "day": "day",
+      "days": "days",
+      "ago": "ago",
+      "in": "in"
+    }
   }
 }

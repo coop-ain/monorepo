@@ -3,6 +3,7 @@ import { IAnnouncementRepository } from '../../../../domain/ports/announcement.r
 import { PrismaClient } from '../../../../../../shared/infrastructure/database/postgresql/prisma/generated/prisma/client';
 import { Announcement } from '../../../../domain/entities/announcement.entity';
 import { ICreateAnnouncementData, IUpdateAnnouncementData } from '@shared/src';
+import { AnnouncementStatus } from '@shared/src/lib/enums/AnnouncementStatus.enum';
 
 const INCLUDE_PARTICIPANTS_IDS = {
   participants: {
@@ -79,6 +80,20 @@ export class PrismaAnnouncementRepository implements IAnnouncementRepository {
         where: { id },
       });
     });
+  }
+
+  async hasActiveAnnouncementForGame(userId: string, gameId: string): Promise<boolean> {
+    const count = await this.prisma.announcement.count({
+      where: {
+        userId: userId,
+        gameId: gameId,
+        status: {
+          in: [AnnouncementStatus.OPEN, AnnouncementStatus.FULL],
+        },
+      },
+    });
+
+    return count > 0;
   }
 
   async addParticipant(userId: string, announcementId: string): Promise<void> {

@@ -12,8 +12,8 @@ export class UtilsService {
     void this.router.navigate(this.languageService.buildRoute(['games', gameId.toString()]));
   }
 
-  public translate(key: string): string {
-    return this.languageService.translateText(key);
+  public translate(key: string, params?: Record<string, string>): string {
+    return this.languageService.translateText(key, params);
   }
 
   public scrollToTop(): void {
@@ -21,4 +21,23 @@ export class UtilsService {
     if (!element) return;
     element.scrollTop = 10;
   }
+}
+
+export function waitForRequestCompletion(resourceGetter: () => any): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const checkStatus = () => {
+      const resource = resourceGetter();
+      if (!resource.isLoading()) {
+        if (resource.error()) {
+          reject(resource.error() as Error);
+        } else {
+          resolve();
+        }
+      } else {
+        // Vérifier à nouveau dans 50ms
+        setTimeout(checkStatus, 50);
+      }
+    };
+    checkStatus();
+  });
 }

@@ -48,12 +48,142 @@
       "aria": "Retirer {{ name }} de la bibliothèque",
       "text": "Retirer de la bibliothèque"
     },
-    "goToGameAria": "Voir les détails de {{ name }}"
+    "goToGameAria": "Voir les détails de {{ name }}",
+    "noGames": "Vous n'avez encore ajouté aucun jeu"
   },
   "dev": {
     "warn": "Attention",
     "success": "Succès",
     "error": "Erreur",
     "info": "Info"
+  },
+  "announcement": {
+    "create": {
+      "title": "Créer une annonce",
+      "dialog": {
+        "description": "Formulaire pour créer une nouvelle annonce de recherche de coéquipiers"
+      },
+      "form": {
+        "label": "Formulaire de création d'annonce"
+      },
+      "fields": {
+        "title": {
+          "label": "Titre de l'annonce",
+          "placeholder": "Session de farm...",
+          "counter": "{{current}}/{{max}} caractères",
+          "error": {
+            "required": "Le titre est requis",
+            "minlength": "Le titre doit contenir au moins 3 caractères",
+            "maxlength": "Le titre ne peut pas dépasser {{max}} caractères"
+          }
+        },
+        "description": {
+          "label": "Description",
+          "placeholder": "Hello, je suis à la recherche de joueurs pour...",
+          "counter": "{{current}}/{{max}} caractères",
+          "error": {
+            "required": "La description est requise",
+            "minlength": "La description doit contenir au moins 10 caractères",
+            "maxlength": "La description ne peut pas dépasser {{max}} caractères"
+          }
+        },
+        "tags": {
+          "label": "Tags",
+          "counter": "{{count}} tag(s) sélectionné(s)",
+          "error": {
+            "required": "Au moins un tag doit être sélectionné"
+          }
+        },
+        "players": {
+          "label": "Nombre de joueurs recherchés",
+          "hint": "Combien de joueurs cherchez-vous (vous non inclus) ?",
+          "error": {
+            "required": "Le nombre de joueurs est requis",
+            "range": "Le nombre de joueurs doit être entre 1 et 20"
+          }
+        },
+        "date": {
+          "label": "Date et heure de la session",
+          "placeholder": "Sélectionner une date et heure",
+          "hint": "Quand voulez-vous organiser cette session ?",
+          "preview": "Session prévue le {{date}}",
+          "error": {
+            "required": "La date et l'heure sont requises",
+            "future": "La date et l'heure doivent être dans le futur"
+          }
+        },
+        "duration": {
+          "label": "Durée estimée",
+          "hint": "Combien de temps pensez-vous jouer ?",
+          "preview": "Session d'environ {{duration}}"
+        }
+      },
+      "actions": {
+        "label": "Actions disponibles",
+        "cancel_hint": "Annuler la création et fermer la fenêtre",
+        "submit_hint": "Créer l'annonce avec les informations saisies",
+        "submit_disabled_hint": "Veuillez remplir tous les champs requis pour continuer",
+        "submit": "Valider"
+      },
+      "toast": {
+        "success": "Votre annonce pour a été postée !",
+        "error": "Une erreur est survenue: {{error}}"
+      }
+    },
+    "tags": {
+      "pvp": "PvP",
+      "pve": "PvE",
+      "rp": "Jeu de rôle",
+      "ranked": "Classée",
+      "speedrun": "Speedrun",
+      "casual": "Casual",
+      "competitive": "Compétitif",
+      "beginners": "Débutant",
+      "experienced": "Expérimenté",
+      "tryHard": "Try Hard",
+      "coachingWelcome": "Aide/Coaching bienvenu",
+      "completionist": "Collectionnite",
+      "micRequired": "Micro requis",
+      "streamerMode": "Sera en streaming",
+      "chill": "Chill"
+    }
+  },
+  "common": {
+    "required": "requis",
+    "optional": "optionnel",
+    "loading": "Chargement...",
+    "actions": {
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "delete": "Supprimer",
+      "edit": "Modifier",
+      "create": "Créer",
+      "search": "Rechercher",
+      "filter": "Filtrer",
+      "clear": "Effacer",
+      "submit": "Valider",
+      "back": "Retour",
+      "next": "Suivant",
+      "previous": "Précédent",
+      "close": "Fermer"
+    },
+    "validation": {
+      "required": "Ce champ est requis",
+      "email": "Veuillez saisir une adresse email valide",
+      "min": "La valeur doit être supérieure ou égale à {{min}}",
+      "max": "La valeur doit être inférieure ou égale à {{max}}",
+      "minlength": "Doit contenir au moins {{min}} caractères",
+      "maxlength": "Ne peut pas dépasser {{max}} caractères"
+    },
+    "time": {
+      "minute": "minute",
+      "minutes": "minutes",
+      "hour": "heure",
+      "hours": "heures",
+      "day": "jour",
+      "days": "jours",
+      "ago": "il y a",
+      "in": "dans"
+    }
   }
 }

@@ -5,7 +5,7 @@
   </span>
 
   @if (isLoading()) {
-    <div class="p-3 text-sm text-gray-400">{{ 'loadingText' | translate }}</div>
+    <div class="p-3 text-sm text-gray-400">{{ 'common.loading' | translate }}</div>
   } @else {
     <div>
       @if (bookmarks().data && bookmarks().data.length > 0) {
@@ -16,7 +16,7 @@
             [attr.aria-label]="'library.goToGameAria' | translate: { name: bookmark.name }"
             (click)="utils.goToGameDetail(bookmark.igdbId)"
             (keydown.enter)="utils.goToGameDetail(bookmark.igdbId)"
-            class="game-item flex items-center p-2 mb-1 rounded-lg text-white cursor-pointer focus:bg-purple-600/30 transition hover:bg-purple-600/30">
+            class="game-item flex items-center p-2 mb-1 rounded-lg cursor-pointer transition">
             <span class="truncate">{{ bookmark.name }}</span>
           </div>
         }

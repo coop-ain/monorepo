@@ -5,6 +5,25 @@
   overflow: hidden;
 }
 
+@mixin app-scrollbar {
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(99, 102, 241, 0.6);
+    border-radius: 4px;
+
+    &:hover {
+      background: rgba(99, 102, 241, 0.8);
+    }
+  }
+}
+
 @mixin invisible-scrollbar {
   /* Firefox */
   scrollbar-width: none;

@@ -70,6 +70,7 @@ export class Games implements OnDestroy, AfterViewInit {
   }
 
   public ngAfterViewInit(): void {
+    this.gameStore.initSearch.set(true);
     this.initIntersectionObserver();
   }
 
@@ -222,6 +223,7 @@ export class Games implements OnDestroy, AfterViewInit {
   private cleanup(): void {
     this.destroy$.next();
     this.destroy$.complete();
+    this.gameStore.initSearch.set(false);
     this.intersectionObserver?.disconnect();
   }
 }

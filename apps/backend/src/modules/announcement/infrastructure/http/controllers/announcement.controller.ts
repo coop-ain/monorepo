@@ -32,6 +32,7 @@ import {
   ConnectedUser,
   GetConnectedUser,
 } from '../../../../../shared/infrastructure/http/decorators/get-connected-user.decorator';
+import { AnnouncementLightDto } from '../../../application/dto/announcement-light.dto';
 
 @ApiTags('Announcements')
 @Controller('announcements')
@@ -72,8 +73,12 @@ export class AnnouncementController {
     @Param('gameId') gameId: string,
     @Query() filters: AnnouncementFiltersDto,
     @GetOptionalUser() user?: ConnectedUser
-  ): Promise<PaginationResponseDto<AnnouncementWithRelationsDto>> {
-    return await this.getGameAnnouncementsUseCase.execute(gameId, filters, user.id);
+  ): Promise<PaginationResponseDto<AnnouncementLightDto>> {
+    return await this.getGameAnnouncementsUseCase.execute(
+      gameId,
+      filters,
+      user ? user.id : undefined
+    );
   }
 
   @Get('my/joined')
@@ -93,7 +98,7 @@ export class AnnouncementController {
   async getMyJoinedAnnouncements(
     @Query() filters: AnnouncementFiltersDto,
     @GetConnectedUser() connectedUser: ConnectedUser
-  ): Promise<PaginationResponseDto<AnnouncementWithRelationsDto>> {
+  ): Promise<PaginationResponseDto<AnnouncementLightDto>> {
     return await this.getMyJoinedAnnouncementsUseCase.execute(connectedUser.id, filters);
   }
 
@@ -114,7 +119,7 @@ export class AnnouncementController {
   async getMyPostedAnnouncements(
     @Query() filters: AnnouncementFiltersDto,
     @GetConnectedUser() connectedUser: ConnectedUser
-  ): Promise<PaginationResponseDto<AnnouncementWithRelationsDto>> {
+  ): Promise<PaginationResponseDto<AnnouncementLightDto>> {
     return await this.getMyPostedAnnouncementsUseCase.execute(connectedUser.id, filters);
   }
 

@@ -1,0 +1,75 @@
+@if (announcement()) {
+  <div class="announcement-card">
+    <!-- Header avec avatar et nom -->
+    <div class="announcement-header">
+      <div class="avatar-section">
+        <img
+          [src]="announcement().owner.avatarUrl || '/assets/default-avatar.png'"
+          [alt]="announcement().owner.displayName"
+          class="avatar" />
+        <div class="user-info">
+          <h4 class="username">{{ announcement().owner.displayName }}</h4>
+          <div class="status-indicator" [class]="getStatusClass()">
+            <span class="status-dot"></span>
+            <span class="status-text">{{ getStatusText() }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="session-time">
+        <i class="pi pi-clock"></i>
+        <span>{{ getFormattedDate() }}</span>
+      </div>
+    </div>
+
+    <!-- Corps principal -->
+    <div class="announcement-body">
+      <h3 class="announcement-title">{{ announcement().title }}</h3>
+
+      <!-- Players info avec icônes gaming -->
+      <div class="players-info">
+        <div class="player-count">
+          <i class="pi pi-users"></i>
+          <span class="count-text">
+            {{ announcement().nbParticipants }}/{{ announcement().nbWantedPlayers }} joueurs
+          </span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="getProgressPercentage()"></div>
+        </div>
+      </div>
+
+      <!-- Tags avec animation -->
+      <div class="tags-container">
+        @for (tag of announcement().tags; track tag) {
+          <app-tag [tag]="tag" [isSelected]="true" />
+        }
+      </div>
+    </div>
+
+    <!-- Footer avec actions -->
+    <div class="announcement-footer">
+      <div class="game-info">
+        <i class="pi pi-star-fill"></i>
+        <span>{{ announcement().game?.name }}</span>
+      </div>
+
+      @if (announcement().canJoin) {
+        <button class="join-btn" (click)="onJoin()">
+          <i class="pi pi-plus"></i>
+          Rejoindre
+        </button>
+      }
+
+      @if (announcement().canEdit) {
+        <button class="edit-btn" (click)="onEdit()">
+          <i class="pi pi-pencil"></i>
+        </button>
+      }
+    </div>
+
+    <!-- Effet de glow pour les cartes importantes -->
+    @if (announcement().isStartingSoon) {
+      <div class="urgent-glow"></div>
+    }
+  </div>
+}

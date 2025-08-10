@@ -21,6 +21,7 @@ import {
 import { GameGetPayload } from '../../../../../../shared/infrastructure/database/postgresql/prisma/generated/prisma/models/Game';
 import { UserGetPayload } from '../../../../../../shared/infrastructure/database/postgresql/prisma/generated/prisma/models/User';
 import { IAnnouncementQueryHandler } from '../../../../application/ports/announcement-query.handler';
+import { AnnouncementLightDto } from '../../../../application/dto/announcement-light.dto';
 
 const USER_PUBLIC_SELECT = {
   id: true,
@@ -82,28 +83,26 @@ export class PrismaAnnouncementQueryRepository implements IAnnouncementQueryHand
   async findUserPostedAnnouncements(
     userId: string,
     filters: AnnouncementFiltersDto = {}
-  ): Promise<PaginationResponseDto<AnnouncementWithRelationsDto>> {
-    return this.findAnnouncementsByCondition(filters, { userId }, undefined, userId);
+  ): Promise<PaginationResponseDto<AnnouncementLightDto>> {
+    return this.findAnnouncementsByCondition(filters, { userId });
   }
 
   async findUserJoinedAnnouncements(
     userId: string,
     filters: AnnouncementFiltersDto = {}
-  ): Promise<PaginationResponseDto<AnnouncementWithRelationsDto>> {
+  ): Promise<PaginationResponseDto<AnnouncementLightDto>> {
     return this.findAnnouncementsByCondition(
       filters,
       { participants: { some: { userId } } },
-      { sortBy: 'sessionDate', sortDirection: 'asc' },
-      userId
+      { sortBy: 'sessionDate', sortDirection: 'asc' }
     );
   }
 
   async findGameAnnouncements(
     gameId: string,
-    filters: AnnouncementFiltersDto,
-    callerId?: string
-  ): Promise<PaginationResponseDto<AnnouncementWithRelationsDto>> {
-    return this.findAnnouncementsByCondition(filters, { gameId }, undefined, callerId);
+    filters: AnnouncementFiltersDto
+  ): Promise<PaginationResponseDto<AnnouncementLightDto>> {
+    return this.findAnnouncementsByCondition(filters, { gameId });
   }
 
   // --- Private helpers ---
@@ -114,9 +113,8 @@ export class PrismaAnnouncementQueryRepository implements IAnnouncementQueryHand
     defaultSort?: {
       sortBy?: keyof AnnouncementOrderByWithRelationInput;
       sortDirection?: 'asc' | 'desc';
-    },
-    callerId?: string
-  ): Promise<PaginationResponseDto<AnnouncementWithRelationsDto>> {
+    }
+  ): Promise<PaginationResponseDto<AnnouncementLightDto>> {
     const {
       limit = 20,
       offset = 0,
@@ -141,7 +139,7 @@ export class PrismaAnnouncementQueryRepository implements IAnnouncementQueryHand
     ]);
 
     return Utils.buildPaginationResponseDto(data, total, offset, limit, item =>
-      this.mapToAnnouncementWithRelations(item, callerId)
+      this.mapToAnnouncementLight(item)
     );
   }
 
@@ -196,6 +194,19 @@ export class PrismaAnnouncementQueryRepository implements IAnnouncementQueryHand
       owner: PublicUserDto.fromPrisma(data.owner),
       game: GameExtraLightDto.fromPrisma(data.game),
       participants: data.participants.map(p => PublicUserDto.fromPrisma(p.user)),
+    };
+  }
+
+  private mapToAnnouncementLight(data: PrismaAnnouncementWithRelations): AnnouncementLightDto {
+    return {
+      id: data.id,
+      title: data.title,
+      owner: PublicUserDto.fromPrisma(data.owner),
+      nbWantedPlayers: data.nbWantedPlayers,
+      sessionDate: data.sessionDate,
+      status: data.status as AnnouncementStatus,
+      tags: data.tags as AnnouncementTag[],
+      nbParticipants: data.participants.length,
     };
   }
 }

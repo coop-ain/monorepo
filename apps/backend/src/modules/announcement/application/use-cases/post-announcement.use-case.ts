@@ -10,6 +10,7 @@ import {
   ANNOUNCEMENT_QUERY_HANDLER,
   IAnnouncementQueryHandler,
 } from '../ports/announcement-query.handler';
+import { CommonException } from '../../../../shared/domain/exceptions/common.exceptions';
 
 @Injectable()
 export class PostAnnouncementUseCase {
@@ -24,14 +25,37 @@ export class PostAnnouncementUseCase {
     createData: CreateAnnouncementDto,
     userId: string
   ): Promise<AnnouncementWithRelationsDto> {
+    if (!userId?.trim()) {
+      throw CommonException.invalidUserId();
+    }
+
     const domainCreateData = createData.toDomain();
-    const validatedData = Announcement.create(domainCreateData);
+
+    const hasUserActiveAnnouncementForThisGame =
+      await this.announcementRepository.hasActiveAnnouncementForGame(
+        userId,
+        domainCreateData.gameId
+      );
+
+    const validatedData = Announcement.create(
+      domainCreateData,
+      hasUserActiveAnnouncementForThisGame
+    );
 
     const createdAnnouncement = await this.announcementRepository.create(validatedData, userId);
 
-    return await this.announcementQueryHandler.findAnnouncementWithDetails(
+    const result = await this.announcementQueryHandler.findAnnouncementWithDetails(
       createdAnnouncement.id,
       userId
     );
+
+    if (!result) {
+      throw CommonException.operationFailed(
+        'create announcement',
+        'failed to retrieve created announcement'
+      );
+    }
+
+    return result;
   }
 }

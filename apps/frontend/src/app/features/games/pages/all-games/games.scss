@@ -17,6 +17,9 @@ h1 {
   backdrop-filter: blur(12px);
   border-radius: 0.5rem;
 
+  --p-inputtext-focus-border-color: var(--tertiary-color);
+  --p-floatlabel-focus-color: var(--tertiary-color);
+
   input {
     background: transparent;
     backdrop-filter: blur(300px) brightness(60%);

@@ -50,7 +50,11 @@ export class Announcement {
     );
   }
 
-  static create(data: ICreateAnnouncementData): ICreateAnnouncementData {
+  static create(
+    data: ICreateAnnouncementData,
+    hasOtherAnnouncement: boolean
+  ): ICreateAnnouncementData {
+    if (hasOtherAnnouncement) throw AnnouncementException.existingActiveAnnouncement();
     this.validateTitle(data.title);
 
     if (!data.tags?.length) throw AnnouncementException.emptyTags();

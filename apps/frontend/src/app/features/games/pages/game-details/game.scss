@@ -5,6 +5,7 @@
 .game-container {
   flex: 1;
   height: 100%;
+  width: 100%;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -12,11 +13,10 @@
 
 .header {
   position: sticky;
-  height: 15rem;
+  height: 4.5rem;
   overflow: hidden;
   top: 0;
   z-index: 1;
-  display: none;
 
   img {
     width: 100%;
@@ -49,8 +49,7 @@
     gap: 1rem;
 
     img {
-      width: 150px;
-      height: 200px;
+      display: none;
     }
 
     .game-info {
@@ -58,17 +57,26 @@
       flex-direction: column;
       gap: 1rem;
 
+      .actions {
+        display: none;
+      }
+
       h1 {
-        font-size: 2.5rem;
+        font-size: 1.5rem;
         font-weight: 800;
-        margin: 0;
+        margin-left: 2.5rem;
         line-height: 1.2;
         text-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+      }
+
+      .alternative-name {
+        display: none;
       }
 
       .rating-value {
         font-weight: 600;
         text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+        display: none;
       }
     }
   }
@@ -76,6 +84,19 @@
 
 .announcements-container {
   padding: 1rem;
+  width: 100%;
+  height: 100%;
+}
+
+p-button {
+  position: fixed !important;
+  bottom: 1.5rem !important;
+  right: 1.5rem !important;
+  z-index: 100;
+
+  button {
+    display: inline-block;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -86,7 +107,34 @@
 
 @media (min-width: 660px) {
   .header {
-    display: block;
+    height: 15rem;
+
+    .header-content {
+      img {
+        display: block;
+        width: 150px;
+        height: 200px;
+      }
+
+      .game-info {
+        .actions {
+          display: block;
+        }
+
+        h1 {
+          font-size: 2.5rem;
+          margin: 0;
+        }
+
+        .alternative-name {
+          display: block;
+        }
+
+        .rating-value {
+          display: block;
+        }
+      }
+    }
   }
 }
 

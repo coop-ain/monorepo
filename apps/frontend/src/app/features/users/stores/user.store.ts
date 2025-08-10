@@ -3,6 +3,7 @@ import { env } from '../../../../environments/environment';
 import { httpResource } from '@angular/common/http';
 import { IGameLight, IPaginationResponse } from '@shared/src';
 import { AuthStore } from '../../authentication/stores/auth.store';
+import { waitForRequestCompletion } from '../../../core/services/utils.service';
 
 @Injectable({ providedIn: 'root' })
 export class UserStore {
@@ -116,7 +117,7 @@ export class UserStore {
     this.addGameToLibraryResource.reload();
 
     try {
-      await this.waitForRequestCompletion(() => this.addGameToLibraryResource);
+      await waitForRequestCompletion(() => this.addGameToLibraryResource);
     } catch (err) {
       console.error('Error adding game to library:', err);
       this._library.set(current);
@@ -138,32 +139,12 @@ export class UserStore {
     this.removeGameFromLibraryResource.reload();
 
     try {
-      await this.waitForRequestCompletion(() => this.removeGameFromLibraryResource);
+      await waitForRequestCompletion(() => this.removeGameFromLibraryResource);
     } catch (err) {
       console.error('Error removing game from library:', err);
       this._library.set(current);
       return false;
     }
     return true;
-  }
-
-  private waitForRequestCompletion(resourceGetter: () => any): Promise<void> {
-    return new Promise((resolve, reject) => {
-      const checkStatus = () => {
-        const resource = resourceGetter();
-        if (!resource.isLoading()) {
-          if (resource.error()) {
-            reject(resource.error() as Error);
-          } else {
-            resolve();
-          }
-        } else {
-          // Vérifier à nouveau dans 50ms
-          setTimeout(checkStatus, 50);
-        }
-      };
-
-      checkStatus();
-    });
   }
 }
