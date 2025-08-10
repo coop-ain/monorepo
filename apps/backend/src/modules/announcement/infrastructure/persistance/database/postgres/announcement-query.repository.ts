@@ -113,6 +113,7 @@ export class PrismaAnnouncementQueryRepository implements IAnnouncementQueryHand
       sortDirection?: 'asc' | 'desc';
     }
   ): Promise<PaginationResponseDto<AnnouncementLightDto>> {
+    const now = Math.floor(Date.now() / 1000);
     const {
       limit = 20,
       offset = 0,
@@ -123,6 +124,9 @@ export class PrismaAnnouncementQueryRepository implements IAnnouncementQueryHand
     const where: AnnouncementWhereInput = {
       ...this.buildWhere(baseFilters),
       ...additionalWhere,
+      sessionDate: {
+        gte: now, // Exclure les annonces terminées
+      },
     };
 
     const [total, data] = await Promise.all([
@@ -135,7 +139,6 @@ export class PrismaAnnouncementQueryRepository implements IAnnouncementQueryHand
         take: limit,
       }),
     ]);
-
     return Utils.buildPaginationResponseDto(data, total, offset, limit, item =>
       this.mapToAnnouncementLight(item)
     );
@@ -169,8 +172,32 @@ export class PrismaAnnouncementQueryRepository implements IAnnouncementQueryHand
     data: PrismaAnnouncementWithRelations,
     callerId?: string
   ): AnnouncementWithRelationsDto {
-    console.log('mapToAnnouncementWithRelations');
-    console.dir(data, { depth: null });
+    const announcement = this.createAnnouncementEntity(data);
+
+    return {
+      announcement: AnnouncementDto.fromEntity(announcement, callerId),
+      owner: PublicUserDto.fromPrisma(data.owner),
+      game: GameExtraLightDto.fromPrisma(data.game),
+      participants: data.participants.map(p => PublicUserDto.fromPrisma(p.user)),
+    };
+  }
+
+  private mapToAnnouncementLight(data: PrismaAnnouncementWithRelations): AnnouncementLightDto {
+    const announcement = this.createAnnouncementEntity(data);
+    return {
+      id: announcement.id,
+      title: announcement.title,
+      owner: PublicUserDto.fromPrisma(data.owner),
+      nbWantedPlayers: announcement.nbWantedPlayers,
+      sessionDate: announcement.sessionDate,
+      status: announcement.status,
+      tags: announcement.tags,
+      nbParticipants: announcement.participantIds.length,
+      gameName: data.game.name,
+    };
+  }
+
+  private createAnnouncementEntity(data: PrismaAnnouncementWithRelations): Announcement {
     const announcement = new Announcement(
       data.id,
       data.title,
@@ -186,26 +213,7 @@ export class PrismaAnnouncementQueryRepository implements IAnnouncementQueryHand
       data.participants.map(p => p.user.id),
       data.estimatedDuration
     );
-
-    return {
-      announcement: AnnouncementDto.fromEntity(announcement, callerId),
-      owner: PublicUserDto.fromPrisma(data.owner),
-      game: GameExtraLightDto.fromPrisma(data.game),
-      participants: data.participants.map(p => PublicUserDto.fromPrisma(p.user)),
-    };
-  }
-
-  private mapToAnnouncementLight(data: PrismaAnnouncementWithRelations): AnnouncementLightDto {
-    return {
-      id: data.id,
-      title: data.title,
-      owner: PublicUserDto.fromPrisma(data.owner),
-      nbWantedPlayers: data.nbWantedPlayers,
-      sessionDate: data.sessionDate,
-      status: data.status as AnnouncementStatus,
-      tags: data.tags as AnnouncementTag[],
-      nbParticipants: data.participants.length,
-      gameName: data.game.name,
-    };
+    announcement.ensureCorrectStatus();
+    return announcement;
   }
 }

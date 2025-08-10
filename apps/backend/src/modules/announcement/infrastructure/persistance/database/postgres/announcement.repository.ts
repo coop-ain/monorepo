@@ -90,6 +90,9 @@ export class PrismaAnnouncementRepository implements IAnnouncementRepository {
         status: {
           in: [AnnouncementStatus.OPEN, AnnouncementStatus.FULL],
         },
+        sessionDate: {
+          gt: Math.floor(Date.now() / 1000),
+        },
       },
     });
 

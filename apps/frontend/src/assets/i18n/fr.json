@@ -6,7 +6,14 @@
   "app": {
     "title": "COOP'AIN - Trouvez vos coéquipiers",
     "mainTitle": "COOP'AIN",
-    "subtitle": "Trouvez vos coéquipiers"
+    "subtitle": "Trouvez vos coéquipiers",
+    "toast": {
+      "error": "{{error}}",
+      "confirm": {
+        "yes": "Oui",
+        "no": "Non"
+      }
+    }
   },
   "auth": {
     "onlyForConnected": "Vous devez être connecté pour utiliser cette fonctionnalité"
@@ -59,11 +66,11 @@
     "warn": "Attention",
     "success": "Succès",
     "error": "Erreur",
-    "info": "Info"
+    "info": "Info",
+    "confirm": "Êtes-vous sûr ?"
   },
   "announcement": {
-    "author": "Auteur",
-    "createButton": "+ Créer une annonce",
+    "createButton": "Créer une annonce",
     "create": {
       "title": "Créer une annonce",
       "dialog": {
@@ -132,8 +139,23 @@
         "submit": "Valider"
       },
       "toast": {
-        "success": "Votre annonce pour a été postée !",
-        "error": "Une erreur est survenue: {{error}}"
+        "success": "Votre annonce pour a été postée !"
+      }
+    },
+    "join": {
+      "toast": {
+        "success": "Vous avez rejoint l'annonce !"
+      }
+    },
+    "leave": {
+      "toast": {
+        "success": "Vous avez quitté l'annonce !"
+      }
+    },
+    "cancel": {
+      "toast": {
+        "success": "Votre annonce a été annulée",
+        "confirm": "Voulez-vous vraiment annuler cette annonce ? \n Cette action est irréversible."
       }
     },
     "tags": {
@@ -177,7 +199,8 @@
       "actions": {
         "join": "Rejoindre la session",
         "edit": "Modifier l'annonce",
-        "viewProfile": "Voir le profil de {{username}}"
+        "leave": "Quitter la session",
+        "cancel": "Annuler l'annonce"
       },
       "aria": {
         "card": "Annonce de {{username}} pour {{game}}",

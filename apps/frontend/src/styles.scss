@@ -15,9 +15,9 @@
   --primary-color: #4f46e5;
   --secondary-color: rgb(113, 50, 255);
   --secondary-hover-color: rgb(122, 77, 255);
-  --tertiary-color: #dc20bc;
-  --tertiary-hover-color: #7d1471;
-  --tertiary-soft-hover-color: rgb(220 32 188 / 0.2);
+  --tertiary-color: rgb(220, 32, 188);
+  --tertiary-hover-color: rgb(245, 64, 217);
+  --tertiary-soft-hover-color: rgba(245, 64, 217, 0.2);
   --accent-color: rgb(76, 236, 213);
   --accent-hover-color: #97f8e6;
   --secondary-accent-color: rgb(55, 188, 255);
@@ -60,6 +60,15 @@
   --p-button-info-active-border-color: var(--secondary-hover-color) !important;
   --p-button-info-color: var(--primary-color-text) !important;
   --p-button-info-hover-color: var(--primary-color-text) !important;
+
+  --p-button-danger-background: var(--tertiary-color) !important;
+  --p-button-danger-border-color: var(--tertiary-color) !important;
+  --p-button-danger-hover-background: var(--tertiary-hover-color) !important;
+  --p-button-danger-hover-border-color: var(--tertiary-hover-color) !important;
+  --p-button-danger-active-background: var(--tertiary-hover-color) !important;
+  --p-button-danger-active-border-color: var(--tertiary-hover-color) !important;
+  --p-button-danger-color: var(--primary-color-text) !important;
+  --p-button-danger-hover-color: var(--primary-color-text) !important;
 
   /* Tags colors */
   --purple-base: 139, 92, 246;

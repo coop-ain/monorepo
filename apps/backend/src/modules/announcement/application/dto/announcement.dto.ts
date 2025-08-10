@@ -41,6 +41,9 @@ export class AnnouncementDto implements DtoFor<IAnnouncement> {
   canJoin: boolean;
 
   @ApiProperty()
+  canLeave: boolean;
+
+  @ApiProperty()
   canEdit: boolean;
 
   @ApiProperty()
@@ -62,6 +65,7 @@ export class AnnouncementDto implements DtoFor<IAnnouncement> {
       nbParticipants: announcement.participantIds.length,
       estimatedDuration: announcement.estimatedDuration,
       canJoin: callerId ? announcement.canJoin(callerId) : false,
+      canLeave: callerId ? announcement.canLeave(callerId) : false,
       canEdit: callerId ? announcement.canEdit(callerId) : false,
       canCancel: callerId ? announcement.canCancel(callerId) : false,
       isStartingSoon: announcement.isStartingSoon(),

@@ -6,7 +6,14 @@
   "app": {
     "title": "COOP'AIN - Find your teammates",
     "mainTitle": "COOP'AIN",
-    "subtitle": "Find your teammates"
+    "subtitle": "Find your teammates",
+    "toast": {
+      "error": "{{error}}",
+      "confirm": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    }
   },
   "auth": {
     "onlyForConnected": "You must be connected to use this feature"
@@ -59,11 +66,11 @@
     "warn": "Warning",
     "success": "Success",
     "error": "Error",
-    "info": "Info"
+    "info": "Info",
+    "confirm": "Are you sure ?"
   },
   "announcement": {
-    "author": "Author",
-    "createButton": "+ Create announcement",
+    "createButton": "Create announcement",
     "create": {
       "title": "Create Announcement",
       "dialog": {
@@ -132,8 +139,23 @@
         "submit": "Submit"
       },
       "toast": {
-        "success": "You announcement has been created !",
-        "error": "An error occurred: {{error}}"
+        "success": "You announcement has been created !"
+      }
+    },
+    "join": {
+      "toast": {
+        "success": "You joined the announcement !"
+      }
+    },
+    "leave": {
+      "toast": {
+        "success": "You left the announcement !"
+      }
+    },
+    "cancel": {
+      "toast": {
+        "success": "Your announcement has been cancelled",
+        "confirm": "Do you really want to cancel this announcement ? \nThis action cannot be undone."
       }
     },
     "tags": {
@@ -177,7 +199,8 @@
       "actions": {
         "join": "Join session",
         "edit": "Edit announcement",
-        "viewProfile": "View {{username}}'s profile"
+        "leave": "Leave session",
+        "cancel": "Cancel session"
       },
       "aria": {
         "card": "Announcement by {{username}} for {{game}}",

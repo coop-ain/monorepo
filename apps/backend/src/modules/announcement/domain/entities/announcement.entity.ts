@@ -228,7 +228,7 @@ export class Announcement {
   }
 
   canCancel(userId: string): boolean {
-    return userId === this.userId && !this.isClosed();
+    return userId === this.userId && !this.isClosed() && !this.isCancelled();
   }
 
   isStartingSoon(): boolean {

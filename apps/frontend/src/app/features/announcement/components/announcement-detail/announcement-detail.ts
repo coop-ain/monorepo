@@ -37,18 +37,19 @@ export class AnnouncementDetail implements OnDestroy {
   public join = output<string>();
   public edit = output<string>();
   public viewProfile = output<string>();
-  public readonly announcement = computed(() => this.announcementWithRelations()?.announcement);
-  public readonly owner = computed(() => this.announcementWithRelations()?.owner);
-  public readonly participants = computed(() => this.announcementWithRelations()?.participants);
-  public readonly game = computed(() => this.announcementWithRelations()?.game);
+  public nbDisplayedPlayers = 5;
   private readonly utils = inject(UtilsService);
   private readonly announcementStore = inject(AnnouncementStore);
   public readonly isLoading = computed(() => this.announcementStore.isLoadingDetails());
   public readonly announcementWithRelations = computed(() =>
     this.announcementStore.announcementDetails()
   );
+  public readonly announcement = computed(() => this.announcementWithRelations()?.announcement);
+  public readonly owner = computed(() => this.announcementWithRelations()?.owner);
+  public readonly participants = computed(() => this.announcementWithRelations()?.participants);
+  public readonly game = computed(() => this.announcementWithRelations()?.game);
   public readonly error = computed(() => this.announcementStore.detailsError());
-  public nbDisplayedPlayers = 5;
+
   public constructor() {
     effect(() => {
       const id = this.announcementId();
@@ -66,8 +67,17 @@ export class AnnouncementDetail implements OnDestroy {
 
   public onJoin(): void {
     const announcement = this.announcement();
-    if (announcement) {
-      this.join.emit(announcement.id);
+    if (!announcement) return;
+    if (announcement.id && announcement.canJoin) {
+      this.announcementStore.joinAnnouncement(announcement.id).subscribe();
+    }
+  }
+
+  public onLeave(): void {
+    const announcement = this.announcement();
+    if (!announcement) return;
+    if (announcement.id && announcement.canLeave) {
+      this.announcementStore.leaveAnnouncement(announcement.id).subscribe();
     }
   }
 
@@ -75,6 +85,19 @@ export class AnnouncementDetail implements OnDestroy {
     const announcement = this.announcement();
     if (announcement) {
       this.edit.emit(announcement.id);
+    }
+  }
+  public onCancel(): void {
+    const announcement = this.announcement();
+    if (!announcement) return;
+    if (announcement.id && announcement.canCancel) {
+      this.utils.showConfirmToast(
+        this.utils.translate('announcement.cancel.toast.confirm'),
+        (result: boolean) => {
+          if (!result) return;
+          this.announcementStore.cancelAnnouncement(announcement.id).subscribe();
+        }
+      );
     }
   }
 
@@ -156,11 +179,16 @@ export class AnnouncementDetail implements OnDestroy {
     return announcement.canEdit;
   }
 
-  //todo: add canLeave
   public canLeave(): boolean {
     const announcement = this.announcement();
     if (!announcement) return false;
-    return true;
+    return announcement.canLeave;
+  }
+
+  public canCancel(): boolean {
+    const announcement = this.announcement();
+    if (!announcement) return false;
+    return announcement.canCancel;
   }
 
   public getDetailAriaLabel(): string {
@@ -187,10 +215,11 @@ export class AnnouncementDetail implements OnDestroy {
     });
   }
 
-  private loadAnnouncementDetails(id: string): void {
-    this.announcementStore.loadAnnouncementDetails(id);
-  }
   public ngOnDestroy(): void {
     this.announcementStore['announcementId'].set(null);
+  }
+
+  private loadAnnouncementDetails(id: string): void {
+    this.announcementStore.loadAnnouncementDetails(id);
   }
 }

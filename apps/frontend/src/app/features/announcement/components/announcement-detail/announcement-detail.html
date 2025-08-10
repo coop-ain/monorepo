@@ -155,7 +155,24 @@
             [disabled]="!canJoin()"
             [attr.aria-label]="'announcement.card.actions.join' | translate" />
         }
-
+        @if (canLeave()) {
+          <p-button
+            [label]="'announcement.card.actions.leave' | translate"
+            severity="danger"
+            icon="pi pi-times"
+            (onClick)="onLeave()"
+            [disabled]="!canLeave()"
+            [attr.aria-label]="'announcement.card.actions.leave' | translate" />
+        }
+        @if (canCancel()) {
+          <p-button
+            [label]="'announcement.card.actions.cancel' | translate"
+            severity="danger"
+            icon="pi pi-trash"
+            (onClick)="onCancel()"
+            [disabled]="!canCancel()"
+            [attr.aria-label]="'announcement.card.actions.cancel' | translate" />
+        }
         @if (canEdit()) {
           <p-button
             [label]="'announcement.card.actions.edit' | translate"

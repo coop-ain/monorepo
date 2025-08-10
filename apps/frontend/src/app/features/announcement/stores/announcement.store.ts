@@ -1,5 +1,5 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
-import { HttpErrorResponse, httpResource } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
 import { IAnnouncementFilters, IAnnouncementWithRelations, IPaginationResponse } from '@shared/src';
 import { env } from '../../../../environments/environment';
 import { Router } from '@angular/router';
@@ -7,6 +7,7 @@ import { UtilsService, waitForRequestCompletion } from '../../../core/services/u
 import { MessageService } from 'primeng/api';
 import { CreateAnnouncement } from '@shared/src/lib/interfaces/announcement/create-announcement.interface';
 import { IAnnouncementLight } from '@shared/src/lib/interfaces/announcement/announcement-light.interface';
+import { catchError, Observable, tap, throwError } from 'rxjs';
 
 export interface CreateAnnouncementState {
   loading: boolean;
@@ -16,30 +17,20 @@ export interface CreateAnnouncementState {
 
 @Injectable({ providedIn: 'root' })
 export class AnnouncementStore {
-  // ===== COMPUTED STATES DÉRIVÉS =====
-  public readonly createState = computed<CreateAnnouncementState>(() => ({
-    loading: this.createAnnouncementResource.isLoading(),
-    error: this.createAnnouncementResource.error(),
-    success:
-      this.createAnnouncementResource.hasValue() &&
-      this.createAnnouncementResource.value() !== null,
-  }));
   public readonly isCreating = computed(() => this.createState().loading);
   public readonly createError = computed(() => this.createState().error);
   public readonly createSuccess = computed(() => this.createState().success);
-  public readonly isLoadingDetails = computed(() => this.announcementResource.isLoading());
-  public readonly announcementDetails = computed(() => this.announcementResource.value());
-  public readonly detailsError = computed(() => this.announcementResource.error());
+  private http = inject(HttpClient);
   private readonly messageService = inject(MessageService);
-  // ===== SEARCH STATE =====
-  // public readonly itemsPerPage = 20;
-  // private readonly searchParams = signal<IAnnouncementSearch>({
-  //   search: '',
   // });
   private readonly utils = inject(UtilsService);
   private readonly router = inject(Router);
   private readonly apiUrl = `${env.apiUrl}/announcements`;
   private readonly itemsPerPage = 20;
+  // ===== SEARCH STATE =====
+  // public readonly itemsPerPage = 20;
+  // private readonly searchParams = signal<IAnnouncementSearch>({
+  //   search: '',
   //   limit: this.itemsPerPage,
   private previousSearchGameAnnouncementParams: IAnnouncementFilters & {
     gameId: string | undefined;
@@ -115,6 +106,14 @@ export class AnnouncementStore {
       defaultValue: null,
     }
   );
+  // ===== COMPUTED STATES DÉRIVÉS =====
+  public readonly createState = computed<CreateAnnouncementState>(() => ({
+    loading: this.createAnnouncementResource.isLoading(),
+    error: this.createAnnouncementResource.error(),
+    success:
+      this.createAnnouncementResource.hasValue() &&
+      this.createAnnouncementResource.value() !== null,
+  }));
   // ===== ANNOUNCEMENT DETAILS STATE =====
   private readonly announcementId = signal<string | null>(null);
   public readonly announcementResource = httpResource<IAnnouncementWithRelations | null>(
@@ -126,6 +125,9 @@ export class AnnouncementStore {
       defaultValue: null,
     }
   );
+  public readonly isLoadingDetails = computed(() => this.announcementResource.isLoading());
+  public readonly announcementDetails = computed(() => this.announcementResource.value());
+  public readonly detailsError = computed(() => this.announcementResource.error());
 
   public constructor() {
     effect(() => {
@@ -133,25 +135,80 @@ export class AnnouncementStore {
       if (state.error) {
         const error = state.error as HttpErrorResponse;
         console.error('An Error creating announcement:', error.error.message);
-        this.messageService.add({
-          severity: 'error',
-          summary: this.utils.translate('dev.error'),
-          detail: this.utils.translate('announcement.create.toast.error', {
-            error: error.error.message[0],
-          }),
-          sticky: true,
-        });
+        this.utils.showStickyErrorToast(
+          this.utils.translate('app.toast.error', {
+            error: error.error.message,
+          })
+        );
       }
       if (state.success) {
-        this.messageService.add({
-          severity: 'success',
-          summary: this.utils.translate('dev.success'),
-          detail: this.utils.translate('announcement.create.toast.success'),
-          life: 3000,
-        });
+        this.utils.showSuccessToast(this.utils.translate('announcement.create.toast.success'));
         this._createAnnouncementData.set(null);
       }
     });
+  }
+
+  //  ===== JOIN ANNOUNCEMENT =====
+  public joinAnnouncement(announcementId: string): Observable<IAnnouncementWithRelations> {
+    return this.http
+      .post<IAnnouncementWithRelations>(`${this.apiUrl}/${announcementId}/join`, {})
+      .pipe(
+        tap((updatedAnnouncement: IAnnouncementWithRelations) => {
+          this.announcementResource.set(updatedAnnouncement);
+          this.searchGameAnnouncementResource.reload();
+          this.utils.showSuccessToast(this.utils.translate('announcement.join.toast.success'));
+        }),
+        catchError((error: HttpErrorResponse) => {
+          console.error('An Error creating announcement:', error.error.message);
+          const errorMsg = this.utils.translate('app.toast.error', {
+            error: error.error.message,
+          });
+          this.utils.showStickyErrorToast(errorMsg);
+          return throwError(() => new Error(errorMsg));
+        })
+      );
+  }
+
+  //  ===== LEAVE ANNOUNCEMENT =====
+  public leaveAnnouncement(announcementId: string): Observable<IAnnouncementWithRelations> {
+    return this.http
+      .delete<IAnnouncementWithRelations>(`${this.apiUrl}/${announcementId}/leave`, {})
+      .pipe(
+        tap((updatedAnnouncement: IAnnouncementWithRelations) => {
+          this.announcementResource.set(updatedAnnouncement);
+          this.searchGameAnnouncementResource.reload();
+          this.utils.showSuccessToast(this.utils.translate('announcement.leave.toast.success'));
+        }),
+        catchError((error: HttpErrorResponse) => {
+          console.error('An Error creating announcement:', error.error.message);
+          const errorMsg = this.utils.translate('app.toast.error', {
+            error: error.error.message,
+          });
+          this.utils.showStickyErrorToast(errorMsg);
+          return throwError(() => new Error(errorMsg));
+        })
+      );
+  }
+
+  //  ===== CANCEL ANNOUNCEMENT =====
+  public cancelAnnouncement(announcementId: string): Observable<IAnnouncementWithRelations> {
+    return this.http
+      .patch<IAnnouncementWithRelations>(`${this.apiUrl}/${announcementId}/cancel`, {})
+      .pipe(
+        tap((updatedAnnouncement: IAnnouncementWithRelations) => {
+          this.announcementResource.set(updatedAnnouncement);
+          this.searchGameAnnouncementResource.reload();
+          this.utils.showSuccessToast(this.utils.translate('announcement.cancel.toast.success'));
+        }),
+        catchError((error: HttpErrorResponse) => {
+          console.error('An Error creating announcement:', error.error.message);
+          const errorMsg = this.utils.translate('app.toast.error', {
+            error: error.error.message,
+          });
+          this.utils.showStickyErrorToast(errorMsg);
+          return throwError(() => new Error(errorMsg));
+        })
+      );
   }
 
   // ===== MÉTHODES PUBLIQUES =====

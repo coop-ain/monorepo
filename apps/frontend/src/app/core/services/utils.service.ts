@@ -32,6 +32,35 @@ export class UtilsService {
       life: 3000,
     });
   }
+  public showStickyErrorToast(errorMsg: string): void {
+    this.toast.add({
+      severity: 'error',
+      summary: this.translate('dev.error'),
+      detail: errorMsg,
+      sticky: true,
+    });
+  }
+  public showSuccessToast(message: string): void {
+    this.toast.add({
+      severity: 'success',
+      summary: this.translate('dev.success'),
+      detail: message,
+      life: 3000,
+    });
+  }
+  public showConfirmToast(message: string, confirmCallback: (result: boolean) => void): void {
+    this.toast.add({
+      key: 'confirm',
+      severity: 'warn',
+      summary: this.translate('dev.confirm'),
+      detail: message,
+      sticky: true,
+      closable: false,
+      data: {
+        confirmCallback: confirmCallback,
+      },
+    });
+  }
 }
 
 export function waitForRequestCompletion(resourceGetter: () => any): Promise<void> {

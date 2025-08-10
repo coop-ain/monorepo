@@ -3,7 +3,6 @@ import {
   ANNOUNCEMENT_REPOSITORY,
   IAnnouncementRepository,
 } from '../../domain/ports/announcement.repository.interface';
-import { AnnouncementStatus } from '@shared/src/lib/enums/AnnouncementStatus.enum';
 import {
   ANNOUNCEMENT_QUERY_HANDLER,
   IAnnouncementQueryHandler,
@@ -30,9 +29,10 @@ export class JoinAnnouncementUseCase {
     await this.announcementRepository.addParticipant(userId, announcementId);
 
     existing.participantIds.push(userId);
-    if (existing.isFull()) {
+    const statusChanged = existing.ensureCorrectStatus();
+    if (statusChanged) {
       await this.announcementRepository.update(announcementId, {
-        status: AnnouncementStatus.FULL,
+        status: existing.status,
       });
     }
     return await this.announcementQueryHandler.findAnnouncementWithDetails(announcementId, userId);

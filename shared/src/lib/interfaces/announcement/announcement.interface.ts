@@ -12,6 +12,7 @@ export interface IAnnouncement {
   createdAt: number;
   nbParticipants: number;
   canJoin: boolean;
+  canLeave: boolean;
   canEdit: boolean;
   canCancel: boolean;
   isStartingSoon: boolean;

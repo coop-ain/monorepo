@@ -255,7 +255,7 @@ export class AnnouncementController {
     return await this.joinAnnouncementUseCase.execute(announcementId, connectedUser.id);
   }
 
-  @Delete(':id/leave/:callerId')
+  @Delete(':id/leave')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Leave an announcement',
