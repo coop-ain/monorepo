@@ -33,6 +33,7 @@ import {
   GetConnectedUser,
 } from '../../../../../shared/infrastructure/http/decorators/get-connected-user.decorator';
 import { AnnouncementLightDto } from '../../../application/dto/announcement-light.dto';
+import { GetAnnouncementDetailsUseCase } from '../../../application/use-cases/get-announcement-details.use-case';
 
 @ApiTags('Announcements')
 @Controller('announcements')
@@ -45,8 +46,36 @@ export class AnnouncementController {
     private readonly getGameAnnouncementsUseCase: GetGameAnnouncementsUseCase,
     private readonly getMyJoinedAnnouncementsUseCase: GetMyJoinedAnnouncementsUseCase,
     private readonly getMyPostedAnnouncementsUseCase: GetMyPostedAnnouncementsUseCase,
-    private readonly cancelAnnouncementUseCase: CancelAnnouncementUseCase
+    private readonly cancelAnnouncementUseCase: CancelAnnouncementUseCase,
+    private readonly getAnnouncementDetaisUseCase: GetAnnouncementDetailsUseCase
   ) {}
+
+  @Public()
+  @UseGuards(OptionalJwtCookieGuard)
+  @Get(':id')
+  @ApiOperation({
+    summary: 'Get announcement details',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'Announcement ID',
+    example: 'cme30j0pr0000i5gchixwk2qu',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Successfully retrieved announcement',
+    type: AnnouncementWithRelationsDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Announcement not found',
+  })
+  async getAnnouncementDetais(
+    @Param('id') id: string,
+    @GetOptionalUser() user?: ConnectedUser
+  ): Promise<AnnouncementWithRelationsDto> {
+    return await this.getAnnouncementDetaisUseCase.execute(id, user ? user.id : undefined);
+  }
 
   @Public()
   @UseGuards(OptionalJwtCookieGuard)
@@ -63,7 +92,7 @@ export class AnnouncementController {
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Successfully retrieved game announcements',
-    type: PaginationResponseDto<AnnouncementWithRelationsDto>,
+    type: PaginationResponseDto<AnnouncementLightDto>,
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
@@ -89,7 +118,7 @@ export class AnnouncementController {
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Successfully retrieved joined announcements',
-    type: PaginationResponseDto<AnnouncementWithRelationsDto>,
+    type: PaginationResponseDto<AnnouncementLightDto>,
   })
   @ApiResponse({
     status: HttpStatus.UNAUTHORIZED,
@@ -110,7 +139,7 @@ export class AnnouncementController {
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Successfully retrieved posted announcements',
-    type: PaginationResponseDto<AnnouncementWithRelationsDto>,
+    type: PaginationResponseDto<AnnouncementLightDto>,
   })
   @ApiResponse({
     status: HttpStatus.UNAUTHORIZED,

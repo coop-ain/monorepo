@@ -14,6 +14,7 @@ import { GetMyJoinedAnnouncementsUseCase } from './application/use-cases/get-my-
 import { GetMyPostedAnnouncementsUseCase } from './application/use-cases/get-my-posted-announcements.use-case';
 import { CancelAnnouncementUseCase } from './application/use-cases/cancel-announcement.use-case';
 import { AuthModule } from '../auth/auth.module';
+import { GetAnnouncementDetailsUseCase } from './application/use-cases/get-announcement-details.use-case';
 
 @Module({
   imports: [PostgresqlModule, forwardRef(() => AuthModule)],
@@ -35,6 +36,7 @@ import { AuthModule } from '../auth/auth.module';
     GetMyJoinedAnnouncementsUseCase,
     GetMyPostedAnnouncementsUseCase,
     CancelAnnouncementUseCase,
+    GetAnnouncementDetailsUseCase,
   ],
   exports: [ANNOUNCEMENT_REPOSITORY, ANNOUNCEMENT_QUERY_HANDLER],
 })
