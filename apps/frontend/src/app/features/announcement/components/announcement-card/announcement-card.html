@@ -1,75 +1,69 @@
 @if (announcement()) {
-  <div class="announcement-card">
-    <!-- Header avec avatar et nom -->
-    <div class="announcement-header">
+  <article class="announcement-card" [attr.aria-label]="getCardAriaLabel()" tabindex="0">
+    <header class="announcement-header">
       <div class="avatar-section">
         <img
           [src]="announcement().owner.avatarUrl || '/assets/default-avatar.png'"
-          [alt]="announcement().owner.displayName"
+          [alt]="getAvatarAlt()"
+          [attr.aria-label]="getAvatarAlt()"
           class="avatar" />
         <div class="user-info">
           <h4 class="username">{{ announcement().owner.displayName }}</h4>
-          <div class="status-indicator" [class]="getStatusClass()">
-            <span class="status-dot"></span>
+          <div class="status-indicator" [class]="getStatusClass()" [attr.aria-label]="getStatusAriaLabel()">
+            <span class="status-dot" aria-hidden="true"></span>
             <span class="status-text">{{ getStatusText() }}</span>
           </div>
         </div>
       </div>
-      <div class="session-time">
-        <i class="pi pi-clock"></i>
+      <time class="session-time" [attr.datetime]="getDateTimeAttribute()" [attr.aria-label]="getTimeAriaLabel()">
+        <i class="pi pi-clock" aria-hidden="true"></i>
         <span>{{ getFormattedDate() }}</span>
-      </div>
-    </div>
+      </time>
+    </header>
 
-    <!-- Corps principal -->
     <div class="announcement-body">
       <h3 class="announcement-title">{{ announcement().title }}</h3>
 
-      <!-- Players info avec icônes gaming -->
-      <div class="players-info">
+      <div class="players-info" [attr.aria-label]="getPlayersAriaLabel()">
         <div class="player-count">
-          <i class="pi pi-users"></i>
+          <i class="pi pi-users" aria-hidden="true"></i>
           <span class="count-text">
-            {{ announcement().nbParticipants }}/{{ announcement().nbWantedPlayers }} joueurs
+            {{ getPlayersCountText() }}
           </span>
         </div>
-        <div class="progress-bar">
+        <div
+          class="progress-bar"
+          [attr.aria-valuenow]="announcement().nbParticipants"
+          [attr.aria-valuemin]="0"
+          [attr.aria-valuemax]="announcement().nbWantedPlayers"
+          [attr.aria-label]="getProgressAriaLabel()">
           <div class="progress-fill" [style.width.%]="getProgressPercentage()"></div>
         </div>
       </div>
 
-      <!-- Tags avec animation -->
-      <div class="tags-container">
-        @for (tag of announcement().tags; track tag) {
+      <div class="tags-container" [attr.aria-label]="'Tags: ' + getVisibleTagsText()">
+        @for (tag of announcement().tags.slice(0, getMaxVisibleTags()); track tag) {
           <app-tag [tag]="tag" [isSelected]="true" />
+        }
+        @if (getOverflowCount() > 0) {
+          <button
+            class="overflow-indicator"
+            type="button"
+            [attr.aria-label]="getHiddenTagsAriaLabel()"
+            pTooltip="{{ getHiddenTagsTooltip() }}"
+            [showDelay]="300"
+            tooltipPosition="top">
+            {{ getOverflowText() }}
+          </button>
         }
       </div>
     </div>
 
-    <!-- Footer avec actions -->
-    <div class="announcement-footer">
+    <footer class="announcement-footer">
       <div class="game-info">
-        <i class="pi pi-star-fill"></i>
-        <span>{{ announcement().game?.name }}</span>
+        <i class="pi pi-gamepad-2" aria-hidden="true"></i>
+        <span class="game-name">{{ announcement().gameName }}</span>
       </div>
-
-      @if (announcement().canJoin) {
-        <button class="join-btn" (click)="onJoin()">
-          <i class="pi pi-plus"></i>
-          Rejoindre
-        </button>
-      }
-
-      @if (announcement().canEdit) {
-        <button class="edit-btn" (click)="onEdit()">
-          <i class="pi pi-pencil"></i>
-        </button>
-      }
-    </div>
-
-    <!-- Effet de glow pour les cartes importantes -->
-    @if (announcement().isStartingSoon) {
-      <div class="urgent-glow"></div>
-    }
-  </div>
+    </footer>
+  </article>
 }

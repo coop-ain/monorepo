@@ -163,6 +163,10 @@ export class CreateAnnouncementDialog {
     this.isSubmitting.set(true);
     const formValue = this.form.getRawValue();
 
+    const localDate = formValue.sessionTimestamp;
+    console.log('Local date:', localDate?.toString());
+    console.log('UTC date:', new Date(localDate!.getTime()).toISOString());
+    console.log('Timestamp seconds:', Math.floor(localDate!.getTime() / 1000));
     const sessionTimestamp = formValue.sessionTimestamp
       ? Math.floor(formValue.sessionTimestamp.getTime() / 1000)
       : 0;

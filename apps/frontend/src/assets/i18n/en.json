@@ -1,4 +1,8 @@
 {
+  "date_format_long": "MM/DD/YYYY hh:mm A",
+  "date_format_formal": "MMMM D, YYYY, h:mm A",
+  "date_format_short": "MM/DD/YYYY",
+  "time_format": "hh:mm A",
   "app": {
     "title": "COOP'AIN - Find your teammates",
     "mainTitle": "COOP'AIN",
@@ -141,11 +145,46 @@
       "beginners": "Beginner",
       "experienced": "Experienced",
       "tryHard": "Try Hard",
-      "coachingWelcome": "Help/Coaching Welcome",
+      "coachingWelcome": "Help Welcome",
       "completionist": "Completionist",
       "micRequired": "Mic Required",
-      "streamerMode": "Will be Streaming",
+      "streamerMode": "In Streaming",
       "chill": "Chill"
+    },
+    "card": {
+      "status": {
+        "open": "Open",
+        "full": "Full",
+        "closed": "Closed",
+        "cancelled": "Cancelled"
+      },
+      "time": {
+        "in": "In {{minutes}}min",
+        "today": "Today at {{time}}",
+        "date": "{{date}} at {{time}}"
+      },
+      "players": {
+        "count": "{{current}}/{{total}} players",
+        "progress": "{{percentage}}% full"
+      },
+      "tags": {
+        "hidden": "{{tags}}",
+        "overflow": "+{{count}}"
+      },
+      "actions": {
+        "join": "Join session",
+        "edit": "Edit announcement",
+        "viewProfile": "View {{username}}'s profile"
+      },
+      "aria": {
+        "card": "Announcement by {{username}} for {{game}}",
+        "avatar": "{{username}}'s avatar",
+        "status": "Status: {{status}}",
+        "sessionTime": "Session time: {{time}}",
+        "playerCount": "{{current}} out of {{total}} players",
+        "progressBar": "{{percentage}} percent of players joined",
+        "hiddenTags": "{{count}} additional tags: {{tags}}"
+      }
     }
   },
   "common": {

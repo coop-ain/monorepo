@@ -30,4 +30,7 @@ export class AnnouncementLightDto implements DtoFor<IAnnouncementLight> {
 
   @ApiProperty()
   nbParticipants: number;
+
+  @ApiProperty()
+  gameName: string;
 }

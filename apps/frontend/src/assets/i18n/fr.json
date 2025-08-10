@@ -1,4 +1,8 @@
 {
+  "date_format_long": "DD/MM/YYYY HH:mm",
+  "date_format_formal": "D MMMM YYYY, HH:mm",
+  "date_format_short": "DD/MM/YYYY",
+  "time_format": "HH:mm",
   "app": {
     "title": "COOP'AIN - Trouvez vos coéquipiers",
     "mainTitle": "COOP'AIN",
@@ -141,11 +145,46 @@
       "beginners": "Débutant",
       "experienced": "Expérimenté",
       "tryHard": "Try Hard",
-      "coachingWelcome": "Aide/Coaching bienvenu",
+      "coachingWelcome": "Aide bienvenue",
       "completionist": "Collectionnite",
       "micRequired": "Micro requis",
-      "streamerMode": "Sera en streaming",
+      "streamerMode": "En streaming",
       "chill": "Chill"
+    },
+    "card": {
+      "status": {
+        "open": "Ouvert",
+        "full": "Complet",
+        "closed": "Fermé",
+        "cancelled": "Annulé"
+      },
+      "time": {
+        "in": "Dans {{minutes}}min",
+        "today": "Aujourd'hui à {{time}}",
+        "date": "{{date}} à {{time}}"
+      },
+      "players": {
+        "count": "{{current}}/{{total}} joueurs",
+        "progress": "{{percentage}}% complet"
+      },
+      "tags": {
+        "hidden": "{{tags}}",
+        "overflow": "+{{count}}"
+      },
+      "actions": {
+        "join": "Rejoindre la session",
+        "edit": "Modifier l'annonce",
+        "viewProfile": "Voir le profil de {{username}}"
+      },
+      "aria": {
+        "card": "Annonce de {{username}} pour {{game}}",
+        "avatar": "Avatar de {{username}}",
+        "status": "Statut: {{status}}",
+        "sessionTime": "Heure de session: {{time}}",
+        "playerCount": "{{current}} sur {{total}} joueurs",
+        "progressBar": "{{percentage}} pourcent des joueurs ont rejoint",
+        "hiddenTags": "{{count}} tags supplémentaires: {{tags}}"
+      }
     }
   },
   "common": {

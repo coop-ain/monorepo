@@ -3,6 +3,7 @@
   -webkit-line-clamp: $lines;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 @mixin app-scrollbar {
@@ -25,10 +26,8 @@
 }
 
 @mixin invisible-scrollbar {
-  /* Firefox */
   scrollbar-width: none;
 
-  /* Webkit browsers (Chrome, Safari, Edge) */
   &::-webkit-scrollbar {
     width: 0;
     background: transparent;
@@ -39,10 +38,8 @@
     background: transparent;
   }
 
-  /* IE and Edge legacy */
   -ms-overflow-style: none;
 
-  /* Force sur tous les enfants aussi */
   * {
     scrollbar-width: none;
     -ms-overflow-style: none;

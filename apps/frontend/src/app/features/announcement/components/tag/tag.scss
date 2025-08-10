@@ -1,3 +1,5 @@
+@use "../../../../../styles/mixins" as mixins;
+
 @mixin tag-colors($color-var) {
   --bg-color: rgba(var(#{$color-var}), 0.15);
   --border-color: rgba(var(#{$color-var}), 0.3);
@@ -11,9 +13,19 @@
   align-items: center;
   justify-content: center;
   height: 30px;
-  padding: 2px 10px;
+  padding: 2px 5px;
   border-radius: 20px;
-  position: relative;
+  max-width: 160px;
+
+  p {
+    padding-left: 2px;
+    padding-right: 5px;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 .tag-icon.standard {
@@ -26,12 +38,10 @@
   background: var(--bg-color);
   border: 1px solid var(--border-color);
   backdrop-filter: blur(10px);
-  box-shadow:
-    0 0 10px var(--glow-color),
-    inset 0 1px 0 var(--highlight-color);
 
   .material-symbols-outlined {
     font-weight: 500;
+    filter: drop-shadow(0 0 4px var(--glow-color));
   }
 }
 
@@ -49,10 +59,6 @@
   color: var(--text-color);
   font-size: 24px;
   font-weight: 300;
-}
-
-.tag-icon.glowy .material-symbols-outlined {
-  filter: drop-shadow(0 0 4px var(--glow-color));
 }
 
 .tag-purple {

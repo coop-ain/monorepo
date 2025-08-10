@@ -56,7 +56,7 @@
           'announcement.create.fields.title.counter'
             | translate
               : {
-                  current: titleControl().value?.length || 0,
+                  current: titleControl().value.length || 0,
                   max: 100,
                 }
         }}
@@ -90,7 +90,7 @@
           'announcement.create.fields.description.counter'
             | translate
               : {
-                  current: descriptionControl().value?.length || 0,
+                  current: descriptionControl().value.length || 0,
                   max: 1000,
                 }
         }}
@@ -196,7 +196,6 @@
             (keydown.enter)="toggleTag(tag)"
             class="tag-item"
             [attr.aria-pressed]="isTagSelected(tag)"
-            role="button"
             tabindex="0" />
         }
       </div>

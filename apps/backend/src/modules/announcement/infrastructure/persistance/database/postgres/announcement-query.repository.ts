@@ -105,8 +105,6 @@ export class PrismaAnnouncementQueryRepository implements IAnnouncementQueryHand
     return this.findAnnouncementsByCondition(filters, { gameId });
   }
 
-  // --- Private helpers ---
-
   private async findAnnouncementsByCondition(
     baseFilters: AnnouncementFiltersDto,
     additionalWhere: AnnouncementWhereInput,
@@ -207,6 +205,7 @@ export class PrismaAnnouncementQueryRepository implements IAnnouncementQueryHand
       status: data.status as AnnouncementStatus,
       tags: data.tags as AnnouncementTag[],
       nbParticipants: data.participants.length,
+      gameName: data.game.name,
     };
   }
 }

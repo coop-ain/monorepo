@@ -80,10 +80,6 @@ export const TAG_CONFIG: Record<AnnouncementTag, TagConfig> = {
   },
 } as const;
 
-export function getTagConfig(tag: AnnouncementTag): TagConfig {
-  return TAG_CONFIG[tag];
-}
-
 export function getTagIcon(tag: AnnouncementTag | string): string {
   return TAG_CONFIG[tag as AnnouncementTag]?.icon || 'help';
 }

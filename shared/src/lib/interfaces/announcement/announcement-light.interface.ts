@@ -11,4 +11,5 @@ export interface IAnnouncementLight {
   status: AnnouncementStatus;
   tags: AnnouncementTag[];
   nbParticipants: number;
+  gameName: string;
 }
