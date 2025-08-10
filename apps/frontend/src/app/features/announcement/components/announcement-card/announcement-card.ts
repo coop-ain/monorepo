@@ -1,4 +1,4 @@
-import { Component, inject, input, output } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IAnnouncementLight } from '@shared/src/lib/interfaces/announcement/announcement-light.interface';
 import { Tag } from '../tag/tag';
@@ -6,10 +6,12 @@ import { AnnouncementTag } from '@shared/src';
 import { TooltipModule } from 'primeng/tooltip';
 import { getTagI18nKey } from '../../constants/tag.config';
 import { UtilsService } from '../../../../core/services/utils.service';
+import { AnnouncementDetail } from '../announcement-detail/announcement-detail';
+import { DateFormatPipe } from '../../../../core/pipes/date-format.pipe';
 
 @Component({
   selector: 'app-announcement-card',
-  imports: [CommonModule, Tag, TooltipModule],
+  imports: [CommonModule, Tag, TooltipModule, AnnouncementDetail, DateFormatPipe],
   templateUrl: './announcement-card.html',
   styleUrl: './announcement-card.scss',
 })
@@ -17,7 +19,12 @@ export class AnnouncementCard {
   public announcement = input.required<IAnnouncementLight>();
   public join = output<string>();
   public edit = output<string>();
+  public viewProfile = output<string>();
+
   private readonly utils = inject(UtilsService);
+
+  // État pour la dialog de détail
+  public showDetail = signal(false);
 
   public getStatusClass(): string {
     const status = this.announcement().status;
@@ -27,38 +34,6 @@ export class AnnouncementCard {
   public getStatusText(): string {
     const status = this.announcement().status.toLowerCase();
     return this.utils.translate(`announcement.card.status.${status}`) || status;
-  }
-
-  public getFormattedDate(): string {
-    const sessionDateMs = this.announcement().sessionDate * 1000;
-    const sessionDateObj = new Date(sessionDateMs);
-
-    const now = Date.now();
-    const diff = sessionDateMs - now;
-
-    if (diff > 0 && diff < 3600000) {
-      const minutes = Math.floor(diff / 60000);
-      return `Dans ${minutes}min`;
-    }
-
-    const userLocale = navigator.language || 'fr-FR';
-    const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const today = new Date().toDateString();
-
-    if (sessionDateObj.toDateString() === today) {
-      return sessionDateObj.toLocaleTimeString(userLocale, {
-        timeZone: userTimeZone,
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    }
-    return sessionDateObj.toLocaleString(userLocale, {
-      timeZone: userTimeZone,
-      day: 'numeric',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
   }
 
   public getProgressPercentage(): number {
@@ -114,6 +89,13 @@ export class AnnouncementCard {
     });
   }
 
+  public getClickOnCardTooltip(): string {
+    return this.utils.translate('announcement.card.clickTooltip', {
+      username: this.announcement().owner.displayName,
+      game: this.announcement().gameName,
+    });
+  }
+
   public getCardAriaLabel(): string {
     return this.utils.translate('announcement.card.aria.card', {
       username: this.announcement().owner.displayName,
@@ -130,12 +112,6 @@ export class AnnouncementCard {
   public getStatusAriaLabel(): string {
     return this.utils.translate('announcement.card.aria.status', {
       status: this.getStatusText(),
-    });
-  }
-
-  public getTimeAriaLabel(): string {
-    return this.utils.translate('announcement.card.aria.sessionTime', {
-      time: this.getFormattedDate(),
     });
   }
 
@@ -179,5 +155,26 @@ export class AnnouncementCard {
     }
 
     return this.utils.translate(i18nKey) || tag;
+  }
+
+  // Méthodes pour gérer le détail
+  public openDetail(): void {
+    this.showDetail.set(true);
+  }
+
+  public onDetailVisibleChange(visible: boolean): void {
+    this.showDetail.set(visible);
+  }
+
+  public onDetailJoin(announcementId: string): void {
+    this.join.emit(announcementId);
+  }
+
+  public onDetailEdit(announcementId: string): void {
+    this.edit.emit(announcementId);
+  }
+
+  public onDetailViewProfile(userId: string): void {
+    this.viewProfile.emit(userId);
   }
 }

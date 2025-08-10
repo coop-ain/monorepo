@@ -1,0 +1,335 @@
+@use "sass:list";
+
+:root {
+  --dialog-primary-glow: rgba(113, 50, 255, 0.4);
+  --dialog-border-base: rgba(255, 255, 255, 0.15);
+  --dialog-glass-bg: rgba(255, 255, 255, 0.08);
+  --dialog-text-muted: rgba(255, 255, 255, 0.7);
+  --cyan-accent: var(--accent-color);
+  --dialog-yellow-accent: rgb(250, 204, 21);
+}
+
+@mixin dialog-glassmorphism(
+  $bg-opacity: 0.08,
+  $border-opacity: 0.15,
+  $blur: 20px,
+  $bg-color: (
+    255,
+    255,
+    255,
+  )
+) {
+  $r: list.nth($bg-color, 1);
+  $g: list.nth($bg-color, 2);
+  $b: list.nth($bg-color, 3);
+
+  background: rgba($r, $g, $b, $bg-opacity);
+  border: 1px solid rgba($r, $g, $b, $border-opacity);
+  backdrop-filter: blur($blur);
+}
+
+@mixin base-dialog-styles() {
+  .p-dialog-content {
+    padding: 0;
+    background: transparent;
+  }
+
+  .p-dialog-header {
+    background: transparent;
+    border-bottom: 1px solid rgba(113, 50, 255, 0.3);
+    padding: 1rem 1.5rem;
+
+    .p-dialog-title {
+      font-family: var(--font-accent);
+      font-weight: 600;
+      color: var(--primary-color-text);
+      font-size: var(--text-xl);
+    }
+
+    .p-dialog-header-icon {
+      color: var(--primary-color-text);
+      width: 2rem;
+      height: 2rem;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--primary-color-text);
+      }
+
+      &:focus {
+        outline: 2px solid var(--dialog-primary-glow);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  .p-dialog {
+    background: linear-gradient(180deg, rgba(0, 0, 44, 0.95), rgba(64, 0, 177, 0.9));
+    border: 1px solid rgba(113, 50, 255, 0.3);
+    border-radius: 16px;
+    overflow: hidden;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  }
+
+  .p-dialog-mask {
+    backdrop-filter: blur(8px);
+    background: rgba(0, 0, 0, 0.3);
+  }
+}
+
+@mixin dialog-section() {
+  margin: 0 1.5rem 1.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 1.5rem;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(113, 50, 255, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+  }
+
+  @media (max-width: 640px) {
+    margin: 0 1rem 1rem;
+    padding: 1rem;
+  }
+}
+
+@mixin dialog-section-title() {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--primary-color-text);
+  margin: 0 0 1rem 0;
+  font-family: var(--font-accent);
+
+  @media (max-width: 640px) {
+    font-size: var(--text-base);
+  }
+}
+
+@mixin dialog-actions() {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  padding-top: 1rem;
+  border-top: 1px solid var(--dialog-border-base);
+  margin-top: 1.5rem;
+
+  @media (max-width: 640px) {
+    justify-content: center;
+    .p-button {
+      flex: 1;
+    }
+  }
+}
+
+@mixin dialog-button() {
+  min-height: 44px;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  &.p-button-secondary {
+    @include dialog-glassmorphism(0.1, 0.2, 8px);
+    color: var(--primary-color-text);
+
+    &:hover {
+      background: rgba(113, 50, 255, 0.1);
+      border-color: var(--dialog-primary-glow);
+      transform: translateY(-2px);
+    }
+  }
+
+  &.edit-btn {
+    @include dialog-glassmorphism(0.1, 0.2, 8px);
+    color: var(--primary-color-text);
+
+    &:hover {
+      background: rgba(113, 50, 255, 0.1);
+      border-color: var(--dialog-primary-glow);
+      transform: translateY(-2px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--dialog-primary-glow);
+    outline-offset: 2px;
+  }
+}
+
+@mixin dialog-form-field() {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 1.25rem;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(113, 50, 255, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+  }
+
+  @media (min-width: 768px) {
+    margin-bottom: 1.5rem;
+    padding: 1.5rem;
+  }
+}
+
+@mixin players-info() {
+  margin-bottom: 0.75rem;
+  flex-shrink: 0;
+
+  @media (min-width: 640px) {
+    margin-bottom: 1rem;
+  }
+
+  .player-count {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-bottom: 0.375rem;
+
+    i {
+      color: var(--cyan-accent);
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .count-text {
+      font-weight: 500;
+      color: var(--primary-color-text);
+      font-size: var(--text-sm);
+    }
+
+    @media (min-width: 640px) {
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+
+      i {
+        font-size: 1.2rem;
+      }
+      .count-text {
+        font-size: var(--text-base);
+      }
+    }
+  }
+  .progress-bar {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+
+    @media (min-width: 640px) {
+      height: 6px;
+      border-radius: 3px;
+    }
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan-accent), rgb(52, 211, 153));
+    border-radius: inherit;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    }
+  }
+}
+
+@mixin dialog-status-indicator() {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 16px;
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  .status-text {
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  &.status-open {
+    .status-dot {
+      background: rgb(52, 211, 153);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.6);
+    }
+
+    .status-text {
+      color: rgb(52, 211, 153);
+    }
+  }
+
+  &.status-full {
+    .status-dot {
+      background: rgb(251, 146, 60);
+      box-shadow: 0 0 8px rgba(251, 146, 60, 0.6);
+    }
+
+    .status-text {
+      color: rgb(251, 146, 60);
+    }
+  }
+
+  &.status-closed {
+    .status-dot {
+      background: rgb(248, 113, 113);
+      box-shadow: 0 0 8px rgba(248, 113, 113, 0.6);
+    }
+
+    .status-text {
+      color: rgb(248, 113, 113);
+    }
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}

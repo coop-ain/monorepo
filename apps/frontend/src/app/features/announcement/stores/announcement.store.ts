@@ -166,6 +166,10 @@ export class AnnouncementStore {
     }
     return true;
   }
+
+  public loadAnnouncementDetails(id: string): void {
+    this.announcementId.set(id);
+  }
   public searchGameAnnouncements(
     filters: IAnnouncementFilters & {
       gameId: string | undefined;

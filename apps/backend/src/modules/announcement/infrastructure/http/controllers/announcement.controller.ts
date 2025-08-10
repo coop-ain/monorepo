@@ -70,7 +70,7 @@ export class AnnouncementController {
     status: HttpStatus.NOT_FOUND,
     description: 'Announcement not found',
   })
-  async getAnnouncementDetais(
+  async getAnnouncementDetails(
     @Param('id') id: string,
     @GetOptionalUser() user?: ConnectedUser
   ): Promise<AnnouncementWithRelationsDto> {

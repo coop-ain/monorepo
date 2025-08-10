@@ -1,35 +1,12 @@
 @use "../../../../../styles/mixins" as mixins;
-
-:host {
-  --primary-glow: rgba(113, 50, 255, 0.4);
-  --border-base: rgba(255, 255, 255, 0.15);
-  --glass-bg: rgba(255, 255, 255, 0.08);
-  --text-muted: rgba(255, 255, 255, 0.7);
-  --cyan-accent: rgb(76, 236, 213);
-  --yellow-accent: rgb(250, 204, 21);
-}
-
-@mixin glassmorphism(
-  $bg-opacity: 0.08,
-  $border-opacity: 0.15,
-  $blur: 20px,
-  $bg-color: (
-    255,
-    255,
-    255,
-  )
-) {
-  background: rgba(nth($bg-color, 1), nth($bg-color, 2), nth($bg-color, 3), $bg-opacity);
-  border: 1px solid rgba(nth($bg-color, 1), nth($bg-color, 2), nth($bg-color, 3), $border-opacity);
-  backdrop-filter: blur($blur);
-}
+@use "../../../../../styles/dialog-mixins" as dialog;
 
 @mixin hover-lift($translate-y: -2px, $shadow-intensity: 0.12) {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
   &:hover {
     transform: translateY($translate-y);
-    border-color: var(--primary-glow);
+    border-color: var(--dialog-primary-glow);
 
     @if $translate-y == -2px {
       $secondary-intensity: $shadow-intensity * 0.5;
@@ -57,7 +34,7 @@
 
 .announcement-card {
   position: relative;
-  @include glassmorphism();
+  @include dialog.dialog-glassmorphism();
   @include hover-lift();
   border-radius: 16px;
   padding: 1rem;
@@ -65,6 +42,12 @@
   cursor: pointer;
   display: flex;
   flex-direction: column;
+
+  // Focus state pour la navigation clavier
+  &:focus-visible {
+    outline: 2px solid var(--dialog-primary-glow);
+    outline-offset: 2px;
+  }
 
   height: 280px;
   @media (min-width: 640px) {
@@ -125,7 +108,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 2px solid var(--primary-glow);
+  border: 2px solid var(--dialog-primary-glow);
   object-fit: cover;
   transition: transform 0.2s ease;
   flex-shrink: 0;
@@ -189,56 +172,7 @@
 }
 
 .status-indicator {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-
-  .status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    animation: pulse 2s infinite;
-  }
-
-  .status-text {
-    font-size: var(--text-xs);
-    text-transform: uppercase;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-  }
-
-  &.status-open {
-    .status-dot {
-      background: rgb(52, 211, 153);
-      box-shadow: 0 0 8px rgba(52, 211, 153, 0.6);
-    }
-
-    .status-text {
-      color: rgb(52, 211, 153);
-    }
-  }
-
-  &.status-full {
-    .status-dot {
-      background: rgb(251, 146, 60);
-      box-shadow: 0 0 8px rgba(251, 146, 60, 0.6);
-    }
-
-    .status-text {
-      color: rgb(251, 146, 60);
-    }
-  }
-
-  &.status-closed {
-    .status-dot {
-      background: rgb(248, 113, 113);
-      box-shadow: 0 0 8px rgba(248, 113, 113, 0.6);
-    }
-
-    .status-text {
-      color: rgb(248, 113, 113);
-    }
-  }
+  @include dialog.dialog-status-indicator();
 }
 
 .announcement-body {
@@ -253,7 +187,7 @@
   font-weight: 600;
   color: var(--primary-color-text);
   margin: 0 0 0.75rem 0;
-  font-family: var(--font-accent);
+  font-family: var(--font-accent), sans-serif;
   @include mixins.line-clamp(2);
   flex-shrink: 0;
 
@@ -264,71 +198,7 @@
 }
 
 .players-info {
-  margin-bottom: 0.75rem;
-  flex-shrink: 0;
-
-  @media (min-width: 640px) {
-    margin-bottom: 1rem;
-  }
-}
-
-.player-count {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  margin-bottom: 0.375rem;
-
-  i {
-    color: var(--cyan-accent);
-    font-size: 1rem;
-    flex-shrink: 0;
-  }
-
-  .count-text {
-    font-weight: 500;
-    color: var(--primary-color-text);
-    font-size: var(--text-sm);
-  }
-
-  @media (min-width: 640px) {
-    gap: 0.5rem;
-    margin-bottom: 0.5rem;
-
-    i {
-      font-size: 1.2rem;
-    }
-    .count-text {
-      font-size: var(--text-base);
-    }
-  }
-}
-
-.progress-bar {
-  height: 4px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 2px;
-  overflow: hidden;
-  position: relative;
-
-  @media (min-width: 640px) {
-    height: 6px;
-    border-radius: 3px;
-  }
-}
-
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--cyan-accent), rgb(52, 211, 153));
-  border-radius: inherit;
-  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-  }
+  @include dialog.players-info();
 }
 
 .tags-container {
@@ -345,7 +215,7 @@
 }
 
 .overflow-indicator {
-  @include glassmorphism(0.15, 0.3, 10px);
+  @include dialog.dialog-glassmorphism(0.15, 0.3, 10px);
   @include hover-lift(-1px, 0.4);
   display: inline-flex;
   align-items: center;
@@ -365,7 +235,7 @@
   outline: none;
 
   &:focus-visible {
-    outline: 2px solid var(--primary-glow);
+    outline: 2px solid var(--dialog-primary-glow);
     outline-offset: 2px;
   }
 
@@ -373,21 +243,6 @@
     background: rgba(113, 50, 255, 0.25);
     border-color: rgba(113, 50, 255, 0.5);
     box-shadow: 0 0 15px rgba(113, 50, 255, 0.6);
-  }
-}
-
-.announcement-footer {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  gap: 0.5rem;
-  margin-top: auto;
-  flex-shrink: 0;
-  padding-top: 0.5rem;
-
-  @media (min-width: 640px) {
-    gap: 0.75rem;
-    padding-top: 0.75rem;
   }
 }
 
@@ -399,15 +254,9 @@
   min-width: 0;
   justify-content: end;
 
-  i {
-    color: var(--yellow-accent);
-    font-size: 0.875rem;
-    flex-shrink: 0;
-  }
-
   .game-name {
     font-size: var(--text-xs);
-    color: var(--text-muted);
+    color: var(--dialog-text-muted);
     font-weight: 500;
     @include mixins.line-clamp(1);
   }
@@ -415,9 +264,6 @@
   @media (min-width: 640px) {
     gap: 0.5rem;
 
-    i {
-      font-size: 1rem;
-    }
     .game-name {
       font-size: var(--text-sm);
     }

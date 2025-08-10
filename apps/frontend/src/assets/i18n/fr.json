@@ -62,6 +62,7 @@
     "info": "Info"
   },
   "announcement": {
+    "author": "Auteur",
     "createButton": "+ Créer une annonce",
     "create": {
       "title": "Créer une annonce",
@@ -153,6 +154,7 @@
       "chill": "Chill"
     },
     "card": {
+      "clickTooltip": "Cliquez pour voir les détails",
       "status": {
         "open": "Ouvert",
         "full": "Complet",
@@ -185,6 +187,26 @@
         "playerCount": "{{current}} sur {{total}} joueurs",
         "progressBar": "{{percentage}} pourcent des joueurs ont rejoint",
         "hiddenTags": "{{count}} tags supplémentaires: {{tags}}"
+      }
+    },
+    "detail": {
+      "title": "Détails de l'annonce",
+      "description": "Description",
+      "sessionInfo": "Informations de session",
+      "dateTime": "Date et heure",
+      "game": "Jeu",
+      "players": "Joueurs",
+      "tags": "Tags",
+      "duration": {
+        "label": "Durée estimée",
+        "notSpecified": "Non spécifiée",
+        "oneHour": "1 heure",
+        "minutes": "{{minutes}} minutes",
+        "hours": "{{hours}} heures"
+      },
+      "aria": {
+        "detail": "Vue détaillée de l'annonce de {{username}} pour {{game}}",
+        "viewProfile": "Voir le profil de {{username}}"
       }
     }
   },

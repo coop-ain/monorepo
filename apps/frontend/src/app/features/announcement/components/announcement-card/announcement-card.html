@@ -1,5 +1,13 @@
 @if (announcement()) {
-  <article class="announcement-card" [attr.aria-label]="getCardAriaLabel()" tabindex="0">
+  <article
+    class="announcement-card"
+    [attr.aria-label]="getCardAriaLabel()"
+    tabindex="0"
+    (click)="openDetail()"
+    (keydown.enter)="openDetail()"
+    (keydown.space)="openDetail()"
+    [pTooltip]="getClickOnCardTooltip()"
+    tooltipPosition="top">
     <header class="announcement-header">
       <div class="avatar-section">
         <img
@@ -15,9 +23,12 @@
           </div>
         </div>
       </div>
-      <time class="session-time" [attr.datetime]="getDateTimeAttribute()" [attr.aria-label]="getTimeAriaLabel()">
+      <time
+        class="session-time"
+        [attr.datetime]="getDateTimeAttribute()"
+        [attr.aria-label]="announcement().sessionDate | dateFormat">
         <i class="pi pi-clock" aria-hidden="true"></i>
-        <span>{{ getFormattedDate() }}</span>
+        <span>{{ announcement().sessionDate | dateFormat }}</span>
       </time>
     </header>
 
@@ -66,4 +77,14 @@
       </div>
     </footer>
   </article>
+
+  <!-- Dialog de détail -->
+  <app-announcement-detail
+    [announcementId]="announcement().id"
+    [visible]="showDetail()"
+    (visibleChange)="onDetailVisibleChange($event)"
+    (join)="onDetailJoin($event)"
+    (edit)="onDetailEdit($event)"
+    (viewProfile)="onDetailViewProfile($event)">
+  </app-announcement-detail>
 }
