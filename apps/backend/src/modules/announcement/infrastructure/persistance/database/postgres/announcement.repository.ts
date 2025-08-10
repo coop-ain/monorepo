@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { IAnnouncementRepository } from '../../../../domain/ports/announcement.repository.interface';
 import { PrismaClient } from '../../../../../../shared/infrastructure/database/postgresql/prisma/generated/prisma/client';
 import { Announcement } from '../../../../domain/entities/announcement.entity';
@@ -15,8 +15,6 @@ const INCLUDE_PARTICIPANTS_IDS = {
 
 @Injectable()
 export class PrismaAnnouncementRepository implements IAnnouncementRepository {
-  private readonly logger = new Logger(PrismaAnnouncementRepository.name);
-
   constructor(private readonly prisma: PrismaClient) {}
 
   async findById(id: string): Promise<Announcement | null> {

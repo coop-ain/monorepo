@@ -40,7 +40,7 @@
     padding: 1rem 1.5rem;
 
     .p-dialog-title {
-      font-family: var(--font-accent);
+      font-family: var(--font-accent), sans-serif;
       font-weight: 600;
       color: var(--primary-color-text);
       font-size: var(--text-xl);
@@ -106,7 +106,7 @@
   font-weight: 600;
   color: var(--primary-color-text);
   margin: 0 0 1rem 0;
-  font-family: var(--font-accent);
+  font-family: var(--font-accent), sans-serif;
 
   @media (max-width: 640px) {
     font-size: var(--text-base);

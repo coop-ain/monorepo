@@ -2,9 +2,7 @@ import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
 import { IAnnouncementFilters, IAnnouncementWithRelations, IPaginationResponse } from '@shared/src';
 import { env } from '../../../../environments/environment';
-import { Router } from '@angular/router';
 import { UtilsService, waitForRequestCompletion } from '../../../core/services/utils.service';
-import { MessageService } from 'primeng/api';
 import { CreateAnnouncement } from '@shared/src/lib/interfaces/announcement/create-announcement.interface';
 import { IAnnouncementLight } from '@shared/src/lib/interfaces/announcement/announcement-light.interface';
 import { catchError, Observable, tap, throwError } from 'rxjs';
@@ -17,14 +15,9 @@ export interface CreateAnnouncementState {
 
 @Injectable({ providedIn: 'root' })
 export class AnnouncementStore {
-  public readonly isCreating = computed(() => this.createState().loading);
-  public readonly createError = computed(() => this.createState().error);
-  public readonly createSuccess = computed(() => this.createState().success);
-  private http = inject(HttpClient);
-  private readonly messageService = inject(MessageService);
+  private readonly http = inject(HttpClient);
   // });
   private readonly utils = inject(UtilsService);
-  private readonly router = inject(Router);
   private readonly apiUrl = `${env.apiUrl}/announcements`;
   private readonly itemsPerPage = 20;
   // ===== SEARCH STATE =====
