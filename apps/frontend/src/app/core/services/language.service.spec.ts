@@ -22,7 +22,6 @@ describe('LanguageService', () => {
 
   afterEach(() => {
     localStorage.clear();
-    // Reset navigator.language
     Object.defineProperty(navigator, 'language', {
       value: 'en-US',
       configurable: true,
@@ -117,7 +116,6 @@ describe('LanguageService', () => {
 
   it('should reload translations', async () => {
     await service.reloadTranslations();
-    // Just test it doesn't throw
     expect(service.isLoading()).toBe(false);
   });
 

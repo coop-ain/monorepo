@@ -83,7 +83,6 @@ export function waitForRequestCompletion(resourceGetter: () => any): Promise<voi
           resolve();
         }
       } else {
-        // Vérifier à nouveau dans 50ms
         setTimeout(checkStatus, 50);
       }
     };

@@ -53,7 +53,6 @@ export class Game implements OnDestroy {
       this.utils.scrollToTop();
     });
 
-    // Écouter le signal d'édition du store
     effect(() => {
       const announcementToEdit = this.announcementStore.editAnnouncementSignal();
       if (announcementToEdit) {

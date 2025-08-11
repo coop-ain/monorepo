@@ -16,7 +16,6 @@ export interface CreateAnnouncementState {
 
 @Injectable({ providedIn: 'root' })
 export class AnnouncementStore {
-  // ===== COMPUTED STATES DÉRIVÉS =====
   public readonly createState = computed<CreateAnnouncementState>(() => ({
     loading: this.createAnnouncementResource.isLoading(),
     error: this.createAnnouncementResource.error(),
@@ -27,19 +26,12 @@ export class AnnouncementStore {
   public readonly isLoadingDetails = computed(() => this.announcementResource.isLoading());
   public readonly announcementDetails = computed(() => this.announcementResource.value());
   public readonly detailsError = computed(() => this.announcementResource.error());
-  // ===== SEARCH STATE =====
-  // public readonly itemsPerPage = 20;
-  // private readonly searchParams = signal<IAnnouncementSearch>({
-  //   search: '',
   private readonly http = inject(HttpClient);
-  // });
   private readonly utils = inject(UtilsService);
   private readonly apiUrl = `${env.apiUrl}/announcements`;
   private readonly itemsPerPage = 20;
-  // Edit announcement signal
   private readonly _editAnnouncementSignal = signal<IAnnouncementWithRelations | null>(null);
   public readonly editAnnouncementSignal = this._editAnnouncementSignal.asReadonly();
-  //   limit: this.itemsPerPage,
   public readonly initialSearchParams: IAnnouncementFilters = {
     limit: this.itemsPerPage,
     offset: 0,
@@ -80,7 +72,6 @@ export class AnnouncementStore {
         });
       }
 
-      // Arrays - statuses
       if (queryParams.statuses?.length) {
         queryParams.statuses.forEach(status => {
           searchParams.append('statuses', status);
@@ -119,7 +110,6 @@ export class AnnouncementStore {
       defaultValue: null,
     }
   );
-  // ===== ANNOUNCEMENT DETAILS STATE =====
   private readonly announcementId = signal<string | null>(null);
   public readonly announcementResource = httpResource<IAnnouncementWithRelations | null>(
     () => {
@@ -150,7 +140,6 @@ export class AnnouncementStore {
     });
   }
 
-  //  ===== JOIN ANNOUNCEMENT =====
   public joinAnnouncement(announcementId: string): Observable<IAnnouncementWithRelations> {
     return this.http
       .post<IAnnouncementWithRelations>(`${this.apiUrl}/${announcementId}/join`, {})
@@ -171,7 +160,6 @@ export class AnnouncementStore {
       );
   }
 
-  //  ===== LEAVE ANNOUNCEMENT =====
   public leaveAnnouncement(announcementId: string): Observable<IAnnouncementWithRelations> {
     return this.http
       .delete<IAnnouncementWithRelations>(`${this.apiUrl}/${announcementId}/leave`, {})

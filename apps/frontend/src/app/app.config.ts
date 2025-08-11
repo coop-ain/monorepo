@@ -34,9 +34,9 @@ export const appConfig: ApplicationConfig = {
       theme: {
         preset: CoopainPreset,
         options: {
-          prefix: 'p', // Préfixe CSS (par défaut)
-          darkModeSelector: '.app-dark', // Pour le mode sombre
-          cssLayer: false, // Pas de CSS layer par défaut
+          prefix: 'p',
+          darkModeSelector: '.app-dark',
+          cssLayer: false,
         },
       },
     }),

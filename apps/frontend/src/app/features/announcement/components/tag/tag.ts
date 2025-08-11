@@ -14,7 +14,6 @@ export class Tag {
   public tag = input.required<AnnouncementTag>();
   public isSelected = input(false);
 
-  // Signaux computed qui se mettent à jour automatiquement
   public icon = computed(() => getTagIcon(this.tag()));
   public color = computed(() => getTagColor(this.tag()));
   public title = computed(() => getTagI18nKey(this.tag()) ?? '');

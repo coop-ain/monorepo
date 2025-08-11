@@ -79,7 +79,6 @@ describe('AuthStore', () => {
       const req = httpTestingController.expectOne('http://localhost:3000/api/auth/logout');
       expect(req.request.method).toBe('POST');
 
-      // 🎯 Simuler une réponse de succès
       req.flush({});
 
       await logoutPromise;
@@ -92,7 +91,6 @@ describe('AuthStore', () => {
 
       const req = httpTestingController.expectOne('http://localhost:3000/api/auth/logout');
 
-      // 🎯 Simuler une erreur
       req.error(new ProgressEvent('Network error'));
 
       await logoutPromise;
@@ -108,7 +106,6 @@ describe('AuthStore', () => {
       const req = httpTestingController.expectOne('http://localhost:3000/api/auth/refresh');
       expect(req.request.method).toBe('POST');
 
-      // 🎯 Simuler une réponse avec user
       req.flush(userMock);
 
       expect(store.user()).toEqual(userMock);
@@ -119,7 +116,6 @@ describe('AuthStore', () => {
 
       const req = httpTestingController.expectOne('http://localhost:3000/api/auth/refresh');
 
-      // 🎯 Simuler une erreur
       req.error(new ProgressEvent('Unauthorized'));
 
       expect(store.user()).toBeNull();
@@ -130,10 +126,8 @@ describe('AuthStore', () => {
     it('should not make HTTP call when refresh is processing', () => {
       store.isRefreshProcessing.set(true);
 
-      // 🎯 Déclencher une réévaluation du httpResource via reload()
       store.userResource.reload();
 
-      // 🎯 Aucune requête ne doit être faite car la condition empêche l'appel
       httpTestingController.expectNone('http://localhost:3000/api/users/@me');
     });
   });

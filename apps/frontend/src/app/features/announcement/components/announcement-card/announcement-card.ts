@@ -22,7 +22,6 @@ export class AnnouncementCard {
 
   private readonly utils = inject(UtilsService);
 
-  // État pour la dialog de détail
   public showDetail = signal(false);
 
   public getStatusClass(): string {
@@ -156,7 +155,6 @@ export class AnnouncementCard {
     return this.utils.translate(i18nKey) || tag;
   }
 
-  // Méthodes pour gérer le détail
   public openDetail(): void {
     this.showDetail.set(true);
   }

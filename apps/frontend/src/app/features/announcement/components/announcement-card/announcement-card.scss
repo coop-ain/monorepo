@@ -43,7 +43,6 @@
   display: flex;
   flex-direction: column;
 
-  // Focus state pour la navigation clavier
   &:focus-visible {
     outline: 2px solid var(--dialog-primary-glow);
     outline-offset: 2px;

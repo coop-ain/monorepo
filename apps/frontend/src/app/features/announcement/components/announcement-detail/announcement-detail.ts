@@ -82,7 +82,7 @@ export class AnnouncementDetail implements OnDestroy {
     const announcementDetailed = this.announcementWithRelations();
     if (announcementDetailed) {
       this.announcementStore.triggerEditAnnouncement(announcementDetailed);
-      this.onHide(); // Fermer le dialog de détail quand on ouvre l'édition
+      this.onHide();
     }
   }
   public onCancel(): void {

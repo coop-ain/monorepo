@@ -32,7 +32,6 @@ export class MobileFilterDrawer {
   private readonly renderer = inject(Renderer2);
 
   public constructor() {
-    // Effect pour gérer la classe CSS globale
     effect(() => {
       if (this.visible()) {
         this.renderer.addClass(document.body, 'mobile-drawer-open');

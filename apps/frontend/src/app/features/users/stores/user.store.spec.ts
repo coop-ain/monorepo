@@ -31,7 +31,6 @@ describe('UserStore', () => {
 
   describe('addGameToLibrary', () => {
     it('should add a game successfully', async () => {
-      // Simuler la ressource HTTP réussie
       jest.spyOn(store.addGameToLibraryResource, 'reload').mockImplementation(() => true);
 
       jest.spyOn(store.addGameToLibraryResource, 'error').mockReturnValue(undefined);
@@ -62,7 +61,6 @@ describe('UserStore', () => {
 
   describe('removeGameFromLibrary', () => {
     beforeEach(() => {
-      // Pré-remplir la bibliothèque pour test remove
       store['_library'].set({
         total: 1,
         data: [sampleGame],
@@ -134,7 +132,6 @@ describe('UserStore', () => {
 
       const promise = store['waitForRequestCompletion'](() => resourceMock);
 
-      // Avancer le timer 3 fois pour sortir de la boucle
       jest.advanceTimersByTime(50);
       jest.advanceTimersByTime(50);
       jest.advanceTimersByTime(50);
