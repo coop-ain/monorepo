@@ -14,7 +14,8 @@ import { Tag } from '../tag/tag';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnouncementStore } from '../../stores/announcement.store';
 import { CreateAnnouncement } from '@shared/src/lib/interfaces/announcement/create-announcement.interface';
-import { IGame } from '@shared/src';
+import { IUpdateAnnouncementData } from '@shared/src/lib/domain/modules/announcement/update-announcement-data.interface';
+import { IAnnouncement, IAnnouncementWithRelations, IGame } from '@shared/src';
 
 @Component({
   selector: 'app-create-announcement-dialog',
@@ -37,13 +38,14 @@ import { IGame } from '@shared/src';
 export class CreateAnnouncementDialog {
   public game = input.required<IGame>();
   public visible = model<boolean>(true);
+  public editMode = input<boolean>(false);
+  public existingAnnouncement = input<IAnnouncement>();
   public isSubmitting = signal(false);
   public minDate = new Date();
   public isMobile = computed(() => {
     if (typeof window === 'undefined') return false;
     return window.innerWidth < 768;
   });
-  public titleControl = computed(() => this.form.controls.title);
   public titleErrorMessage = computed(() => {
     const control = this.titleControl();
     if (control.hasError('required')) return 'Le titre est requis';
@@ -51,7 +53,6 @@ export class CreateAnnouncementDialog {
     if (control.hasError('maxlength')) return 'Le titre ne peut pas dépasser 100 caractères';
     return '';
   });
-  public descriptionControl = computed(() => this.form.controls.description);
   public descriptionErrorMessage = computed(() => {
     const control = this.descriptionControl();
     if (control.hasError('required')) return 'La description est requise';
@@ -59,8 +60,6 @@ export class CreateAnnouncementDialog {
     if (control.hasError('maxlength')) return 'La description ne peut pas dépasser 1000 caractères';
     return '';
   });
-  public playersControl = computed(() => this.form.controls.nbWantedPlayers);
-  public dateControl = computed(() => this.form.controls.sessionTimestamp);
   protected readonly AnnouncementTag = AnnouncementTag;
   protected readonly Object = Object;
   private readonly announcementStore = inject(AnnouncementStore);
@@ -85,6 +84,10 @@ export class CreateAnnouncementDialog {
     estimatedDuration: [null as number | null, [Validators.min(1), Validators.max(480)]],
     tags: [[] as AnnouncementTag[], [Validators.required, this.atLeastOneTagValidator]],
   });
+  public titleControl = computed(() => this.form.controls.title);
+  public descriptionControl = computed(() => this.form.controls.description);
+  public playersControl = computed(() => this.form.controls.nbWantedPlayers);
+  public dateControl = computed(() => this.form.controls.sessionTimestamp);
   private readonly formValueSignal = toSignal(this.form.valueChanges, {
     initialValue: this.form.value,
   });
@@ -116,6 +119,14 @@ export class CreateAnnouncementDialog {
     effect(() => {
       if (!this.visible()) {
         this.resetForm();
+      }
+    });
+
+    effect(() => {
+      const existing = this.existingAnnouncement();
+      const isEdit = this.editMode();
+      if (existing && isEdit) {
+        this.populateFormForEdit(existing);
       }
     });
   }
@@ -163,46 +174,88 @@ export class CreateAnnouncementDialog {
     this.isSubmitting.set(true);
     const formValue = this.form.getRawValue();
 
-    const localDate = formValue.sessionTimestamp;
-    console.log('Local date:', localDate?.toString());
-    console.log('UTC date:', new Date(localDate!.getTime()).toISOString());
-    console.log('Timestamp seconds:', Math.floor(localDate!.getTime() / 1000));
     const sessionTimestamp = formValue.sessionTimestamp
       ? Math.floor(formValue.sessionTimestamp.getTime() / 1000)
       : 0;
 
-    const announcement: CreateAnnouncement = {
-      title: formValue.title,
-      description: formValue.description,
-      nbWantedPlayers: formValue.nbWantedPlayers,
-      sessionDate: sessionTimestamp,
-      tags: formValue.tags,
-      gameId: formValue.gameId,
-      estimatedDuration: formValue.estimatedDuration || undefined,
-    };
+    if (this.editMode()) {
+      const updateData: IUpdateAnnouncementData = {
+        title: formValue.title,
+        description: formValue.description,
+        nbWantedPlayers: formValue.nbWantedPlayers,
+        sessionDate: sessionTimestamp,
+        tags: formValue.tags,
+        estimatedDuration: formValue.estimatedDuration || undefined,
+      };
+      const announcementId = this.existingAnnouncement()?.id;
+      if (!announcementId) return;
+      this.announcementStore
+        .updateAnnouncement(announcementId, updateData)
+        .subscribe((result: IAnnouncementWithRelations | undefined) => {
+          console.log('CreateAnnouncementDialog: updateAnnouncement result: ', result);
+          this.isSubmitting.set(false);
+          if (result) {
+            this.visible.set(false);
+          }
+        });
+    } else {
+      const announcement: CreateAnnouncement = {
+        title: formValue.title,
+        description: formValue.description,
+        nbWantedPlayers: formValue.nbWantedPlayers,
+        sessionDate: sessionTimestamp,
+        tags: formValue.tags,
+        gameId: formValue.gameId,
+        estimatedDuration: formValue.estimatedDuration || undefined,
+      };
 
-    this.announcementStore.createAnnouncement(announcement).then(result => {
-      this.isSubmitting.set(false);
-      if (result) {
-        this.visible.set(false);
-      }
-    });
+      this.announcementStore.createAnnouncement(announcement).then(result => {
+        this.isSubmitting.set(false);
+        if (result) {
+          this.visible.set(false);
+        }
+      });
+    }
   }
 
   public onCancel(): void {
     this.visible.set(false);
   }
 
-  private resetForm(): void {
-    this.form.reset({
-      title: '',
-      description: '',
-      nbWantedPlayers: 1,
-      sessionTimestamp: null,
-      gameId: this.game().id,
-      estimatedDuration: null,
-      tags: [],
+  public getDialogTitle(): string {
+    return this.editMode() ? 'announcement.edit.title' : 'announcement.create.title';
+  }
+
+  private populateFormForEdit(announcement: IAnnouncement): void {
+    const sessionDate = announcement.sessionDate ? new Date(announcement.sessionDate * 1000) : null;
+
+    this.form.patchValue({
+      title: announcement.title || '',
+      description: announcement.description || '',
+      nbWantedPlayers: announcement.nbWantedPlayers || 1,
+      sessionTimestamp: sessionDate,
+      estimatedDuration: announcement.estimatedDuration || null,
+      tags: announcement.tags || [],
     });
+  }
+
+  private resetForm(): void {
+    const isEdit = this.editMode();
+    const existing = this.existingAnnouncement();
+
+    if (isEdit && existing) {
+      this.populateFormForEdit(existing);
+    } else {
+      this.form.reset({
+        title: '',
+        description: '',
+        nbWantedPlayers: 1,
+        sessionTimestamp: null,
+        gameId: this.game().id,
+        estimatedDuration: null,
+        tags: [],
+      });
+    }
 
     this.isSubmitting.set(false);
   }

@@ -82,9 +82,6 @@
   <app-announcement-detail
     [announcementId]="announcement().id"
     [visible]="showDetail()"
-    (visibleChange)="onDetailVisibleChange($event)"
-    (join)="onDetailJoin($event)"
-    (edit)="onDetailEdit($event)"
-    (viewProfile)="onDetailViewProfile($event)">
+    (visibleChange)="onDetailVisibleChange($event)">
   </app-announcement-detail>
 }

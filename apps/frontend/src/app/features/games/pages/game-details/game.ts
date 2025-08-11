@@ -14,7 +14,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { AuthStore } from '../../../authentication/stores/auth.store';
 import { AnnouncementFilters } from '../../../announcement/components/announcement-filters/announcement-filters';
 import { AnnouncementStore } from '../../../announcement/stores/announcement.store';
-import { IAnnouncementFilters } from '@shared/src';
+import { IAnnouncement, IAnnouncementFilters, IAnnouncementWithRelations } from '@shared/src';
 
 @Component({
   selector: 'app-game',
@@ -34,6 +34,8 @@ import { IAnnouncementFilters } from '@shared/src';
 })
 export class Game implements OnDestroy {
   public createAnnouncementVisible = false;
+  public editMode = signal(false);
+  public announcementToEdit = signal<IAnnouncement | undefined>(undefined);
   private readonly route = inject(ActivatedRoute);
   private readonly gameStore = inject(GameStore);
   public game = computed(() => this.gameStore.gameResource.value());
@@ -50,6 +52,15 @@ export class Game implements OnDestroy {
       this.gameStore.loadGame(id);
       this.utils.scrollToTop();
     });
+
+    // Écouter le signal d'édition du store
+    effect(() => {
+      const announcementToEdit = this.announcementStore.editAnnouncementSignal();
+      if (announcementToEdit) {
+        this.onAnnouncementEdit(announcementToEdit);
+        this.announcementStore.clearEditAnnouncementSignal();
+      }
+    });
   }
 
   public ngOnDestroy(): void {
@@ -61,6 +72,19 @@ export class Game implements OnDestroy {
       this.utils.showUserConnectedOnlyToast();
       return;
     }
+    this.editMode.set(false);
+    this.announcementToEdit.set(undefined);
+    this.createAnnouncementVisible = true;
+  }
+
+  public onAnnouncementEdit(announcement: IAnnouncementWithRelations): void {
+    if (!this.authStore.isAuthenticated()) {
+      this.utils.showUserConnectedOnlyToast();
+      return;
+    }
+
+    this.editMode.set(true);
+    this.announcementToEdit.set(announcement.announcement);
     this.createAnnouncementVisible = true;
   }
 }

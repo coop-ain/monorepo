@@ -160,7 +160,8 @@ export class Announcement {
     }
 
     if (updateData.sessionDate !== undefined) {
-      if (updateData.sessionDate <= Date.now()) throw AnnouncementException.pastSessionDate();
+      if (updateData.sessionDate <= Date.now() / 1000)
+        throw AnnouncementException.pastSessionDate();
     }
 
     if (updateData.status !== undefined && updateData.status !== this.status) {

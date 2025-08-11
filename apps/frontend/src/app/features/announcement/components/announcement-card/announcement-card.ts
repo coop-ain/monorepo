@@ -18,7 +18,6 @@ import { DateFormatPipe } from '../../../../core/pipes/date-format.pipe';
 export class AnnouncementCard {
   public announcement = input.required<IAnnouncementLight>();
   public join = output<string>();
-  public edit = output<string>();
   public viewProfile = output<string>();
 
   private readonly utils = inject(UtilsService);
@@ -168,10 +167,6 @@ export class AnnouncementCard {
 
   public onDetailJoin(announcementId: string): void {
     this.join.emit(announcementId);
-  }
-
-  public onDetailEdit(announcementId: string): void {
-    this.edit.emit(announcementId);
   }
 
   public onDetailViewProfile(userId: string): void {

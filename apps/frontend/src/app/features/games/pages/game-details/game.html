@@ -36,7 +36,11 @@
         class="create-announcement-btn"
         (click)="openCreateAnnouncementDialog()"
         (keydown.enter)="openCreateAnnouncementDialog()" />
-      <app-create-announcement-dialog [game]="game()!" [(visible)]="createAnnouncementVisible" />
+      <app-create-announcement-dialog
+        [game]="game()!"
+        [(visible)]="createAnnouncementVisible"
+        [editMode]="editMode()"
+        [existingAnnouncement]="announcementToEdit()" />
     </div>
   </div>
 }

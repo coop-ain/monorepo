@@ -4,8 +4,9 @@ import { IAnnouncementFilters, IAnnouncementWithRelations, IPaginationResponse }
 import { env } from '../../../../environments/environment';
 import { UtilsService, waitForRequestCompletion } from '../../../core/services/utils.service';
 import { CreateAnnouncement } from '@shared/src/lib/interfaces/announcement/create-announcement.interface';
+import { IUpdateAnnouncementData } from '@shared/src/lib/domain/modules/announcement/update-announcement-data.interface';
 import { IAnnouncementLight } from '@shared/src/lib/interfaces/announcement/announcement-light.interface';
-import { catchError, Observable, tap, throwError } from 'rxjs';
+import { catchError, Observable, of, tap, throwError } from 'rxjs';
 
 export interface CreateAnnouncementState {
   loading: boolean;
@@ -15,15 +16,29 @@ export interface CreateAnnouncementState {
 
 @Injectable({ providedIn: 'root' })
 export class AnnouncementStore {
+  // ===== COMPUTED STATES DÉRIVÉS =====
+  public readonly createState = computed<CreateAnnouncementState>(() => ({
+    loading: this.createAnnouncementResource.isLoading(),
+    error: this.createAnnouncementResource.error(),
+    success:
+      this.createAnnouncementResource.hasValue() &&
+      this.createAnnouncementResource.value() !== null,
+  }));
+  public readonly isLoadingDetails = computed(() => this.announcementResource.isLoading());
+  public readonly announcementDetails = computed(() => this.announcementResource.value());
+  public readonly detailsError = computed(() => this.announcementResource.error());
+  // ===== SEARCH STATE =====
+  // public readonly itemsPerPage = 20;
+  // private readonly searchParams = signal<IAnnouncementSearch>({
   //   search: '',
   private readonly http = inject(HttpClient);
   // });
   private readonly utils = inject(UtilsService);
   private readonly apiUrl = `${env.apiUrl}/announcements`;
   private readonly itemsPerPage = 20;
-  // ===== SEARCH STATE =====
-  // public readonly itemsPerPage = 20;
-  // private readonly searchParams = signal<IAnnouncementSearch>({
+  // Edit announcement signal
+  private readonly _editAnnouncementSignal = signal<IAnnouncementWithRelations | null>(null);
+  public readonly editAnnouncementSignal = this._editAnnouncementSignal.asReadonly();
   //   limit: this.itemsPerPage,
   public readonly initialSearchParams: IAnnouncementFilters = {
     limit: this.itemsPerPage,
@@ -104,14 +119,6 @@ export class AnnouncementStore {
       defaultValue: null,
     }
   );
-  // ===== COMPUTED STATES DÉRIVÉS =====
-  public readonly createState = computed<CreateAnnouncementState>(() => ({
-    loading: this.createAnnouncementResource.isLoading(),
-    error: this.createAnnouncementResource.error(),
-    success:
-      this.createAnnouncementResource.hasValue() &&
-      this.createAnnouncementResource.value() !== null,
-  }));
   // ===== ANNOUNCEMENT DETAILS STATE =====
   private readonly announcementId = signal<string | null>(null);
   public readonly announcementResource = httpResource<IAnnouncementWithRelations | null>(
@@ -123,9 +130,6 @@ export class AnnouncementStore {
       defaultValue: null,
     }
   );
-  public readonly isLoadingDetails = computed(() => this.announcementResource.isLoading());
-  public readonly announcementDetails = computed(() => this.announcementResource.value());
-  public readonly detailsError = computed(() => this.announcementResource.error());
 
   public constructor() {
     effect(() => {
@@ -188,7 +192,6 @@ export class AnnouncementStore {
       );
   }
 
-  //  ===== CANCEL ANNOUNCEMENT =====
   public cancelAnnouncement(announcementId: string): Observable<IAnnouncementWithRelations> {
     return this.http
       .patch<IAnnouncementWithRelations>(`${this.apiUrl}/${announcementId}/cancel`, {})
@@ -209,7 +212,6 @@ export class AnnouncementStore {
       );
   }
 
-  // ===== MÉTHODES PUBLIQUES =====
   public async createAnnouncement(announcementData: CreateAnnouncement): Promise<boolean> {
     console.log('🚀 Creating announcement:', announcementData);
     this._createAnnouncementData.set(announcementData);
@@ -223,8 +225,39 @@ export class AnnouncementStore {
     return true;
   }
 
+  public updateAnnouncement(
+    announcementId: string,
+    updateData: IUpdateAnnouncementData
+  ): Observable<IAnnouncementWithRelations | undefined> {
+    return this.http
+      .patch<IAnnouncementWithRelations>(`${this.apiUrl}/${announcementId}`, updateData)
+      .pipe(
+        tap((updatedAnnouncement: IAnnouncementWithRelations) => {
+          this.searchGameAnnouncementResource.reload();
+          this.announcementResource.set(updatedAnnouncement);
+          this.utils.showSuccessToast(this.utils.translate('announcement.update.success'));
+        }),
+        catchError((error: HttpErrorResponse) => {
+          console.error('Error updating announcement:', error);
+          const errorMsg = this.utils.translate('app.toast.error', {
+            error: error.error?.message || error.message,
+          });
+          this.utils.showStickyErrorToast(errorMsg);
+          return of(undefined);
+        })
+      );
+  }
+
   public loadAnnouncementDetails(id: string): void {
     this.announcementId.set(id);
+  }
+
+  public triggerEditAnnouncement(announcement: IAnnouncementWithRelations): void {
+    this._editAnnouncementSignal.set(announcement);
+  }
+
+  public clearEditAnnouncementSignal(): void {
+    this._editAnnouncementSignal.set(null);
   }
   public searchGameAnnouncements(
     filters: IAnnouncementFilters & {

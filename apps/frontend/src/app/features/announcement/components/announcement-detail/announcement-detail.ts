@@ -34,9 +34,6 @@ export class AnnouncementDetail implements OnDestroy {
   public visible = input<boolean>(false);
 
   public visibleChange = output<boolean>();
-  public join = output<string>();
-  public edit = output<string>();
-  public viewProfile = output<string>();
   public nbDisplayedPlayers = 5;
   private readonly utils = inject(UtilsService);
   private readonly announcementStore = inject(AnnouncementStore);
@@ -82,9 +79,10 @@ export class AnnouncementDetail implements OnDestroy {
   }
 
   public onEdit(): void {
-    const announcement = this.announcement();
-    if (announcement) {
-      this.edit.emit(announcement.id);
+    const announcementDetailed = this.announcementWithRelations();
+    if (announcementDetailed) {
+      this.announcementStore.triggerEditAnnouncement(announcementDetailed);
+      this.onHide(); // Fermer le dialog de détail quand on ouvre l'édition
     }
   }
   public onCancel(): void {
