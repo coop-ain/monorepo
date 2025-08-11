@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, OnDestroy } from '@angular/core';
+import { Component, computed, effect, inject, OnDestroy, signal } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -12,6 +12,9 @@ import { CreateAnnouncementDialog } from '../../../announcement/components/creat
 import { GameAnnouncementList } from '../../../announcement/components/game-announcement-list/game-announcement-list';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthStore } from '../../../authentication/stores/auth.store';
+import { AnnouncementFilters } from '../../../announcement/components/announcement-filters/announcement-filters';
+import { AnnouncementStore } from '../../../announcement/stores/announcement.store';
+import { IAnnouncementFilters } from '@shared/src';
 
 @Component({
   selector: 'app-game',
@@ -24,6 +27,7 @@ import { AuthStore } from '../../../authentication/stores/auth.store';
     CreateAnnouncementDialog,
     GameAnnouncementList,
     TranslatePipe,
+    AnnouncementFilters,
   ],
   templateUrl: './game.html',
   styleUrl: './game.scss',
@@ -33,6 +37,8 @@ export class Game implements OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly gameStore = inject(GameStore);
   public game = computed(() => this.gameStore.gameResource.value());
+  private readonly announcementStore = inject(AnnouncementStore);
+  public currentFilters = signal<IAnnouncementFilters>(this.announcementStore.initialSearchParams);
   private readonly authStore = inject(AuthStore);
   private readonly utils = inject(UtilsService);
   private readonly gameId = toSignal(this.route.paramMap.pipe(map(params => params.get('igdbId'))));

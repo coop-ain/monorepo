@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsArray, IsEnum, IsInt, IsOptional, IsString, Min } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { AnnouncementTag } from '@shared/src/lib/enums/AnnouncementTag.enum';
 import { AnnouncementStatus } from '@shared/src/lib/enums/AnnouncementStatus.enum';
 import { DtoFor } from '../../../../shared/application/dto/dto.types';
@@ -24,11 +24,15 @@ export class AnnouncementFiltersDto implements DtoFor<IAnnouncementFilters> {
   @ApiPropertyOptional({ type: [String], enum: AnnouncementTag })
   @IsOptional()
   @IsArray()
+  @Transform(({ value }) => (Array.isArray(value) ? value : [value]))
+  @IsEnum(AnnouncementTag, { each: true })
   tags?: AnnouncementTag[];
 
   @ApiPropertyOptional({ type: [String], enum: AnnouncementStatus })
   @IsOptional()
   @IsArray()
+  @Transform(({ value }) => (Array.isArray(value) ? value : [value]))
+  @IsEnum(AnnouncementStatus, { each: true })
   statuses?: AnnouncementStatus[];
 
   @ApiPropertyOptional()

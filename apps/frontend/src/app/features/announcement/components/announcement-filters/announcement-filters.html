@@ -1,1 +1,47 @@
-<p>announcement-filters works!</p>
+@if (!isMobile()) {
+  <div class="filters-container">
+    <div class="sort-controls">
+      <button
+        type="button"
+        class="sort-btn"
+        [class]="getSortClass()"
+        [title]="getSortTitle('date')"
+        (click)="cycleSortFilter()">
+        <i class="pi pi-calendar" style="color: whitesmoke"></i>
+      </button>
+
+      <button
+        type="button"
+        class="sort-btn"
+        [class]="getSortClass()"
+        [title]="getSortTitle('participants')"
+        (click)="cycleSortFilter()">
+        <i class="pi pi-users" style="color: whitesmoke"></i>
+      </button>
+    </div>
+    <p-divider layout="vertical" />
+    <div class="tags-container">
+      @for (tag of tags; track tag) {
+        <app-tag
+          [tag]="tag"
+          [isSelected]="isTagSelected(tag)"
+          (click)="toggleTag(tag)"
+          (keydown.enter)="toggleTag(tag)"
+          class="tag-item"
+          [attr.aria-pressed]="isTagSelected(tag)"
+          tabindex="0" />
+      }
+    </div>
+    @if (hasActiveFilters()) {
+      <button type="button" class="clear-btn" title="Effacer tous les filtres" (click)="clearAllFilters()">✕</button>
+    }
+  </div>
+} @else {
+  <p-button
+    class="sidebar-toggle"
+    (click)="toggleFilters()"
+    icon="pi pi-filter"
+    aria-label="Show filters"
+    tabindex="0"
+    (keydown)="toggleFilters()" />
+}

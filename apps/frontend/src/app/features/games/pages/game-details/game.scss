@@ -11,12 +11,23 @@
   position: relative;
 }
 
+.sticky-filters {
+  position: fixed;
+  top: 4rem;
+  left: 1rem;
+  z-index: 10;
+  @media (min-width: 660px) {
+    top: 15rem;
+    position: sticky;
+  }
+}
+
 .header {
-  position: sticky;
   height: 4.5rem;
   overflow: hidden;
-  top: 0;
   z-index: 1;
+  position: sticky;
+  top: 0;
 
   img {
     width: 100%;
@@ -37,7 +48,7 @@
   .header-content {
     animation: fadeInUp 0.6s ease-out;
     position: absolute;
-    bottom: 1.5rem;
+    top: 1.3rem;
     left: 2rem;
     color: white;
     z-index: 2;
@@ -107,7 +118,7 @@ p-button {
 
 @media (min-width: 660px) {
   .header {
-    height: 15rem;
+    height: calc(15rem + 3.75rem);
 
     .header-content {
       img {

@@ -4,9 +4,7 @@ import { RouterOutlet } from '@angular/router';
 import { Button } from 'primeng/button';
 import { Sidebar } from './sidebar/sidebar';
 import { Footer } from './footer/footer';
-import { BreakpointObserver } from '@angular/cdk/layout';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
+import { UtilsService } from '../../core/services/utils.service';
 
 @Component({
   selector: 'app-layout',
@@ -15,12 +13,9 @@ import { map } from 'rxjs';
   styleUrl: './layout.scss',
 })
 export class Layout {
-  private readonly breakpointObserver = inject(BreakpointObserver);
+  private readonly utils = inject(UtilsService);
 
-  public readonly isMobile = toSignal(
-    this.breakpointObserver.observe('(max-width: 1023px)').pipe(map(state => state.matches)),
-    { initialValue: false }
-  );
+  public readonly isMobile = this.utils.isMobile;
 
   private readonly manualToggle = signal<boolean | null>(null);
 

@@ -22,12 +22,13 @@
           <span class="rating-value"> {{ game()?.score ? game()?.score + '/100' : 'N/A' }}</span>
         </div>
       </div>
+      <!--     Filtres -->
+      <app-announcement-filters [(currentFilters)]="currentFilters" class="sticky-filters" />
     </div>
 
-    <!-- Filtres -->
     <!-- Annonces -->
     <div class="announcements-container">
-      <app-game-announcement-list [gameId]="game()!.id" />
+      <app-game-announcement-list [gameId]="game()!.id" [filters]="currentFilters()" />
       <p-button
         [label]="'announcement.createButton' | translate"
         [raised]="true"

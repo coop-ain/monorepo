@@ -15,6 +15,7 @@ export interface CreateAnnouncementState {
 
 @Injectable({ providedIn: 'root' })
 export class AnnouncementStore {
+  //   search: '',
   private readonly http = inject(HttpClient);
   // });
   private readonly utils = inject(UtilsService);
@@ -23,12 +24,8 @@ export class AnnouncementStore {
   // ===== SEARCH STATE =====
   // public readonly itemsPerPage = 20;
   // private readonly searchParams = signal<IAnnouncementSearch>({
-  //   search: '',
   //   limit: this.itemsPerPage,
-  private previousSearchGameAnnouncementParams: IAnnouncementFilters & {
-    gameId: string | undefined;
-  } = {
-    gameId: undefined,
+  public readonly initialSearchParams: IAnnouncementFilters = {
     limit: this.itemsPerPage,
     offset: 0,
     tags: [],
@@ -36,6 +33,12 @@ export class AnnouncementStore {
     search: '',
     sortBy: 'sessionDate',
     sortDirection: 'asc',
+  };
+  private previousSearchGameAnnouncementParams: IAnnouncementFilters & {
+    gameId: string | undefined;
+  } = {
+    ...this.initialSearchParams,
+    gameId: undefined,
   };
   private readonly searchGameAnnouncementParams = signal<
     IAnnouncementFilters & { gameId: string | undefined }
@@ -47,6 +50,8 @@ export class AnnouncementStore {
       const params = this.searchGameAnnouncementParams();
       const { gameId, ...queryParams } = params;
       if (!gameId) return;
+      console.dir(this.initialSearchParams);
+      console.dir(queryParams);
       const searchParams = new URLSearchParams({
         limit: (queryParams.limit || this.itemsPerPage).toString(),
         offset: (queryParams.offset || 0).toString(),

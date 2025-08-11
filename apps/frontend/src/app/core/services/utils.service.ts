@@ -2,12 +2,21 @@ import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { LanguageService } from './language.service';
 import { MessageService } from 'primeng/api';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
+import { BreakpointObserver } from '@angular/cdk/layout';
 
 @Injectable({ providedIn: 'root' })
 export class UtilsService {
   protected readonly toast = inject(MessageService);
   private readonly router = inject(Router);
   private readonly languageService = inject(LanguageService);
+  private readonly breakpointObserver = inject(BreakpointObserver);
+
+  public isMobile = toSignal(
+    this.breakpointObserver.observe('(max-width: 1023px)').pipe(map(state => state.matches)),
+    { initialValue: false }
+  );
 
   public goToGameDetail(gameId: number): void {
     if (!gameId) return;
