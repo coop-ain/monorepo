@@ -124,8 +124,14 @@ export class PrismaAnnouncementQueryRepository implements IAnnouncementQueryHand
     const where: AnnouncementWhereInput = {
       ...this.buildWhere(baseFilters),
       ...additionalWhere,
+      tags: {
+        hasEvery: baseFilters.tags?.map(tag => tag as string) || [],
+      },
       sessionDate: {
         gte: now, // Exclure les annonces terminées
+      },
+      status: {
+        not: AnnouncementStatus.CANCELLED,
       },
     };
 
