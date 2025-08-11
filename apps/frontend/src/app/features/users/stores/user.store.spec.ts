@@ -1,10 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { UserStore } from './user.store';
 import { AuthStore } from '../../authentication/stores/auth.store';
+import * as utilsModule from '../../../core/services/utils.service';
+import { UtilsService } from '../../../core/services/utils.service';
 import { IGameLight } from '@shared/src';
 import { computed, signal } from '@angular/core';
-import { provideHttpClient } from '@angular/common/http';
-import { waitForRequestCompletion } from '@frontend/src/app/features/announcement/components/create-announcement/create-announcement-dialog';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('UserStore', () => {
   let store: UserStore;
@@ -14,15 +16,38 @@ describe('UserStore', () => {
     isAuthenticated: computed(() => !!mockUser()),
   };
 
+  const utilsServiceMock = {
+    waitForRequestCompletion: jest.fn(),
+  };
+
   const sampleGame: IGameLight = { id: 'game1', name: 'Game One' } as any;
 
+  function mockResource(resource: any) {
+    resource.isLoading = () => false;
+    resource.error = () => null;
+    jest.spyOn(resource, 'reload').mockImplementation(() => true);
+  }
+
   beforeEach(() => {
+    jest.spyOn(utilsModule, 'waitForRequestCompletion').mockResolvedValue(undefined);
+    utilsServiceMock.waitForRequestCompletion.mockResolvedValue(undefined);
+
     TestBed.configureTestingModule({
-      imports: [waitForRequestCompletion],
-      providers: [UserStore, { provide: AuthStore, useValue: authStoreMock }, provideHttpClient()],
+      providers: [
+        UserStore,
+        { provide: AuthStore, useValue: authStoreMock },
+        { provide: UtilsService, useValue: utilsServiceMock },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+      ],
     });
 
     store = TestBed.inject(UserStore);
+    jest.clearAllMocks();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   it('should be created', () => {
@@ -31,13 +56,12 @@ describe('UserStore', () => {
 
   describe('addGameToLibrary', () => {
     it('should add a game successfully', async () => {
+      (store.addGameToLibraryResource as any).isLoading = () => false;
+      (store.addGameToLibraryResource as any).error = () => null;
+
       jest.spyOn(store.addGameToLibraryResource, 'reload').mockImplementation(() => true);
 
-      jest.spyOn(store.addGameToLibraryResource, 'error').mockReturnValue(undefined);
-      jest.spyOn(store.addGameToLibraryResource, 'isLoading').mockReturnValue(false);
-
       const initialTotal = store.library().total;
-
       const result = await store.addGameToLibrary(sampleGame);
 
       expect(result).toBe(true);
@@ -46,9 +70,13 @@ describe('UserStore', () => {
     });
 
     it('should rollback if add fails', async () => {
+      (store.addGameToLibraryResource as any).isLoading = () => false;
+      (store.addGameToLibraryResource as any).error = () => new Error('fail');
       jest.spyOn(store.addGameToLibraryResource, 'reload').mockImplementation(() => true);
-      jest.spyOn(store.addGameToLibraryResource, 'error').mockReturnValue(new Error('fail'));
-      jest.spyOn(store.addGameToLibraryResource, 'isLoading').mockReturnValue(false);
+      jest.spyOn(utilsModule, 'waitForRequestCompletion').mockImplementation(async getter => {
+        const r = getter();
+        if (r.error()) throw r.error();
+      });
 
       const initialLibrary = store.library();
 
@@ -73,25 +101,28 @@ describe('UserStore', () => {
     });
 
     it('should remove a game successfully', async () => {
-      jest.spyOn(store.addGameToLibraryResource, 'reload').mockImplementation(() => true);
-
-      jest.spyOn(store.removeGameFromLibraryResource, 'error').mockReturnValue(undefined);
-      jest.spyOn(store.removeGameFromLibraryResource, 'isLoading').mockReturnValue(false);
+      mockResource(store.removeGameFromLibraryResource);
 
       const initialTotal = store.library().total;
-
       const result = await store.removeGameFromLibrary(sampleGame.id);
 
       expect(result).toBe(true);
       expect(store.library().data.find(g => g.id === sampleGame.id)).toBeUndefined();
       expect(store.library().total).toBe(initialTotal - 1);
+      expect(
+        utilsServiceMock.waitForRequestCompletion.mock.calls.length +
+          (utilsModule.waitForRequestCompletion as jest.Mock).mock.calls.length
+      ).toBeGreaterThan(0);
     });
 
     it('should rollback if remove fails', async () => {
-      jest.spyOn(store.addGameToLibraryResource, 'reload').mockImplementation(() => true);
+      utilsServiceMock.waitForRequestCompletion.mockRejectedValue(new Error('fail'));
+      (utilsModule.waitForRequestCompletion as unknown as jest.SpyInstance).mockRejectedValue(
+        new Error('fail')
+      );
 
-      jest.spyOn(store.removeGameFromLibraryResource, 'error').mockReturnValue(new Error('fail'));
-      jest.spyOn(store.removeGameFromLibraryResource, 'isLoading').mockReturnValue(false);
+      mockResource(store.removeGameFromLibraryResource);
+      (store.removeGameFromLibraryResource as any).error = () => new Error('fail');
 
       const initialLibrary = store.library();
 
@@ -99,46 +130,6 @@ describe('UserStore', () => {
 
       expect(result).toBe(false);
       expect(store.library()).toEqual(initialLibrary);
-    });
-  });
-
-  describe('waitForRequestCompletion', () => {
-    it('should resolve when isLoading false and no error', async () => {
-      const resourceMock = {
-        isLoading: jest.fn(() => false),
-        error: jest.fn(() => undefined),
-      };
-      await expect(store['waitForRequestCompletion'](() => resourceMock)).resolves.toBeUndefined();
-    });
-
-    it('should reject when isLoading false but has error', async () => {
-      const resourceMock = {
-        isLoading: jest.fn(() => false),
-        error: jest.fn(() => new Error('fail')),
-      };
-      await expect(store['waitForRequestCompletion'](() => resourceMock)).rejects.toThrow('fail');
-    });
-
-    it('should poll until isLoading is false', async () => {
-      let callCount = 0;
-      const resourceMock = {
-        isLoading: jest.fn(() => {
-          callCount++;
-          return callCount < 3;
-        }),
-        error: jest.fn(() => undefined),
-      };
-      jest.useFakeTimers();
-
-      const promise = store['waitForRequestCompletion'](() => resourceMock);
-
-      jest.advanceTimersByTime(50);
-      jest.advanceTimersByTime(50);
-      jest.advanceTimersByTime(50);
-
-      await expect(promise).resolves.toBeUndefined();
-
-      jest.useRealTimers();
     });
   });
 });
