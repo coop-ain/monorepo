@@ -63,12 +63,6 @@ export class CompositeGameRepository implements IGameRepository {
   async removeGameFromLibrary(userId: string, gameId: string): Promise<void> {
     return await this.postgres.removeGameFromLibrary(userId, gameId);
   }
-  async getLibraryGames(
-    userId: string,
-    options: { limit: number; offset: number }
-  ): Promise<PaginationResponseDto<Game>> {
-    return await this.postgres.getLibraryGames(userId, options);
-  }
   async findUserGamesByGameIds(userId: string, gameIds: string[]): Promise<string[]> {
     return await this.postgres.findUserGamesByGameIds(userId, gameIds);
   }

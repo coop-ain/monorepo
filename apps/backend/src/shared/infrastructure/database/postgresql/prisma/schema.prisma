@@ -49,7 +49,7 @@ model Game {
 
   // Relations
   inUserLibraries UserLibrary[]
-  annoucements    Announcement[]
+  announcements   Announcement[]
 
   @@map("games")
 }

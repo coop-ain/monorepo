@@ -8,6 +8,8 @@ import { AddGameToLibraryUseCase } from './application/use-cases/add-game-to-lib
 import { GameModule } from '../game/game.module';
 import { RemoveGameFromLibraryUseCase } from './application/use-cases/remove-game-from-library.use-case';
 import { GetMyLibraryUseCase } from './application/use-cases/get-my-library.use-case';
+import { LIBRARY_QUERY_HANDLER } from './application/ports/library-query.handler';
+import { PrismaLibraryQueryRepository } from './infrastructure/persistance/postgres/repositories/library-query.repository';
 
 @Module({
   imports: [PostgresqlModule, GameModule],
@@ -17,11 +19,15 @@ import { GetMyLibraryUseCase } from './application/use-cases/get-my-library.use-
       provide: USER_REPOSITORY,
       useClass: PrismaUserRepository,
     },
+    {
+      provide: LIBRARY_QUERY_HANDLER,
+      useClass: PrismaLibraryQueryRepository,
+    },
     GetMyProfileUseCase,
     AddGameToLibraryUseCase,
     RemoveGameFromLibraryUseCase,
     GetMyLibraryUseCase,
   ],
-  exports: [USER_REPOSITORY],
+  exports: [USER_REPOSITORY, LIBRARY_QUERY_HANDLER],
 })
 export class UserModule {}

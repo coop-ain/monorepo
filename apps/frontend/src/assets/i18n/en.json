@@ -142,6 +142,12 @@
         "success": "You announcement has been created !"
       }
     },
+    "filters": {
+      "title": "Announcement Filters",
+      "sortBy": "Sort",
+      "tags": "Tags",
+      "clearAll": "Reset"
+    },
     "join": {
       "toast": {
         "success": "You joined the announcement !"

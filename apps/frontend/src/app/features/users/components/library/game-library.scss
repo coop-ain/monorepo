@@ -19,6 +19,8 @@
 }
 
 .game-item {
+  justify-content: space-between;
+
   &:focus {
     background-color: var(--tertiary-soft-hover-color);
   }

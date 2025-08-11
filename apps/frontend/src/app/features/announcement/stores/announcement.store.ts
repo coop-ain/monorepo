@@ -219,6 +219,7 @@ export class AnnouncementStore {
       console.error('Error creating announcement:', err);
       return false;
     }
+    this.searchGameAnnouncementResource.reload();
     return true;
   }
 

@@ -130,31 +130,6 @@ export class PrismaGameRepository {
     return !!record;
   }
 
-  async getLibraryGames(
-    userId: string,
-    options: { limit: number; offset: number }
-  ): Promise<PaginationResponseDto<Game>> {
-    const { limit = 50, offset = 0 } = options;
-    const [total, userLibraryItems] = await Promise.all([
-      this.prisma.userLibrary.count({ where: { userId } }),
-      this.prisma.userLibrary.findMany({
-        where: { userId },
-        include: {
-          game: true,
-        },
-        take: limit,
-        skip: offset,
-        orderBy: {
-          game: {
-            name: 'asc',
-          },
-        },
-      }),
-    ]);
-    return Utils.buildPaginationResponseDto(userLibraryItems, total, offset, limit, ({ game }) =>
-      Game.fromDbModel(game)
-    );
-  }
   async findUserGamesByGameIds(userId: string, gameIds: string[]): Promise<string[]> {
     if (gameIds.length === 0) return [];
 

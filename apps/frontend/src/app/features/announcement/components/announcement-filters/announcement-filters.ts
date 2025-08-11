@@ -1,15 +1,15 @@
-import { Component, inject, model, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, inject, model, OnChanges, signal, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AnnouncementStore } from '../../stores/announcement.store';
 import { AnnouncementTag, IAnnouncementFilters } from '@shared/src';
 import { Divider } from 'primeng/divider';
 import { Tag } from '../tag/tag';
 import { Button } from 'primeng/button';
 import { UtilsService } from '../../../../core/services/utils.service';
+import { MobileFilterDrawer } from '../mobile-filter-drawer/mobile-filter-drawer';
 
 @Component({
   selector: 'app-announcement-filters',
-  imports: [CommonModule, Divider, Tag, Button],
+  imports: [CommonModule, Divider, Tag, Button, MobileFilterDrawer],
   templateUrl: './announcement-filters.html',
   styleUrl: './announcement-filters.scss',
 })
@@ -17,9 +17,9 @@ export class AnnouncementFilters implements OnChanges {
   public tags = Object.values(AnnouncementTag);
   public initialFilters: IAnnouncementFilters | undefined;
   public currentFilters = model<IAnnouncementFilters>();
-  private readonly announcementStore = inject(AnnouncementStore);
   private readonly utils = inject(UtilsService);
   public isMobile = this.utils.isMobile;
+  public isDrawerVisible = signal(false);
 
   public ngOnChanges(changes: SimpleChanges): void {
     if (changes['currentFilters']) {
@@ -32,7 +32,7 @@ export class AnnouncementFilters implements OnChanges {
     }
   }
 
-  public cycleSortFilter() {
+  public cycleSortFilter(type: 'sessionDate' | undefined): void {
     const current = this.currentFilters()?.sortDirection;
     let newValue: 'asc' | 'desc';
 
@@ -47,6 +47,7 @@ export class AnnouncementFilters implements OnChanges {
 
     const updatedFilters = {
       ...this.currentFilters(),
+      sortBy: type,
       sortDirection: newValue,
       offset: 0,
     };
@@ -58,17 +59,20 @@ export class AnnouncementFilters implements OnChanges {
     return this.currentFilters()?.tags?.includes(tag) ?? false;
   }
 
-  public getSortClass(): string {
-    return this.currentFilters()?.sortDirection ?? '';
+  public getSortClass(type: 'sessionDate'): string {
+    if (this.currentFilters()?.sortBy === type) {
+      return this.currentFilters()?.sortDirection ?? '';
+    } else {
+      return '';
+    }
   }
 
-  public getSortTitle(type: 'date' | 'participants'): string {
-    const label = this.currentFilters()?.sortBy ?? '';
+  public getSortTitle(type: 'sessionDate'): string {
     const sort = this.currentFilters()?.sortDirection ?? '';
 
-    if (sort === 'asc') return `Tri par ${label} croissant`;
-    if (sort === 'desc') return `Tri par ${label} décroissant`;
-    return `Trier par ${label}`;
+    if (sort === 'asc') return `Tri par ${type} croissant`;
+    if (sort === 'desc') return `Tri par ${type} décroissant`;
+    return `Trier par ${type}`;
   }
 
   public toggleTag(tag: AnnouncementTag) {
@@ -102,6 +106,6 @@ export class AnnouncementFilters implements OnChanges {
   }
 
   public toggleFilters() {
-    return;
+    this.isDrawerVisible.set(!this.isDrawerVisible());
   }
 }

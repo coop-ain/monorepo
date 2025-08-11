@@ -97,16 +97,16 @@
   padding: 1rem;
   width: 100%;
   height: 100%;
-}
 
-p-button {
-  position: fixed !important;
-  bottom: 1.5rem !important;
-  right: 1.5rem !important;
-  z-index: 100;
+  .create-announcement-btn {
+    position: fixed !important;
+    bottom: 1.5rem !important;
+    right: 1.5rem !important;
+    z-index: 100;
 
-  button {
-    display: inline-block;
+    button {
+      display: inline-block;
+    }
   }
 }
 

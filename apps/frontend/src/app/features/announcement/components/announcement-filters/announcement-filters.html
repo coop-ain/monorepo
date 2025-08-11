@@ -4,19 +4,10 @@
       <button
         type="button"
         class="sort-btn"
-        [class]="getSortClass()"
-        [title]="getSortTitle('date')"
-        (click)="cycleSortFilter()">
+        [class]="getSortClass('sessionDate')"
+        [title]="getSortTitle('sessionDate')"
+        (click)="cycleSortFilter('sessionDate')">
         <i class="pi pi-calendar" style="color: whitesmoke"></i>
-      </button>
-
-      <button
-        type="button"
-        class="sort-btn"
-        [class]="getSortClass()"
-        [title]="getSortTitle('participants')"
-        (click)="cycleSortFilter()">
-        <i class="pi pi-users" style="color: whitesmoke"></i>
       </button>
     </div>
     <p-divider layout="vertical" />
@@ -44,4 +35,13 @@
     aria-label="Show filters"
     tabindex="0"
     (keydown)="toggleFilters()" />
+
+  <app-mobile-filter-drawer
+    [(visible)]="isDrawerVisible"
+    [(currentFilters)]="currentFilters"
+    [tags]="tags"
+    [hasActiveFilters]="hasActiveFilters()"
+    (sortCycle)="cycleSortFilter($event)"
+    (tagToggle)="toggleTag($event)"
+    (clearFilters)="clearAllFilters()" />
 }
