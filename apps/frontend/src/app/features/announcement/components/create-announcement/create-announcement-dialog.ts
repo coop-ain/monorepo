@@ -161,12 +161,7 @@ export class CreateAnnouncementDialog {
   }
 
   public onSubmit(): void {
-    console.log('🚀 Form submission started');
-    console.log('📋 Form valid:', this.isFormValid());
-    console.log('🏷️ Selected tags:', this.selectedTags());
-
     if (!this.isFormValid()) {
-      console.log('❌ Form invalid, marking all as touched');
       this.form.markAllAsTouched();
       return;
     }
@@ -192,7 +187,6 @@ export class CreateAnnouncementDialog {
       this.announcementStore
         .updateAnnouncement(announcementId, updateData)
         .subscribe((result: IAnnouncementWithRelations | undefined) => {
-          console.log('CreateAnnouncementDialog: updateAnnouncement result: ', result);
           this.isSubmitting.set(false);
           if (result) {
             this.visible.set(false);

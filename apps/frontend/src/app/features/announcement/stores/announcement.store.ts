@@ -57,8 +57,6 @@ export class AnnouncementStore {
       const params = this.searchGameAnnouncementParams();
       const { gameId, ...queryParams } = params;
       if (!gameId) return;
-      console.dir(this.initialSearchParams);
-      console.dir(queryParams);
       const searchParams = new URLSearchParams({
         limit: (queryParams.limit || this.itemsPerPage).toString(),
         offset: (queryParams.offset || 0).toString(),
@@ -201,7 +199,6 @@ export class AnnouncementStore {
   }
 
   public async createAnnouncement(announcementData: CreateAnnouncement): Promise<boolean> {
-    console.log('🚀 Creating announcement:', announcementData);
     this._createAnnouncementData.set(announcementData);
     try {
       await waitForRequestCompletion(() => this.createAnnouncementResource);

@@ -65,7 +65,6 @@ export class GameStore {
     effect(() => {
       const error = this.gameResource.error() as HttpErrorResponse;
       if (error?.error.statusCode === 404) {
-        console.dir(error);
         void this.router.navigateByUrl('/home');
       }
     });
@@ -78,7 +77,6 @@ export class GameStore {
       limit === this.previousSearchParams.limit &&
       offset === this.previousSearchParams.offset
     ) {
-      console.log('No need to search, same query and params');
       return false;
     } else if (query !== this.previousSearchParams.search) {
       offset = 0;

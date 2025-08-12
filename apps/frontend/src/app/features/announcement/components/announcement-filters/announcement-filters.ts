@@ -26,8 +26,6 @@ export class AnnouncementFilters implements OnChanges {
       const change = changes['currentFilters'];
       if (change.firstChange) {
         this.initialFilters = this.currentFilters();
-      } else {
-        console.log('Changement suivant', change.currentValue);
       }
     }
   }
