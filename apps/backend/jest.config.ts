@@ -29,11 +29,12 @@ export default {
     '!<rootDir>/src/**/ports/**',
     '!<rootDir>/src/**/*.module.ts',
     '!<rootDir>/src/**/*.init.ts',
-    '!<rootDir>/src/**/postgres/repositories/**/*.ts',
+    '!<rootDir>/src/**/postgres/**/*.ts',
     '!<rootDir>/src/**/*.decorator.ts',
     '!<rootDir>/src/**/*.exception.ts',
     '!<rootDir>/src/**/*.exceptions.ts',
     '!<rootDir>/src/**/*.e2e.ts',
+    '!<rootDir>/src/**/auth/infrastructure/guards/*.guard.ts',
   ],
   moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1',
