@@ -162,12 +162,4 @@ export class AnnouncementCard {
   public onDetailVisibleChange(visible: boolean): void {
     this.showDetail.set(visible);
   }
-
-  public onDetailJoin(announcementId: string): void {
-    this.join.emit(announcementId);
-  }
-
-  public onDetailViewProfile(userId: string): void {
-    this.viewProfile.emit(userId);
-  }
 }
