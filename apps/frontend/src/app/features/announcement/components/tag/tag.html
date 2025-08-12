@@ -1,4 +1,4 @@
-<div class="tag-icon" [class]="computedClasses()" [attr.title]="title | translate">
-  <span class="material-symbols-outlined">{{ icon }}</span>
-  <p>{{ title | translate }}</p>
+<div class="tag-icon" [class]="computedClasses()" [attr.title]="title() | translate">
+  <span class="material-symbols-outlined">{{ icon() }}</span>
+  <p>{{ title() | translate }}</p>
 </div>
