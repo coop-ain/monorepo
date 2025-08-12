@@ -146,4 +146,23 @@ describe('GlobalExceptionFilter', () => {
       details: undefined,
     });
   });
+  const domainCodeStatusMapping = [
+    { code: 'GAME_NOT_FOUND', expected: 404 },
+    { code: 'USER_ALREADY_EXISTS', expected: 400 },
+    { code: 'INVALID_TOKEN', expected: 401 },
+    { code: 'ACCOUNT_DISABLED', expected: 403 },
+    { code: 'ANNOUNCEMENT_EXISTING_ACTIVE_ANNOUNCEMENT', expected: 409 },
+    { code: 'IGDB_API_UNAVAILABLE', expected: 503 },
+    { code: 'IGDB_RATE_LIMIT_EXCEEDED', expected: 429 },
+    { code: 'OPERATION_FAILED', expected: 500 },
+    { code: 'UNKNOWN_CODE', expected: 400 },
+  ];
+
+  domainCodeStatusMapping.forEach(({ code, expected }) => {
+    it(`should map domain code ${code} to status ${expected}`, () => {
+      const ex = FakeDomainException.withCode(code);
+      filter.catch(ex, mockHost as ArgumentsHost);
+      expect(mockResponse.status).toHaveBeenCalledWith(expected);
+    });
+  });
 });
