@@ -243,4 +243,148 @@ describe('LanguageService', () => {
       expect(result).toBe(null);
     });
   });
+
+  describe('translateText', () => {
+    it('should translate without params', () => {
+      const spy = jest.spyOn(service['translate'], 'instant').mockReturnValue('translated');
+      const result = service.translateText('test.key');
+      expect(spy).toHaveBeenCalledWith('test.key');
+      expect(result).toBe('translated');
+    });
+
+    it('should translate with params', () => {
+      const spy = jest
+        .spyOn(service['translate'], 'instant')
+        .mockReturnValue('translated with params');
+      const params = { name: 'John' };
+      const result = service.translateText('test.key', params);
+      expect(spy).toHaveBeenCalledWith('test.key', params);
+      expect(result).toBe('translated with params');
+    });
+  });
+
+  describe('isLanguageSupported', () => {
+    it('should return true for supported language', () => {
+      expect(service.isLanguageSupported('fr')).toBe(true);
+      expect(service.isLanguageSupported('en')).toBe(true);
+    });
+
+    it('should return false for unsupported language', () => {
+      expect(service.isLanguageSupported('de')).toBe(false);
+      expect(service.isLanguageSupported('invalid')).toBe(false);
+    });
+  });
+
+  describe('buildRoute', () => {
+    it('should build route with current language', () => {
+      const result = service.buildRoute(['games', '123']);
+      expect(result).toEqual(['/', 'fr', 'games', '123']);
+    });
+
+    it('should build route with changed language', async () => {
+      await service.changeLanguage('en', { navigate: false });
+      const result = service.buildRoute(['users']);
+      expect(result).toEqual(['/', 'en', 'users']);
+    });
+  });
+
+  describe('navigateWithLanguage', () => {
+    it('should not navigate if URL already starts with language', async () => {
+      const navigateSpy = jest.spyOn(service['router'], 'navigateByUrl');
+      Object.defineProperty(service['router'], 'url', { value: '/fr/games' });
+
+      await (service as any).navigateWithLanguage('fr');
+
+      expect(navigateSpy).not.toHaveBeenCalled();
+    });
+
+    it('should navigate to new language path', async () => {
+      const navigateSpy = jest.spyOn(service['router'], 'navigateByUrl').mockResolvedValue(true);
+      Object.defineProperty(service['router'], 'url', { value: '/games' });
+
+      await (service as any).navigateWithLanguage('en');
+
+      expect(navigateSpy).toHaveBeenCalledWith('/en/games');
+    });
+
+    it('should navigate with language replacing existing language', async () => {
+      const navigateSpy = jest.spyOn(service['router'], 'navigateByUrl').mockResolvedValue(true);
+      Object.defineProperty(service['router'], 'url', { value: '/fr/games/123' });
+
+      await (service as any).navigateWithLanguage('en');
+
+      expect(navigateSpy).toHaveBeenCalledWith('/en/games/123');
+    });
+
+    it('should handle root path', async () => {
+      const navigateSpy = jest.spyOn(service['router'], 'navigateByUrl').mockResolvedValue(true);
+      Object.defineProperty(service['router'], 'url', { value: '/' });
+
+      await (service as any).navigateWithLanguage('en');
+
+      expect(navigateSpy).toHaveBeenCalledWith('/en/');
+    });
+  });
+
+  describe('setLanguage', () => {
+    beforeEach(() => {
+      localStorage.clear();
+    });
+
+    it('should save language when save option is true', async () => {
+      await (service as any).setLanguage('en', { save: true, navigate: false });
+      expect(localStorage.getItem('language')).toBe('en');
+    });
+
+    it('should not save language when save option is false', async () => {
+      await (service as any).setLanguage('en', { save: false, navigate: false });
+      expect(localStorage.getItem('language')).toBeNull();
+    });
+
+    it('should navigate when navigate option is true', async () => {
+      const navigateSpy = jest
+        .spyOn(service as any, 'navigateWithLanguage')
+        .mockResolvedValue(undefined);
+      await (service as any).setLanguage('en', { save: false, navigate: true });
+      expect(navigateSpy).toHaveBeenCalledWith('en');
+    });
+  });
+
+  describe('detectInitialLanguage', () => {
+    beforeEach(() => {
+      localStorage.clear();
+    });
+
+    it('should prioritize URL language', () => {
+      jest.spyOn(service as any, 'getLanguageFromUrl').mockReturnValue('en');
+      localStorage.setItem('language', 'fr');
+
+      const result = (service as any).detectInitialLanguage();
+      expect(result).toBe('en');
+    });
+
+    it('should use stored language when URL has no language', () => {
+      jest.spyOn(service as any, 'getLanguageFromUrl').mockReturnValue(null);
+      localStorage.setItem('language', 'en');
+
+      const result = (service as any).detectInitialLanguage();
+      expect(result).toBe('en');
+    });
+
+    it('should fallback to browser language', () => {
+      jest.spyOn(service as any, 'getLanguageFromUrl').mockReturnValue(null);
+      Object.defineProperty(navigator, 'language', { value: 'en-US', configurable: true });
+
+      const result = (service as any).detectInitialLanguage();
+      expect(result).toBe('en');
+    });
+
+    it('should fallback to default language when all else fails', () => {
+      jest.spyOn(service as any, 'getLanguageFromUrl').mockReturnValue(null);
+      Object.defineProperty(navigator, 'language', { value: 'zh-CN', configurable: true });
+
+      const result = (service as any).detectInitialLanguage();
+      expect(result).toBe('fr');
+    });
+  });
 });
