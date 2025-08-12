@@ -35,16 +35,16 @@ export class AnnouncementDetail implements OnDestroy {
 
   public visibleChange = output<boolean>();
   public nbDisplayedPlayers = 5;
+  public readonly announcement = computed(() => this.announcementWithRelations()?.announcement);
+  public readonly owner = computed(() => this.announcementWithRelations()?.owner);
+  public readonly participants = computed(() => this.announcementWithRelations()?.participants);
+  public readonly game = computed(() => this.announcementWithRelations()?.game);
   private readonly utils = inject(UtilsService);
   private readonly announcementStore = inject(AnnouncementStore);
   public readonly isLoading = computed(() => this.announcementStore.isLoadingDetails());
   public readonly announcementWithRelations = computed(() =>
     this.announcementStore.announcementDetails()
   );
-  public readonly announcement = computed(() => this.announcementWithRelations()?.announcement);
-  public readonly owner = computed(() => this.announcementWithRelations()?.owner);
-  public readonly participants = computed(() => this.announcementWithRelations()?.participants);
-  public readonly game = computed(() => this.announcementWithRelations()?.game);
   public readonly error = computed(() => this.announcementStore.detailsError());
 
   public constructor() {
@@ -118,6 +118,7 @@ export class AnnouncementDetail implements OnDestroy {
     if (!announcement) return 0;
     const current = announcement.nbParticipants;
     const total = announcement.nbWantedPlayers;
+    if (!total) return 0;
     return Math.min((current / total) * 100, 100);
   }
 
@@ -218,6 +219,7 @@ export class AnnouncementDetail implements OnDestroy {
   }
 
   private loadAnnouncementDetails(id: string): void {
+    if (!id) return;
     this.announcementStore.loadAnnouncementDetails(id);
   }
 }
