@@ -1,6 +1,6 @@
-import { PublicUser } from './public-user.interface';
+import { IPublicUser } from './public-user.interface';
 
-export interface IUser extends PublicUser {
+export interface IUser extends IPublicUser {
   id: string;
   discordId: string;
   username: string;

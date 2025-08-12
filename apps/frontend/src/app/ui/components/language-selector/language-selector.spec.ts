@@ -7,7 +7,6 @@ describe('LanguageSelector', () => {
   let mockLanguageService: any;
 
   beforeEach(async () => {
-    // Mock simple du LanguageService
     mockLanguageService = {
       changeLanguage: jest.fn().mockResolvedValue(void 0),
       currentLanguage: jest.fn().mockReturnValue('fr'),

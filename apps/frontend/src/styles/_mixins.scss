@@ -3,13 +3,32 @@
   -webkit-line-clamp: $lines;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
+}
+
+@mixin app-scrollbar {
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(99, 102, 241, 0.6);
+    border-radius: 4px;
+
+    &:hover {
+      background: rgba(99, 102, 241, 0.8);
+    }
+  }
 }
 
 @mixin invisible-scrollbar {
-  /* Firefox */
   scrollbar-width: none;
 
-  /* Webkit browsers (Chrome, Safari, Edge) */
   &::-webkit-scrollbar {
     width: 0;
     background: transparent;
@@ -20,10 +39,8 @@
     background: transparent;
   }
 
-  /* IE and Edge legacy */
   -ms-overflow-style: none;
 
-  /* Force sur tous les enfants aussi */
   * {
     scrollbar-width: none;
     -ms-overflow-style: none;

@@ -225,28 +225,6 @@ describe('CompositeGameRepository', () => {
     });
   });
 
-  describe('getLibraryGames', () => {
-    it('should return paginated games from postgres.getLibraryGames', async () => {
-      const userId = 'user4';
-      const options = { limit: 10, offset: 0 };
-      const mockPaginated = {
-        total: 1,
-        data: [createMockGame()],
-        page: 1,
-        limit: 10,
-        offset: 0,
-        totalPages: 1,
-        hasMore: false,
-      };
-      mockPrismaRepository.getLibraryGames = jest.fn().mockResolvedValue(mockPaginated);
-
-      const result = await repository.getLibraryGames(userId, options);
-
-      expect(result).toEqual(mockPaginated);
-      expect(mockPrismaRepository.getLibraryGames).toHaveBeenCalledWith(userId, options);
-    });
-  });
-
   describe('findUserGamesByGameIds', () => {
     it('should return gameIds from postgres.findUserGamesByGameIds', async () => {
       const userId = 'user5';

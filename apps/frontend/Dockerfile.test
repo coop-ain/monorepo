@@ -1,0 +1,35 @@
+FROM node:18-alpine AS builder
+
+WORKDIR /app
+
+RUN npm install -g pnpm
+
+COPY package*.json pnpm-lock.yaml nx.json tsconfig.base.json postcss.config.js tailwind.config.js ./
+COPY apps/frontend ./apps/frontend
+COPY shared ./shared
+
+RUN pnpm install --frozen-lockfile
+
+# Build avec configuration de test (backend sur port 3333)
+RUN pnpm nx build frontend --configuration=test
+
+FROM nginx:alpine
+
+COPY --from=builder /app/dist/apps/frontend/browser /usr/share/nginx/html
+
+# Configuration nginx pour les tests
+RUN echo 'server {' > /etc/nginx/conf.d/default.conf && \
+    echo '  listen 4444;' >> /etc/nginx/conf.d/default.conf && \
+    echo '  server_name localhost;' >> /etc/nginx/conf.d/default.conf && \
+    echo '  root /usr/share/nginx/html;' >> /etc/nginx/conf.d/default.conf && \
+    echo '  index index.html;' >> /etc/nginx/conf.d/default.conf && \
+    echo '  try_files $uri $uri/ /index.html;' >> /etc/nginx/conf.d/default.conf && \
+    echo '  # API proxy vers le backend de test' >> /etc/nginx/conf.d/default.conf && \
+    echo '  location /api/ {' >> /etc/nginx/conf.d/default.conf && \
+    echo '    proxy_pass http://backend-test:3333/;' >> /etc/nginx/conf.d/default.conf && \
+    echo '    proxy_set_header Host $host;' >> /etc/nginx/conf.d/default.conf && \
+    echo '    proxy_set_header X-Real-IP $remote_addr;' >> /etc/nginx/conf.d/default.conf && \
+    echo '  }' >> /etc/nginx/conf.d/default.conf && \
+    echo '}' >> /etc/nginx/conf.d/default.conf
+
+EXPOSE 4444

@@ -1,7 +1,5 @@
-version: '3.9'
-
 services:
-  postgres:
+  postgres-test:
     image: postgres:15-alpine
     container_name: coopain_db_test
     environment:
@@ -9,14 +7,64 @@ services:
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}
     ports:
-      - '${POSTGRES_PORT}:5432'
+      - '5555:5432'
     tmpfs:
       - /var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
-  redis:
+  redis-test:
     image: redis:7-alpine
     container_name: coopain_redis_test
     ports:
-      - '${REDIS_PORT}:6379'
+      - '6666:6379'
     tmpfs:
       - /data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  backend-test:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile.test
+    container_name: coopain_backend_test
+    ports:
+      - '3333:3333'
+    environment:
+      - NODE_ENV=test
+      - PORT=3333
+      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres-test:5432/${POSTGRES_DB}
+      - POSTGRES_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres-test:5432/${POSTGRES_DB}
+      - REDIS_URL=redis://redis-test:6379
+      - JWT_SECRET=test-jwt-secret-key
+      - JWT_REFRESH_SECRET=test-refresh-secret-key
+      - DISCORD_CLIENT_ID=mock-discord-client-id-for-tests
+      - DISCORD_CLIENT_SECRET=mock-discord-client-secret-for-tests
+      - DISCORD_REDIRECT_URI=http://localhost:3333/auth/discord/callback
+      - DOMAIN=.localhost
+      - FRONTEND_APP_URL=http://localhost:4444
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+      redis-test:
+        condition: service_healthy
+
+  frontend-test:
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile.test
+    container_name: coopain_frontend_test
+    ports:
+      - '4444:4444'
+    depends_on:
+      - backend-test
+
+networks:
+  default:
+    name: coopain_test_network

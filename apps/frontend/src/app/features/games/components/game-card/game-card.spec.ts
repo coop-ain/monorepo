@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { IGameLight } from '@shared/src';
 import { LanguageService } from '../../../../core/services/language.service';
+import { MessageService } from 'primeng/api';
 
 describe('GameCard', () => {
   let component: GameCard;
@@ -20,6 +21,7 @@ describe('GameCard', () => {
     await TestBed.configureTestingModule({
       imports: [GameCard, TranslateModule.forRoot()],
       providers: [
+        MessageService,
         provideRouter([]),
         {
           provide: LanguageService,

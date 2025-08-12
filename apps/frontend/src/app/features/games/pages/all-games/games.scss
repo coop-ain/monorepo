@@ -17,6 +17,9 @@ h1 {
   backdrop-filter: blur(12px);
   border-radius: 0.5rem;
 
+  --p-inputtext-focus-border-color: var(--tertiary-color);
+  --p-floatlabel-focus-color: var(--tertiary-color);
+
   input {
     background: transparent;
     backdrop-filter: blur(300px) brightness(60%);
@@ -29,14 +32,14 @@ h1 {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 1rem;
-  padding-bottom: 2rem; // Espace pour les indicateurs
+  padding-bottom: 2rem;
 }
 
 // Indicateurs de scroll infini
 .loading-indicator,
 .end-message,
 .no-results {
-  grid-column: 1 / -1; // Prend toute la largeur de la grille
+  grid-column: 1 / -1;
   text-align: center;
   padding: 2rem;
   color: rgba(255, 255, 255, 0.7);
@@ -132,7 +135,6 @@ h1 {
   }
 }
 
-// Mobile optimizations
 @media (max-width: 768px) {
   .games-page-container {
     padding: 0 0.5rem;

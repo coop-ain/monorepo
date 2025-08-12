@@ -20,7 +20,7 @@ import { FormsModule } from '@angular/forms';
 import { InputText } from 'primeng/inputtext';
 import { TranslatePipe } from '@ngx-translate/core';
 import { IGameLight, IPaginationResponse } from '@shared/src';
-import { debounceTime, Subject, takeUntil } from 'rxjs';
+import { Subject } from 'rxjs';
 import { UtilsService } from '../../../../core/services/utils.service';
 
 @Component({
@@ -39,11 +39,11 @@ import { UtilsService } from '../../../../core/services/utils.service';
   styleUrl: './games.scss',
 })
 export class Games implements OnDestroy, AfterViewInit {
-  protected readonly isLoading = computed(() => this.gameResource().isLoading());
   protected readonly searchInput = signal('');
   protected readonly allGames = signal<IGameLight[]>([]);
   protected readonly hasMore = signal(true);
   protected readonly isLoadingMore = signal(false);
+  protected readonly isLoading = computed(() => this.gameResource().isLoading());
   protected readonly canLoadMore = computed(
     () => this.hasMore() && !this.isLoadingMore() && !this.isLoading()
   );
@@ -55,7 +55,6 @@ export class Games implements OnDestroy, AfterViewInit {
   protected readonly gameResource = computed(() => this.gameStore.searchResource);
   private readonly utils = inject(UtilsService);
   private readonly destroy$ = new Subject<void>();
-  private readonly searchSubject = new Subject<string>();
   private currentPage = 1;
   private readonly ITEMS_PER_PAGE = this.gameStore.itemsPerPage;
   private readonly SCROLL_THRESHOLD = 600;
@@ -63,13 +62,13 @@ export class Games implements OnDestroy, AfterViewInit {
   private intersectionObserver?: IntersectionObserver;
 
   public constructor() {
-    this.initializeSearchDebounce();
     this.initializeGameResourceEffect();
     this.setupScrollListener();
     this.loadInitialGames();
   }
 
   public ngAfterViewInit(): void {
+    this.gameStore.initSearch.set(true);
     this.initIntersectionObserver();
   }
 
@@ -79,22 +78,6 @@ export class Games implements OnDestroy, AfterViewInit {
 
   public onSearch(): void {
     this.resetAndSearch();
-  }
-
-  public onSearchInput(): void {
-    this.searchSubject.next(this.searchInput());
-  }
-
-  public onTrackSearchInput(): void {
-    if (this.searchInput().trim() === '') {
-      this.resetAndSearch();
-    }
-  }
-
-  private initializeSearchDebounce(): void {
-    this.searchSubject
-      .pipe(debounceTime(300), takeUntil(this.destroy$))
-      .subscribe(() => this.resetAndSearch());
   }
 
   private initializeGameResourceEffect(): void {
@@ -191,7 +174,7 @@ export class Games implements OnDestroy, AfterViewInit {
   }
 
   private loadInitialGames(): void {
-    this.gameStore.search('', this.ITEMS_PER_PAGE, 0);
+    void this.gameStore.search('', this.ITEMS_PER_PAGE, 0);
     this.currentPage = 1;
   }
 
@@ -201,14 +184,16 @@ export class Games implements OnDestroy, AfterViewInit {
     this.isLoadingMore.set(true);
     const offset = this.currentPage * this.ITEMS_PER_PAGE;
 
-    this.gameStore.search(this.searchInput(), this.ITEMS_PER_PAGE, offset);
+    void this.gameStore.search(this.searchInput(), this.ITEMS_PER_PAGE, offset);
     this.currentPage++;
   }
 
   private resetAndSearch(): void {
-    this.batchStateReset();
-    this.utils.scrollToTop();
-    this.gameStore.search(this.searchInput(), this.ITEMS_PER_PAGE, 0);
+    this.gameStore.search(this.searchInput(), this.ITEMS_PER_PAGE, 0).then((result: boolean) => {
+      if (!result) return;
+      this.batchStateReset();
+      this.utils.scrollToTop();
+    });
   }
 
   private batchStateReset(): void {
@@ -222,6 +207,7 @@ export class Games implements OnDestroy, AfterViewInit {
   private cleanup(): void {
     this.destroy$.next();
     this.destroy$.complete();
+    this.gameStore.initSearch.set(false);
     this.intersectionObserver?.disconnect();
   }
 }

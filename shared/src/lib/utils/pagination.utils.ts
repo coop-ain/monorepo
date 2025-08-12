@@ -23,19 +23,4 @@ export class PaginationUtils {
     if (total < 0) throw new Error('Total cannot be negative');
     return offset + limit < total;
   }
-
-  static createPaginationMeta(offset: number, limit: number, total: number) {
-    const page = PaginationUtils.calculatePage(offset, limit);
-    const totalPages = PaginationUtils.calculateTotalPages(total, limit);
-    const hasMore = PaginationUtils.calculateHasMore(offset, limit, total);
-
-    return {
-      total,
-      page,
-      limit,
-      offset,
-      totalPages,
-      hasMore,
-    };
-  }
 }

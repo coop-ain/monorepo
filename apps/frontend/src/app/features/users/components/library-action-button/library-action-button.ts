@@ -5,7 +5,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { UserStore } from '../../stores/user.store';
 import { IGameLight } from '@shared/src';
 import { Tooltip } from 'primeng/tooltip';
-import { MessageService } from 'primeng/api';
 import { AuthStore } from '../../../authentication/stores/auth.store';
 import { UtilsService } from '../../../../core/services/utils.service';
 
@@ -19,10 +18,9 @@ export class LibraryActionButton implements OnChanges {
   @Input({ required: true }) public game: IGameLight | null = null;
   @Input() public showText = false;
   public isGameFavorite = signal(false);
-  protected readonly toast = inject(MessageService);
+  protected readonly utils = inject(UtilsService);
   private readonly userStore = inject(UserStore);
   private readonly authStore = inject(AuthStore);
-  protected readonly utils = inject(UtilsService);
 
   public constructor() {
     effect(() => {
@@ -44,12 +42,7 @@ export class LibraryActionButton implements OnChanges {
     if (!this.game) return;
 
     if (!this.authStore.isAuthenticated()) {
-      this.toast.add({
-        severity: 'warn',
-        summary: this.utils.translate('dev.warn'),
-        detail: this.utils.translate('auth.onlyForConnected'),
-        life: 3000,
-      });
+      this.utils.showUserConnectedOnlyToast();
       return;
     }
 
@@ -78,7 +71,6 @@ export class LibraryActionButton implements OnChanges {
       return 'pi pi-bookmark';
     }
   }
-
   public getLabel(): string {
     if (this.isGameFavorite()) {
       return 'library.remove.text';

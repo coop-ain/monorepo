@@ -1,0 +1,49 @@
+FROM node:18-alpine AS builder
+
+WORKDIR /app
+
+RUN npm install -g pnpm
+
+COPY package*.json pnpm-lock.yaml nx.json tsconfig.base.json ./
+COPY apps/backend ./apps/backend
+COPY shared ./shared
+
+RUN pnpm install --frozen-lockfile
+
+RUN pnpm db:generate
+
+RUN pnpm nx build backend
+
+FROM node:18-alpine AS test
+
+WORKDIR /app
+
+RUN npm install -g pnpm
+
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/dist/apps/backend ./dist/apps/backend
+COPY --from=builder /app/apps/backend/src/shared/infrastructure/database/postgresql/prisma ./apps/backend/src/shared/infrastructure/database/postgresql/prisma
+COPY --from=builder /app/package*.json ./
+
+# Copier les fichiers nécessaires pour les tests
+COPY apps/backend ./apps/backend
+COPY shared ./shared
+
+# Script de démarrage pour les tests
+RUN echo '#!/bin/sh' > /app/start-test.sh && \
+    echo 'set -e' >> /app/start-test.sh && \
+    echo 'echo "🧪 Starting test environment..."' >> /app/start-test.sh && \
+    echo 'echo "⏳ Waiting for database..."' >> /app/start-test.sh && \
+    echo 'sleep 5' >> /app/start-test.sh && \
+    echo 'echo "🔄 Running test migrations..."' >> /app/start-test.sh && \
+    echo 'npx prisma migrate deploy --schema=apps/backend/src/shared/infrastructure/database/postgresql/prisma/schema.prisma || echo "Migrations may already be applied"' >> /app/start-test.sh && \
+    echo 'echo "🌱 Seeding test data..."' >> /app/start-test.sh && \
+    echo 'npx prisma db seed --schema=apps/backend/src/shared/infrastructure/database/postgresql/prisma/schema.prisma || echo "Seed completed or skipped"' >> /app/start-test.sh && \
+    echo 'echo "🚀 Starting test server on port 3333..."' >> /app/start-test.sh && \
+    echo 'exec node dist/apps/backend/main.js' >> /app/start-test.sh && \
+    chmod +x /app/start-test.sh
+
+ENV NODE_ENV=test
+ENV PORT=3333
+EXPOSE 3333
+CMD ["/app/start-test.sh"]

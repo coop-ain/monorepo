@@ -1,4 +1,4 @@
-@use "../../../../mixins.scss" as mixins;
+@use "../../../../styles/mixins" as mixins;
 
 .sidebar {
   position: fixed;
@@ -48,7 +48,6 @@
       font-size: 1.8rem;
       font-weight: bold;
       margin: 0;
-      color: #ffffff;
     }
 
     .tagline {
@@ -81,12 +80,10 @@
 
       &:hover {
         background: rgba(255, 255, 255, 0.1);
-        color: #ffffff;
       }
 
       &.nav-link-active {
         background: rgba(99, 102, 241, 0.2);
-        color: #ffffff;
         border-left: 3px solid #6366f1;
       }
 
@@ -112,7 +109,6 @@
     border: none;
     padding: 0;
     font-size: 1rem;
-    color: white;
     cursor: pointer;
     transition: all 0.2s ease;
     display: flex;
@@ -124,8 +120,8 @@
 
     ::ng-deep p-avatar img {
       text-align: left;
-      width: 64px;
-      height: 64px;
+      width: 56px;
+      height: 56px;
       flex-shrink: 0;
     }
 

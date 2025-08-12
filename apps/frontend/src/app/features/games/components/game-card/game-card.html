@@ -16,6 +16,7 @@
 } @else if (game) {
   <a
     class="game-card"
+    data-testid="game-card"
     [attr.aria-label]="'gameCard.detailLabel' | translate: { name: game.name }"
     tabindex="0"
     (click)="utils.goToGameDetail(game.igdbId)"

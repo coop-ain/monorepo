@@ -10,6 +10,7 @@ import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup';
 import { APP_FILTER } from '@nestjs/core';
 import { JwtCookieAuthGuard } from '../shared/infrastructure/http/guards/jwt-cookie-auth.guard';
 import { OptionalJwtCookieGuard } from '../shared/infrastructure/http/guards/optional-jwt-cookie.guard';
+import { AnnouncementModule } from '../modules/announcement/announcement.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { OptionalJwtCookieGuard } from '../shared/infrastructure/http/guards/opt
     AuthModule,
     UserModule,
     GameModule,
+    AnnouncementModule,
   ],
   controllers: [AppController],
   providers: [

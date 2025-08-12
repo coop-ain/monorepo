@@ -1,0 +1,188 @@
+<p-dialog
+  [visible]="visible()"
+  (onHide)="onHide()"
+  (visibleChange)="onHide()"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [breakpoints]="{ '960px': '80vw', '640px': '95vw' }"
+  [style]="{ width: '90vw', maxWidth: '600px' }"
+  [header]="'announcement.detail.title' | translate"
+  class="announcement-detail-dialog"
+  [attr.aria-label]="getDetailAriaLabel()">
+  @if (isLoading()) {
+    <div class="loading-state">
+      <p-progressSpinner strokeWidth="4" [style]="{ width: '50px', height: '50px' }"></p-progressSpinner>
+      <p class="loading-text">{{ 'common.loading' | translate }}</p>
+    </div>
+  } @else if (error()) {
+    <div class="error-state">
+      <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+      <p class="error-text">{{ 'common.error' | translate }}</p>
+    </div>
+  } @else if (announcementWithRelations()) {
+    <div class="announcement-detail-content">
+      <!-- Header avatar et info utilisateur -->
+      <header class="detail-header">
+        <div class="user-section">
+          <div class="flex flex-col items-center">
+            <img
+              [src]="owner()?.avatarUrl || '/assets/default-avatar.png'"
+              [alt]="getAvatarAlt()"
+              class="user-avatar" />
+          </div>
+          <div class="user-info">
+            <h4 class="username">{{ owner()?.displayName }}</h4>
+          </div>
+        </div>
+        <div class="session-status">
+          <div class="status-indicator" [class]="getStatusClass()">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-text">{{ getStatusText() }}</span>
+          </div>
+        </div>
+      </header>
+
+      <p-divider></p-divider>
+
+      <!-- Titre de l'annonce -->
+      <section class="announcement-section">
+        <h2 class="announcement-title">{{ announcement()?.title }}</h2>
+      </section>
+
+      <!-- Description si disponible -->
+      @if (announcement()?.description) {
+        <section class="description-section">
+          <h3 class="section-title">{{ 'announcement.detail.description' | translate }}</h3>
+          <p class="description-text">{{ announcement()?.description }}</p>
+        </section>
+      }
+
+      <!-- Informations de session -->
+      <section class="session-info">
+        <h3 class="section-title">{{ 'announcement.detail.sessionInfo' | translate }}</h3>
+
+        <div class="info-grid">
+          <!-- Date et heure -->
+          <div class="info-item">
+            <div class="info-label">
+              <i class="pi pi-clock" aria-hidden="true"></i>
+              {{ 'announcement.detail.dateTime' | translate }}
+            </div>
+            <time class="info-value" [attr.datetime]="getDateTimeAttribute()">
+              {{ announcement()?.sessionDate | dateFormat }}
+            </time>
+          </div>
+
+          <!-- Durée estimée -->
+          <div class="info-item">
+            <div class="info-label">
+              <i class="pi pi-stopwatch" aria-hidden="true"></i>
+              {{ 'announcement.detail.duration.label' | translate }}
+            </div>
+            <div class="info-value">{{ getDurationText() }}</div>
+          </div>
+
+          <!-- Jeu -->
+          <div class="info-item">
+            <div class="info-label">
+              <i class="pi pi-gamepad-2" aria-hidden="true"></i>
+              {{ 'announcement.detail.game' | translate }}
+            </div>
+            <div class="info-value game-name">{{ game()?.name }}</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Joueurs -->
+      <section class="players-section">
+        <h3 class="section-title">{{ 'announcement.detail.players' | translate }}</h3>
+
+        <div class="players-info">
+          <div class="player-count">
+            <i class="pi pi-users" aria-hidden="true"></i>
+            <span class="count-text">{{ getPlayersCountText() }}</span>
+            @if (participants() && participants()!.length > 0) {
+              <div class="players-avatars card flex justify-center">
+                <p-avatar-group>
+                  @for (player of participants(); track player.id; let i = $index) {
+                    @if (i < nbDisplayedPlayers - 1) {
+                      <p-avatar
+                        [image]="player?.avatarUrl || '/assets/default-avatar.png'"
+                        size="large"
+                        shape="circle" />
+                    } @else {
+                      <p-avatar [label]="getOverDiplayLimitPlayersCount()" shape="circle" size="large" />
+                    }
+                  }
+                </p-avatar-group>
+              </div>
+            }
+          </div>
+
+          <div
+            class="progress-bar"
+            [attr.aria-valuenow]="announcement()?.nbParticipants"
+            [attr.aria-valuemin]="0"
+            [attr.aria-valuemax]="announcement()?.nbWantedPlayers"
+            [attr.aria-label]="getProgressAriaLabel()">
+            <div class="progress-fill" [style.width.%]="getProgressPercentage()"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tags -->
+      @if (announcement()?.tags && announcement()!.tags.length > 0) {
+        <section class="tags-section">
+          <h3 class="section-title">{{ 'announcement.detail.tags' | translate }}</h3>
+          <div class="tags-container">
+            @for (tag of announcement()?.tags; track tag) {
+              <app-tag [tag]="tag" [isSelected]="true" />
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Actions -->
+      <footer class="detail-actions">
+        @if (canJoin()) {
+          <p-button
+            [label]="'announcement.card.actions.join' | translate"
+            severity="success"
+            icon="pi pi-plus"
+            (onClick)="onJoin()"
+            [disabled]="!canJoin()"
+            [attr.aria-label]="'announcement.card.actions.join' | translate" />
+        }
+        @if (canLeave()) {
+          <p-button
+            [label]="'announcement.card.actions.leave' | translate"
+            severity="danger"
+            icon="pi pi-times"
+            (onClick)="onLeave()"
+            [disabled]="!canLeave()"
+            [attr.aria-label]="'announcement.card.actions.leave' | translate" />
+        }
+        @if (canCancel()) {
+          <p-button
+            [label]="'announcement.card.actions.cancel' | translate"
+            severity="danger"
+            icon="pi pi-trash"
+            (onClick)="onCancel()"
+            [disabled]="!canCancel()"
+            [attr.aria-label]="'announcement.card.actions.cancel' | translate" />
+        }
+        @if (canEdit()) {
+          <p-button
+            [label]="'announcement.card.actions.edit' | translate"
+            severity="info"
+            icon="pi pi-pencil"
+            (onClick)="onEdit()"
+            [disabled]="!canEdit()"
+            [attr.aria-label]="'announcement.card.actions.edit' | translate" />
+        }
+      </footer>
+    </div>
+  }
+</p-dialog>

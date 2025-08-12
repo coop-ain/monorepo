@@ -1,0 +1,280 @@
+@use "../../../../../styles/mixins" as mixins;
+@use "../../../../../styles/dialog-mixins" as dialog;
+
+@mixin hover-lift($translate-y: -2px, $shadow-intensity: 0.12) {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:hover {
+    transform: translateY($translate-y);
+    border-color: var(--dialog-primary-glow);
+
+    @if $translate-y == -2px {
+      $secondary-intensity: $shadow-intensity * 0.5;
+      box-shadow:
+        0 12px 24px rgba(113, 50, 255, $shadow-intensity),
+        0 0 16px rgba(113, 50, 255, $secondary-intensity);
+    } @else if $translate-y == -4px {
+      $secondary-intensity: $shadow-intensity * 0.5;
+      box-shadow:
+        0 24px 48px rgba(113, 50, 255, $shadow-intensity),
+        0 0 32px rgba(113, 50, 255, $secondary-intensity);
+    } @else if $translate-y == -1px {
+      $secondary-intensity: $shadow-intensity * 0.5;
+      box-shadow:
+        0 6px 12px rgba(113, 50, 255, $shadow-intensity),
+        0 0 8px rgba(113, 50, 255, $secondary-intensity);
+    } @else {
+      $secondary-intensity: $shadow-intensity * 0.5;
+      box-shadow:
+        0 8px 16px rgba(113, 50, 255, $shadow-intensity),
+        0 0 12px rgba(113, 50, 255, $secondary-intensity);
+    }
+  }
+}
+
+.announcement-card {
+  position: relative;
+  @include dialog.dialog-glassmorphism();
+  @include hover-lift();
+  border-radius: 16px;
+  padding: 1rem;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+
+  &:focus-visible {
+    outline: 2px solid var(--dialog-primary-glow);
+    outline-offset: 2px;
+  }
+
+  height: 280px;
+  @media (min-width: 640px) {
+    height: 320px;
+    padding: 1.25rem;
+    @include hover-lift(-4px, 0.15);
+  }
+  @media (min-width: 1024px) {
+    height: 350px;
+    padding: 1.5rem;
+  }
+
+  // Glassmorphism overlay
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02));
+    z-index: 1;
+  }
+
+  > * {
+    position: relative;
+    z-index: 2;
+  }
+
+  &:hover .urgent-glow {
+    opacity: 0.6;
+  }
+}
+
+.announcement-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.75rem;
+  flex-shrink: 0;
+
+  @media (min-width: 640px) {
+    margin-bottom: 1rem;
+  }
+}
+
+.avatar-section {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 0;
+
+  @media (min-width: 640px) {
+    gap: 0.75rem;
+  }
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--dialog-primary-glow);
+  object-fit: cover;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+
+  &:hover {
+    transform: scale(1.05);
+    border-color: rgba(113, 50, 255, 0.6);
+  }
+
+  @media (min-width: 640px) {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  flex: 1;
+
+  .username {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--primary-color-text);
+    margin: 0;
+    @include mixins.line-clamp(1);
+
+    @media (min-width: 640px) {
+      font-size: var(--text-base);
+    }
+  }
+}
+
+.session-time {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: 16px;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  i {
+    color: var(--cyan-accent);
+    font-size: 0.875rem;
+  }
+
+  @media (min-width: 640px) {
+    padding: 0.5rem 0.75rem;
+    font-size: var(--text-sm);
+    border-radius: 20px;
+    gap: 0.5rem;
+
+    i {
+      font-size: 1rem;
+    }
+  }
+}
+
+.status-indicator {
+  @include dialog.dialog-status-indicator();
+}
+
+.announcement-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.announcement-title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--primary-color-text);
+  margin: 0 0 0.75rem 0;
+  font-family: var(--font-accent), sans-serif;
+  @include mixins.line-clamp(2);
+  flex-shrink: 0;
+
+  @media (min-width: 640px) {
+    font-size: var(--text-xl);
+    margin-bottom: 1rem;
+  }
+}
+
+.players-info {
+  @include dialog.players-info();
+}
+
+.tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  flex: 1;
+  align-items: flex-start;
+  align-content: flex-start;
+
+  @media (min-width: 640px) {
+    gap: 0.5rem;
+  }
+}
+
+.overflow-indicator {
+  @include dialog.dialog-glassmorphism(0.15, 0.3, 10px);
+  @include hover-lift(-1px, 0.4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  min-width: 40px;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 14px;
+  color: var(--primary-color-text);
+  box-shadow: 0 0 10px rgba(113, 50, 255, 0.4);
+  flex-shrink: 0;
+  cursor: pointer;
+
+  border: 1px solid rgba(113, 50, 255, 0.3);
+  background: rgba(113, 50, 255, 0.15);
+  outline: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--dialog-primary-glow);
+    outline-offset: 2px;
+  }
+
+  &:hover {
+    background: rgba(113, 50, 255, 0.25);
+    border-color: rgba(113, 50, 255, 0.5);
+    box-shadow: 0 0 15px rgba(113, 50, 255, 0.6);
+  }
+}
+
+.game-info {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex: 1;
+  min-width: 0;
+  justify-content: end;
+
+  .game-name {
+    font-size: var(--text-xs);
+    color: var(--dialog-text-muted);
+    font-weight: 500;
+    @include mixins.line-clamp(1);
+  }
+
+  @media (min-width: 640px) {
+    gap: 0.5rem;
+
+    .game-name {
+      font-size: var(--text-sm);
+    }
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}

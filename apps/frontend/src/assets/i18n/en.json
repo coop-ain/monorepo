@@ -1,8 +1,19 @@
 {
+  "date_format_long": "MM/DD/YYYY hh:mm A",
+  "date_format_formal": "MMMM D, YYYY, h:mm A",
+  "date_format_short": "MM/DD/YYYY",
+  "time_format": "hh:mm A",
   "app": {
     "title": "COOP'AIN - Find your teammates",
     "mainTitle": "COOP'AIN",
-    "subtitle": "Find your teammates"
+    "subtitle": "Find your teammates",
+    "toast": {
+      "error": "{{error}}",
+      "confirm": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    }
   },
   "auth": {
     "onlyForConnected": "You must be connected to use this feature"
@@ -48,12 +59,222 @@
       "aria": "Remove {{ name }} from library",
       "text": "Remove from library"
     },
-    "goToGameAria": "Show details of {{ name }}"
+    "goToGameAria": "Show details of {{ name }}",
+    "noGames": "You don't have any games in your library yet"
   },
   "dev": {
     "warn": "Warning",
     "success": "Success",
     "error": "Error",
-    "info": "Info"
+    "info": "Info",
+    "confirm": "Are you sure ?"
+  },
+  "announcement": {
+    "createButton": "Create announcement",
+    "create": {
+      "title": "Create Announcement",
+      "dialog": {
+        "description": "Form to create a new teammate search announcement"
+      },
+      "form": {
+        "label": "Announcement creation form"
+      },
+      "fields": {
+        "title": {
+          "label": "Announcement Title",
+          "placeholder": "Farming session...",
+          "counter": "{{current}}/{{max}} characters",
+          "error": {
+            "required": "Title is required",
+            "minlength": "Title must be at least 3 characters long",
+            "maxlength": "Title cannot exceed {{max}} characters"
+          }
+        },
+        "description": {
+          "label": "Description",
+          "placeholder": "Hi ! I'm Looking for teammates for...",
+          "counter": "{{current}}/{{max}} characters",
+          "error": {
+            "required": "Description is required",
+            "minlength": "Description must be at least 10 characters long",
+            "maxlength": "Description cannot exceed {{max}} characters"
+          }
+        },
+        "tags": {
+          "label": "Tags",
+          "counter": "{{count}} tag(s) selected",
+          "error": {
+            "required": "At least one tag must be selected"
+          }
+        },
+        "players": {
+          "label": "Number of Players Wanted",
+          "hint": "How many players are you looking for (excluding yourself)?",
+          "error": {
+            "required": "Number of players is required",
+            "range": "Number of players must be between 1 and 20"
+          }
+        },
+        "date": {
+          "label": "Session Date & Time",
+          "placeholder": "Select date and time",
+          "hint": "When do you want to organize this session?",
+          "preview": "Session scheduled for {{date}}",
+          "error": {
+            "required": "Date and time are required",
+            "future": "Date and time must be in the future"
+          }
+        },
+        "duration": {
+          "label": "Estimated Duration",
+          "hint": "How long do you plan to play?",
+          "preview": "Session of approximately {{duration}}"
+        }
+      },
+      "actions": {
+        "label": "Available actions",
+        "cancel_hint": "Cancel creation and close window",
+        "submit_hint": "Create announcement with entered information",
+        "submit_disabled_hint": "Please fill in all required fields to continue",
+        "submit": "Submit"
+      },
+      "toast": {
+        "success": "You announcement has been created !"
+      }
+    },
+    "filters": {
+      "title": "Announcement Filters",
+      "sortBy": "Sort",
+      "tags": "Tags",
+      "clearAll": "Reset"
+    },
+    "join": {
+      "toast": {
+        "success": "You joined the announcement !"
+      }
+    },
+    "leave": {
+      "toast": {
+        "success": "You left the announcement !"
+      }
+    },
+    "cancel": {
+      "toast": {
+        "success": "Your announcement has been cancelled",
+        "confirm": "Do you really want to cancel this announcement ? \nThis action cannot be undone."
+      }
+    },
+    "tags": {
+      "pvp": "PvP",
+      "pve": "PvE",
+      "rp": "Role Playing",
+      "ranked": "Ranked",
+      "speedrun": "Speedrun",
+      "casual": "Casual",
+      "competitive": "Competitive",
+      "beginners": "Beginner",
+      "experienced": "Experienced",
+      "tryHard": "Try Hard",
+      "coachingWelcome": "Help Welcome",
+      "completionist": "Completionist",
+      "micRequired": "Mic Required",
+      "streamerMode": "In Streaming",
+      "chill": "Chill"
+    },
+    "card": {
+      "clickTooltip": "Click to see details",
+      "status": {
+        "open": "Open",
+        "full": "Full",
+        "closed": "Closed",
+        "cancelled": "Cancelled"
+      },
+      "time": {
+        "in": "In {{minutes}}min",
+        "today": "Today at {{time}}",
+        "date": "{{date}} at {{time}}"
+      },
+      "players": {
+        "count": "{{current}}/{{total}} players",
+        "progress": "{{percentage}}% full"
+      },
+      "tags": {
+        "hidden": "{{tags}}",
+        "overflow": "+{{count}}"
+      },
+      "actions": {
+        "join": "Join session",
+        "edit": "Edit announcement",
+        "leave": "Leave session",
+        "cancel": "Cancel session"
+      },
+      "aria": {
+        "card": "Announcement by {{username}} for {{game}}",
+        "avatar": "{{username}}'s avatar",
+        "status": "Status: {{status}}",
+        "sessionTime": "Session time: {{time}}",
+        "playerCount": "{{current}} out of {{total}} players",
+        "progressBar": "{{percentage}} percent of players joined",
+        "hiddenTags": "{{count}} additional tags: {{tags}}"
+      }
+    },
+    "detail": {
+      "title": "Announcement Details",
+      "description": "Description",
+      "sessionInfo": "Session Information",
+      "dateTime": "Date & Time",
+      "game": "Game",
+      "players": "Players",
+      "tags": "Tags",
+      "duration": {
+        "label": "Estimated Duration",
+        "notSpecified": "Not specified",
+        "oneHour": "1 hour",
+        "minutes": "{{minutes}} minutes",
+        "hours": "{{hours}} hours"
+      },
+      "aria": {
+        "detail": "Detailed view of announcement by {{username}} for {{game}}",
+        "viewProfile": "View {{username}}'s profile"
+      }
+    }
+  },
+  "common": {
+    "required": "required",
+    "optional": "optional",
+    "loading": "Loading...",
+    "actions": {
+      "cancel": "Cancel",
+      "save": "Save",
+      "delete": "Delete",
+      "edit": "Edit",
+      "create": "Create",
+      "search": "Search",
+      "filter": "Filter",
+      "clear": "Clear",
+      "submit": "Submit",
+      "back": "Back",
+      "next": "Next",
+      "previous": "Previous",
+      "close": "Close"
+    },
+    "validation": {
+      "required": "This field is required",
+      "email": "Please enter a valid email address",
+      "min": "Value must be greater than or equal to {{min}}",
+      "max": "Value must be less than or equal to {{max}}",
+      "minlength": "Must contain at least {{min}} characters",
+      "maxlength": "Cannot exceed {{max}} characters"
+    },
+    "time": {
+      "minute": "minute",
+      "minutes": "minutes",
+      "hour": "hour",
+      "hours": "hours",
+      "day": "day",
+      "days": "days",
+      "ago": "ago",
+      "in": "in"
+    }
   }
 }

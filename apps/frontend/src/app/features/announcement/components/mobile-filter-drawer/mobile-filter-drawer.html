@@ -1,0 +1,63 @@
+<div
+  class="filter-overlay"
+  [class.overlay-visible]="visible()"
+  (click)="onBackdropClick($event)"
+  (keydown.escape)="onBackdropClick($event)"
+  aria-hidden="true">
+  <aside class="filter-sidebar" [class.filter-sidebar-visible]="visible()">
+    <div class="sidebar-content">
+      <div class="header-section">
+        <h2 class="sidebar-title">{{ 'announcement.filters.title' | translate }}</h2>
+      </div>
+
+      <!-- Section tri -->
+      <div class="filter-section">
+        <h3 class="section-title">
+          <span class="material-symbols-outlined">sort</span>
+          {{ 'announcement.filters.sortBy' | translate }}
+        </h3>
+        <div class="sort-buttons">
+          <button
+            type="button"
+            class="filter-btn"
+            [class]="getSortClass('sessionDate')"
+            [title]="getSortTitle('sessionDate')"
+            (click)="onSortCycle('sessionDate')">
+            <i class="pi pi-calendar"></i>
+            <span>Date</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Section tags -->
+      <div class="filter-section">
+        <h3 class="section-title">
+          <span class="material-symbols-outlined">label</span>
+          {{ 'announcement.filters.tags' | translate }}
+        </h3>
+        <div class="tags-grid">
+          @for (tag of tags(); track tag) {
+            <app-tag
+              [tag]="tag"
+              [isSelected]="isTagSelected(tag)"
+              (click)="onTagToggle(tag)"
+              (keydown.enter)="onTagToggle(tag)"
+              class="tag-item"
+              [attr.aria-pressed]="isTagSelected(tag)"
+              tabindex="0" />
+          }
+        </div>
+      </div>
+
+      <!-- Section clear filters si nécessaire -->
+      @if (hasActiveFilters()) {
+        <div class="clear-section">
+          <button type="button" class="clear-filters-btn" title="Effacer tous les filtres" (click)="onClearFilters()">
+            <i class="pi pi-times"></i>
+            <span>{{ 'announcement.filters.clearAll' | translate }}</span>
+          </button>
+        </div>
+      }
+    </div>
+  </aside>
+</div>

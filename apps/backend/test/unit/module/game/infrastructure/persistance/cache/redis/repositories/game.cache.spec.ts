@@ -20,7 +20,15 @@ describe('GameCache', () => {
 
   const mockPaginationResponse: PaginationResponseDto<GameLightDto> = {
     total: 1,
-    data: [{ id: 'game-1', igdbId: 569, name: 'Elden Ring', coverUrl: 'cover.png' }],
+    data: [
+      {
+        id: 'game-1',
+        igdbId: 569,
+        name: 'Elden Ring',
+        coverUrl: 'cover.png',
+        nbActiveAnnouncements: 0,
+      },
+    ],
     page: 1,
     limit: 10,
     offset: 20,

@@ -59,6 +59,7 @@ describe('SearchGameUseCase', () => {
       name: 'Minecraft',
       coverUrl: 'url_original',
       isInUserLibrary: false,
+      nbActiveAnnouncements: 0,
     },
     {
       id: 'game2',
@@ -66,6 +67,7 @@ describe('SearchGameUseCase', () => {
       name: 'Minecraft 2',
       coverUrl: '',
       isInUserLibrary: false,
+      nbActiveAnnouncements: 0,
     },
   ];
 
@@ -80,13 +82,13 @@ describe('SearchGameUseCase', () => {
       setGameSearch: jest.fn(),
     } as any;
 
-    // Mock fromEntities to simulate transformation with optimizeCoverUrl
     jest.spyOn(GameLightDto, 'fromEntities').mockImplementation(games =>
       games.map(game => ({
         id: game.id,
         igdbId: game.igdbId,
         name: game.name,
         coverUrl: game.coverUrl ? game.coverUrl.replace('url_original', 'url_cover_big') : '',
+        nbActiveAnnouncements: 0,
       }))
     );
 

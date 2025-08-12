@@ -16,10 +16,10 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { credentialsInterceptor } from './core/interceptors/credentials.interceptor';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { providePrimeNG } from 'primeng/config';
-import Aura from '@primeuix/themes/aura';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { MessageService } from 'primeng/api';
 import { provideAnimations } from '@angular/platform-browser/animations';
+import CoopainPreset from '../styles/theme.preset';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -32,7 +32,12 @@ export const appConfig: ApplicationConfig = {
     provideAnimations(),
     providePrimeNG({
       theme: {
-        preset: Aura,
+        preset: CoopainPreset,
+        options: {
+          prefix: 'p',
+          darkModeSelector: '.app-dark',
+          cssLayer: false,
+        },
       },
     }),
     importProvidersFrom(

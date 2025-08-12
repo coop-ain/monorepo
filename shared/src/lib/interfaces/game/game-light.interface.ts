@@ -4,4 +4,5 @@ export interface IGameLight {
   name: string;
   coverUrl?: string;
   isInUserLibrary?: boolean;
+  nbActiveAnnouncements?: number;
 }

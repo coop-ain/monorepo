@@ -19,7 +19,7 @@
     0 0 0 1px rgba(255, 255, 255, 0.1);
   text-decoration: none;
   color: inherit;
-  display: block; // Important !
+  display: block;
 
   &:visited {
     color: inherit;
@@ -36,7 +36,6 @@
     z-index: 1;
   }
 
-  // Overlay pour l'effet de brillance
   &__shine {
     position: absolute;
     top: 0;
@@ -57,8 +56,6 @@
     z-index: 2;
     pointer-events: none;
   }
-
-  // Gradient overlay pour le bas de la carte
 
   &__content {
     position: absolute;
@@ -111,7 +108,6 @@
       }
     }
 
-    // Variantes selon le nombre d'annonces
     &--low .p-badge {
       background: rgba(156, 163, 175, 0.9) !important;
       border-color: rgba(156, 163, 175, 0.3) !important;
@@ -128,7 +124,6 @@
     }
   }
 
-  // Customisation du p-button pour la bibliothèque
   &__library-btn {
     .p-button {
       width: 32px !important;
@@ -157,7 +152,6 @@
       }
     }
 
-    // État "ajouté"
     &--added .p-button {
       background: rgba(34, 197, 94, 0.9) !important;
       border-color: rgba(34, 197, 94, 0.3) !important;
@@ -169,7 +163,6 @@
     }
   }
 
-  // Actions qui apparaissent au hover (desktop seulement)
   &__actions {
     position: absolute;
     top: 0.75rem;
@@ -205,7 +198,6 @@
     }
   }
 
-  // Tooltip custom pour PrimeNG
   .p-tooltip {
     .p-tooltip-text {
       background: rgba(0, 0, 0, 0.9) !important;
@@ -221,7 +213,6 @@
     }
   }
 
-  // Effet hover
   &:hover {
     transform: perspective(1000px) rotateX(2deg) rotateY(-3deg) translateY(-4px);
     box-shadow:
@@ -279,13 +270,11 @@
       margin-top: 0.75rem;
     }
 
-    // Badge plus grand sur desktop
     &__announcements .p-badge {
       font-size: 0.8rem !important;
       padding: 0.3rem 0.6rem !important;
     }
 
-    // Bouton bibliothèque plus grand
     &__library-btn .p-button {
       width: 36px !important;
       height: 36px !important;
@@ -305,7 +294,6 @@
   }
 }
 
-// Animation keyframes
 @keyframes skeleton-loading {
   0% {
     background-position: -200% 0;

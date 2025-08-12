@@ -49,6 +49,7 @@ model Game {
 
   // Relations
   inUserLibraries UserLibrary[]
+  announcements   Announcement[]
 
   @@map("games")
 }
@@ -75,7 +76,9 @@ model User {
   updatedAt Int @default(dbgenerated("extract(epoch from now())::int"))
 
   // Relations
-  library UserLibrary[]
+  library                   UserLibrary[]
+  postedAnnouncements       Announcement[]            @relation("PostedAnnouncements")
+  participatedAnnouncements AnnouncementParticipant[]
 
   @@index([discordId])
   @@map("users")
@@ -98,6 +101,52 @@ model UserLibrary {
 }
 
 //=================================
+//  ANNOUNCEMENTS
+//=================================
+model Announcement {
+  id String @id @default(cuid())
+
+  // Informations de base
+  title             String
+  description       String
+  nbWantedPlayers   Int
+  sessionDate       Int
+  estimatedDuration Int?
+
+  // ENUMS
+  status    String
+  tags      String[]
+  // Métadonnées
+  createdAt Int      @default(dbgenerated("extract(epoch from now())::int"))
+  updatedAt Int      @default(dbgenerated("extract(epoch from now())::int"))
+
+  // Relations
+  game         Game                      @relation(fields: [gameId], references: [id])
+  gameId       String
+  owner        User                      @relation("PostedAnnouncements", fields: [userId], references: [id])
+  userId       String
+  participants AnnouncementParticipant[]
+
+  @@map("announcements")
+}
+
+//=======================================
+//  USER - ANNOUNCEMENTS -> PARTICIPANTS
+//=======================================
+model AnnouncementParticipant {
+  user   User   @relation(fields: [userId], references: [id])
+  userId String
+
+  announcement   Announcement @relation(fields: [announcementId], references: [id])
+  announcementId String
+
+  joinedAt Int @default(dbgenerated("extract(epoch from now())::int"))
+
+  @@id([userId, announcementId])
+  @@map("announcement_user_participants")
+}
+
+//=================================
 // 📊 ENUMS
 //=================================
 enum PlatformType {
@@ -111,31 +160,6 @@ enum PlatformType {
   NINTENDO_SWITCH_2
 
   @@map("platform_types")
-}
-
-enum AnnouncementStatus {
-  OPEN
-  FULL
-  CLOSED
-  CANCELLED
-}
-
-enum AnnouncementTag {
-  PVP
-  PVE
-  RP
-  RANKED
-  SPEEDRUN
-  CASUAL
-  COMPETITIVE
-  BEGINNERS
-  EXPERIENCED
-  TRY_HARD
-  COACHING_WELCOME
-  COMPLETIONIST
-  MIC_REQUIRED
-  STREAMER_MODE
-  CHILL
 }
 
 enum ParticipantStatus {

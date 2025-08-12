@@ -22,10 +22,25 @@
           <span class="rating-value"> {{ game()?.score ? game()?.score + '/100' : 'N/A' }}</span>
         </div>
       </div>
+      <!--     Filtres -->
+      <app-announcement-filters [(currentFilters)]="currentFilters" class="sticky-filters" />
     </div>
 
-    <!-- Filtres -->
     <!-- Annonces -->
-    <div class="announcements-container"></div>
+    <div class="announcements-container">
+      <app-game-announcement-list [gameId]="game()!.id" [filters]="currentFilters()" />
+      <p-button
+        [label]="'announcement.createButton' | translate"
+        [raised]="true"
+        icon="pi pi-plus"
+        class="create-announcement-btn"
+        (click)="openCreateAnnouncementDialog()"
+        (keydown.enter)="openCreateAnnouncementDialog()" />
+      <app-create-announcement-dialog
+        [game]="game()!"
+        [(visible)]="createAnnouncementVisible"
+        [editMode]="editMode()"
+        [existingAnnouncement]="announcementToEdit()" />
+    </div>
   </div>
 }

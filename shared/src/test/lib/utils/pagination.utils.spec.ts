@@ -80,30 +80,4 @@ describe('PaginationUtils', () => {
       expect(() => PaginationUtils.calculateHasMore(0, 10, -1)).toThrow('Total cannot be negative');
     });
   });
-
-  describe('createPaginationMeta', () => {
-    it('creates correct pagination meta', () => {
-      const meta = PaginationUtils.createPaginationMeta(20, 10, 55);
-      expect(meta).toEqual({
-        total: 55,
-        page: 3,
-        limit: 10,
-        offset: 20,
-        totalPages: 6,
-        hasMore: true,
-      });
-    });
-
-    it('throws on invalid params', () => {
-      expect(() => PaginationUtils.createPaginationMeta(-1, 10, 55)).toThrow(
-        'Offset cannot be negative'
-      );
-      expect(() => PaginationUtils.createPaginationMeta(0, 0, 55)).toThrow(
-        'Limit must be greater than 0'
-      );
-      expect(() => PaginationUtils.createPaginationMeta(0, 10, -5)).toThrow(
-        'Total cannot be negative'
-      );
-    });
-  });
 });

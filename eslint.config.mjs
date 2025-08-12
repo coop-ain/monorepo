@@ -49,6 +49,7 @@ export default [
   {
     files: ['**/*.spec.ts', '**/*.test.ts'],
     rules: {
+      '@nx/enforce-module-boundaries': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-non-null-assertion': 'off',
       '@typescript-eslint/no-empty-function': 'off',

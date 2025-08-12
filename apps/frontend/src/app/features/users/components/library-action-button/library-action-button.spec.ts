@@ -8,7 +8,6 @@ describe('LibraryActionButton', () => {
   let component: LibraryActionButton;
   let fixture: ComponentFixture<LibraryActionButton>;
 
-  // Mocks
   const mockUserStore = {
     addGameToLibrary: jest.fn(),
     removeGameFromLibrary: jest.fn(),
@@ -25,6 +24,7 @@ describe('LibraryActionButton', () => {
 
   const mockUtilsService = {
     translate: jest.fn((key: string) => key),
+    showUserConnectedOnlyToast: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -42,7 +42,6 @@ describe('LibraryActionButton', () => {
     fixture = TestBed.createComponent(LibraryActionButton);
     component = fixture.componentInstance;
 
-    // Mock le inject manuellement (car inject() dans le composant)
     (component as any).userStore = mockUserStore;
     (component as any).authStore = mockAuthStore;
     (component as any).toast = mockMessageService;
@@ -102,13 +101,7 @@ describe('LibraryActionButton', () => {
 
       expect(event.preventDefault).toHaveBeenCalled();
       expect(event.stopPropagation).toHaveBeenCalled();
-
-      expect(mockMessageService.add).toHaveBeenCalledWith({
-        severity: 'warn',
-        summary: 'dev.warn',
-        detail: 'auth.onlyForConnected',
-        life: 3000,
-      });
+      expect(mockUtilsService.showUserConnectedOnlyToast).toHaveBeenCalled();
       expect(component.isGameFavorite()).toBe(false);
     });
 
@@ -186,7 +179,6 @@ describe('LibraryActionButton', () => {
 
       expect(event.preventDefault).toHaveBeenCalled();
       expect(event.stopPropagation).toHaveBeenCalled();
-      // Pas d'appel à userStore ni toast
       expect(mockUserStore.addGameToLibrary).not.toHaveBeenCalled();
       expect(mockUserStore.removeGameFromLibrary).not.toHaveBeenCalled();
       expect(mockMessageService.add).not.toHaveBeenCalled();

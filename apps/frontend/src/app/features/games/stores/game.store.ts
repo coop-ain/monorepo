@@ -9,6 +9,7 @@ export class GameStore {
   private readonly router = inject(Router);
   private readonly apiUrl = `${env.apiUrl}/games`;
   public readonly itemsPerPage = 50;
+  public initSearch = signal(false);
   private previousSearchParams: IGameSearch = {
     search: '',
     limit: this.itemsPerPage,
@@ -17,6 +18,7 @@ export class GameStore {
   private readonly searchParams = signal<IGameSearch>(this.previousSearchParams);
   public readonly searchResource = httpResource<IPaginationResponse<IGameLight>>(
     () => {
+      if (!this.initSearch()) return;
       const params = this.searchParams();
       return {
         url: `${this.apiUrl}/search`,
@@ -63,20 +65,19 @@ export class GameStore {
     effect(() => {
       const error = this.gameResource.error() as HttpErrorResponse;
       if (error?.error.statusCode === 404) {
-        console.dir(error);
         void this.router.navigateByUrl('/home');
       }
     });
   }
 
-  public search(query: string, limit = 20, offset = 0): void {
+  public async search(query: string, limit = 20, offset = 0): Promise<boolean> {
     query = query.trim();
     if (
       query === this.previousSearchParams.search &&
       limit === this.previousSearchParams.limit &&
       offset === this.previousSearchParams.offset
     ) {
-      return;
+      return false;
     } else if (query !== this.previousSearchParams.search) {
       offset = 0;
     }
@@ -90,6 +91,7 @@ export class GameStore {
       limit: limit,
       offset: offset,
     };
+    return true;
   }
 
   public loadGame(id: string): void {

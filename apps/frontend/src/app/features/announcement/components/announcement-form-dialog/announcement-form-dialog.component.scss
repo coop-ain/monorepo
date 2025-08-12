@@ -1,0 +1,283 @@
+@use "../../../../../styles/mixins" as mixins;
+@use "../../../../../styles/dialog-mixins" as dialog;
+
+:host ::ng-deep .create-announcement-dialog {
+  @include dialog.base-dialog-styles();
+
+  .p-dialog-content {
+    @include mixins.app-scrollbar();
+    padding: 1rem;
+
+    @media (min-width: 640px) {
+      padding: 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+      padding: 1.5rem;
+    }
+  }
+
+  .form-field {
+    @include dialog.dialog-form-field();
+  }
+
+  .form-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--primary-color-text);
+    margin-bottom: 0.75rem;
+    line-height: 1.4;
+    font-family: var(--font-accent), sans-serif;
+  }
+
+  .form-hint {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    line-height: 1.4;
+    opacity: 0.8;
+  }
+
+  .form-counter {
+    align-self: flex-end;
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+  }
+
+  .form-error {
+    display: block;
+    font-size: var(--text-xs);
+    color: rgb(248, 113, 113);
+    margin-top: 0.5rem;
+    line-height: 1.4;
+    font-weight: 500;
+  }
+
+  .p-inputtext,
+  .p-textarea {
+    font-size: 16px !important;
+    border: 2px solid var(--p-surface-300);
+    transition: border-color 0.2s ease;
+    background-color: rgba(0, 0, 0, 0.45);
+
+    &:focus {
+      border-color: var(--p-primary-500);
+      box-shadow: 0 0 0 2px rgba(var(--p-primary-500), 0.2);
+    }
+
+    &.ng-invalid.ng-touched {
+      border-color: var(--p-red-500);
+
+      &:focus {
+        box-shadow: 0 0 0 2px rgba(var(--p-red-500), 0.2);
+      }
+    }
+  }
+
+  .tags-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    @media (min-width: 768px) {
+      justify-content: flex-start;
+    }
+  }
+
+  .tag-item {
+    min-height: 44px;
+    min-width: 44px;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--p-primary-500);
+      outline-offset: 2px;
+    }
+
+    @media (min-width: 1024px) {
+      min-height: 0;
+      min-width: 0;
+    }
+  }
+
+  .number-input-container {
+    width: 100%;
+
+    #nbWantedPlayers input {
+      @media (min-width: 768px) {
+        max-width: 50px;
+      }
+    }
+
+    #estimatedDuration input {
+      @media (min-width: 768px) {
+        max-width: 75px;
+      }
+    }
+
+    .p-inputnumber {
+      width: 100%;
+    }
+
+    ::ng-deep button {
+      &:hover {
+        background-color: var(--secondary-color) !important;
+      }
+    }
+  }
+
+  .p-inputnumber {
+    .p-inputnumber-input {
+      font-size: 16px !important;
+      text-align: center;
+      min-height: 44px;
+    }
+
+    .p-inputnumber-button {
+      min-width: 44px;
+      min-height: 44px;
+
+      .p-button-icon {
+        font-size: 1rem;
+        font-weight: bold;
+      }
+    }
+
+    &.p-inputnumber-horizontal {
+      .p-inputnumber-button {
+        border: 2px solid var(--p-surface-300);
+
+        &:hover {
+          background: var(--p-surface-100);
+        }
+
+        &:focus {
+          box-shadow: 0 0 0 2px rgba(var(--p-primary-500), 0.2);
+        }
+      }
+    }
+  }
+
+  .p-datepicker {
+    width: 100%;
+
+    .p-inputtext {
+      font-size: 16px !important;
+      min-height: 44px;
+    }
+
+    .p-datepicker-trigger {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+
+  .dialog-actions {
+    @include dialog.dialog-actions();
+
+    .p-button {
+      @include dialog.dialog-button();
+
+      @media (min-width: 640px) {
+        width: auto;
+        min-width: 120px;
+      }
+    }
+
+    .cancel-btn {
+      order: 1;
+    }
+
+    .submit-btn {
+      order: 2;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .p-dialog-mask.p-dialog-mask-scrollblocker {
+      .p-dialog {
+        margin: 0.5rem;
+        max-height: calc(100vh - 1rem);
+
+        .p-dialog-content {
+          max-height: calc(100vh - 8rem);
+          overflow-y: auto;
+        }
+      }
+    }
+  }
+
+  .p-invalid {
+    border-color: var(--p-red-500) !important;
+
+    &:focus {
+      box-shadow: 0 0 0 2px rgba(var(--p-red-500), 0.2) !important;
+    }
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    .p-button,
+    .tag-item,
+    .p-inputnumber-button {
+      min-height: 44px;
+      min-width: 44px;
+    }
+
+    .p-datepicker-trigger,
+    .p-dropdown-trigger {
+      min-width: 48px;
+      min-height: 48px;
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    #game-description {
+      background: rgba(var(--p-primary-500), 0.1);
+      border-left-color: var(--p-primary-400);
+    }
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--p-primary-500);
+    outline-offset: 2px;
+  }
+
+  .p-button-loading {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+
+  @media (max-height: 600px) and (max-width: 639px) {
+    .form-field {
+      margin-bottom: 0.75rem;
+    }
+
+    .dialog-actions {
+      margin-top: 0.75rem;
+    }
+  }
+}
+
+:host ::ng-deep .p-datepicker {
+  z-index: 1005 !important;
+}
+
+::ng-deep .p-datepicker {
+  z-index: 1005 !important;
+}
