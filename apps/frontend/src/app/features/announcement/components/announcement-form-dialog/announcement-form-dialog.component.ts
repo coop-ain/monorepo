@@ -32,10 +32,10 @@ import { IAnnouncement, IAnnouncementWithRelations, IGame } from '@shared/src';
     PrimeTemplate,
     Tag,
   ],
-  templateUrl: './create-announcement-dialog.html',
-  styleUrl: './create-announcement-dialog.scss',
+  templateUrl: './announcement-form-dialog.component.html',
+  styleUrl: './announcement-form-dialog.component.scss',
 })
-export class CreateAnnouncementDialog {
+export class AnnouncementFormDialogComponent {
   public game = input.required<IGame>();
   public visible = model<boolean>(true);
   public editMode = input<boolean>(false);

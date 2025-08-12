@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CreateAnnouncementDialog } from './create-announcement-dialog';
+import { AnnouncementFormDialogComponent } from './announcement-form-dialog.component';
 import { provideHttpClient } from '@angular/common/http';
 import { MessageService } from 'primeng/api';
 import { TranslateModule } from '@ngx-translate/core';
@@ -7,8 +7,8 @@ import { IGame } from '@shared/src';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 describe('CreateAnnouncementDialog', () => {
-  let component: CreateAnnouncementDialog;
-  let fixture: ComponentFixture<CreateAnnouncementDialog>;
+  let component: AnnouncementFormDialogComponent;
+  let fixture: ComponentFixture<AnnouncementFormDialogComponent>;
 
   const mockGame: IGame = {
     id: 'test-game-id',
@@ -18,11 +18,11 @@ describe('CreateAnnouncementDialog', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CreateAnnouncementDialog, TranslateModule.forRoot()],
+      imports: [AnnouncementFormDialogComponent, TranslateModule.forRoot()],
       providers: [provideHttpClient(), MessageService, provideNoopAnimations()],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(CreateAnnouncementDialog);
+    fixture = TestBed.createComponent(AnnouncementFormDialogComponent);
     fixture.componentRef.setInput('game', mockGame);
     component = fixture.componentInstance;
     fixture.detectChanges();

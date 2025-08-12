@@ -8,7 +8,7 @@ import { map } from 'rxjs';
 import { LibraryActionButton } from '../../../users/components/library-action-button/library-action-button';
 import { UtilsService } from '../../../../core/services/utils.service';
 import { Button } from 'primeng/button';
-import { CreateAnnouncementDialog } from '../../../announcement/components/create-announcement/create-announcement-dialog';
+import { AnnouncementFormDialogComponent } from '../../../announcement/components/announcement-form-dialog/announcement-form-dialog.component';
 import { GameAnnouncementList } from '../../../announcement/components/game-announcement-list/game-announcement-list';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthStore } from '../../../authentication/stores/auth.store';
@@ -24,7 +24,7 @@ import { IAnnouncement, IAnnouncementFilters, IAnnouncementWithRelations } from 
     NgOptimizedImage,
     LibraryActionButton,
     Button,
-    CreateAnnouncementDialog,
+    AnnouncementFormDialogComponent,
     GameAnnouncementList,
     TranslatePipe,
     AnnouncementFilters,
