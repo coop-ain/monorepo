@@ -97,6 +97,11 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       case 'ANNOUNCEMENT_PAST_DATE':
       case 'ANNOUNCEMENT_INVALID_STATUS_TRANSITION':
       case 'ANNOUNCEMENT_INVALID_STATUS':
+      case 'ANNOUNCEMENT_INVALID_SESSION_DATE_FORMAT':
+      case 'ANNOUNCEMENT_SESSION_DATE_TOO_FAR':
+      case 'ANNOUNCEMENT_NOT_MANUAL_STATUS':
+      case 'ANNOUNCEMENT_CANNOT_REDUCE_PLAYER_COUNT':
+      case 'ANNOUNCEMENT_INVALID_ID':
         return HttpStatus.BAD_REQUEST;
 
       case 'INVALID_TOKEN':
@@ -109,6 +114,13 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
       case 'ACCOUNT_DISABLED':
       case 'FORBIDDEN_ACTION':
+      case 'ANNOUNCEMENT_NOT_OWNER':
+      case 'ANNOUNCEMENT_CANNOT_LEAVE_SELF':
+      case 'ANNOUNCEMENT_NOT_PARTICIPANT':
+      case 'ANNOUNCEMENT_CANNOT_LEAVE_CLOSED':
+      case 'ANNOUNCEMENT_CANNOT_LEAVE_CANCELLED':
+      case 'ANNOUNCEMENT_CANNOT_EDIT_CLOSED':
+      case 'ANNOUNCEMENT_CANNOT_EDIT_CANCELLED':
         return HttpStatus.FORBIDDEN;
 
       case 'ANNOUNCEMENT_EXISTING_ACTIVE_ANNOUNCEMENT':

@@ -1,4 +1,4 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Games } from './games';
 import { TranslateModule } from '@ngx-translate/core';
 import { IGameLight } from '@shared/src';
@@ -58,8 +58,9 @@ describe('Games Component - Unit Tests', () => {
 
     mockGameStore = {
       itemsPerPage: 50,
-      search: jest.fn(),
+      search: jest.fn().mockResolvedValue(true),
       searchResource: createMockSearchResource([]),
+      initSearch: { set: jest.fn() }, // <-- ajout
     };
 
     await TestBed.configureTestingModule({
@@ -166,36 +167,6 @@ describe('Games Component - Unit Tests', () => {
       component.onSearch();
       expect(spy).toHaveBeenCalled();
     });
-
-    it('should trigger searchSubject on onSearchInput', fakeAsync(() => {
-      const spy = jest.spyOn(component as any, 'resetAndSearch');
-      component['searchInput'].set('test');
-
-      component.onSearchInput();
-
-      expect(spy).not.toHaveBeenCalled();
-
-      tick(300);
-      expect(spy).toHaveBeenCalled();
-    }));
-
-    it('should call resetAndSearch when input is empty in onTrackSearchInput', () => {
-      const spy = jest.spyOn(component as any, 'resetAndSearch');
-      component['searchInput'].set('   ');
-
-      component.onTrackSearchInput();
-
-      expect(spy).toHaveBeenCalled();
-    });
-
-    it('should not call resetAndSearch when input has content in onTrackSearchInput', () => {
-      const spy = jest.spyOn(component as any, 'resetAndSearch');
-      component['searchInput'].set('test');
-
-      component.onTrackSearchInput();
-
-      expect(spy).not.toHaveBeenCalled();
-    });
   });
 
   describe('Game Loading Logic', () => {
@@ -232,11 +203,11 @@ describe('Games Component - Unit Tests', () => {
       expect(component['isInitialLoad']).toBe(true);
     });
 
-    it('should call all necessary methods in resetAndSearch', () => {
+    it('should call all necessary methods in resetAndSearch', async () => {
       const batchResetSpy = jest.spyOn(component as any, 'batchStateReset');
       component['searchInput'].set('test query');
 
-      (component as any).resetAndSearch();
+      await (component as any).resetAndSearch();
 
       expect(batchResetSpy).toHaveBeenCalled();
       expect(mockUtilsService.scrollToTop).toHaveBeenCalled();

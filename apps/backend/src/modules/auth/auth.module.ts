@@ -9,13 +9,15 @@ import { JwtStrategy } from './infrastructure/strategies/jwt.strategy';
 import { JwtTokenService } from './infrastructure/services/jwt-token.service';
 import { UserModule } from '../user/user.module';
 import { AuthController } from './infrastructure/http/controllers/auth.controller';
+import { E2EAuthController } from './infrastructure/http/controllers/auth.controller.e2e';
 import { RedisModule } from '../../shared/infrastructure/database/redis/redis.module';
 import { AUTH_SERVICE } from './domain/ports/auth.service.interface';
 import { AuthCache } from './infrastructure/persistance/redis/repositories/auth.cache';
 
 @Module({
   imports: [PassportModule, JwtModule.register({}), UserModule, RedisModule],
-  controllers: [AuthController],
+  controllers:
+    process.env.NODE_ENV === 'test' ? [AuthController, E2EAuthController] : [AuthController],
   providers: [
     {
       provide: AUTH_SERVICE,

@@ -71,14 +71,15 @@ export class GameStore {
     });
   }
 
-  public search(query: string, limit = 20, offset = 0): void {
+  public async search(query: string, limit = 20, offset = 0): Promise<boolean> {
     query = query.trim();
     if (
       query === this.previousSearchParams.search &&
       limit === this.previousSearchParams.limit &&
       offset === this.previousSearchParams.offset
     ) {
-      return;
+      console.log('No need to search, same query and params');
+      return false;
     } else if (query !== this.previousSearchParams.search) {
       offset = 0;
     }
@@ -92,6 +93,7 @@ export class GameStore {
       limit: limit,
       offset: offset,
     };
+    return true;
   }
 
   public loadGame(id: string): void {

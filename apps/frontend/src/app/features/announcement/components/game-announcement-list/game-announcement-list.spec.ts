@@ -1,5 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GameAnnouncementList } from './game-announcement-list';
+import { provideHttpClient } from '@angular/common/http';
+import { MessageService } from 'primeng/api';
+import { TranslateModule } from '@ngx-translate/core';
 
 describe('GameAnnouncementList', () => {
   let component: GameAnnouncementList;
@@ -7,7 +10,8 @@ describe('GameAnnouncementList', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [GameAnnouncementList],
+      imports: [GameAnnouncementList, TranslateModule.forRoot()],
+      providers: [provideHttpClient(), MessageService],
     }).compileComponents();
 
     fixture = TestBed.createComponent(GameAnnouncementList);

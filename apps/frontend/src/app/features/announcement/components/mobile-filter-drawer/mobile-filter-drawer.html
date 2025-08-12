@@ -2,7 +2,8 @@
   class="filter-overlay"
   [class.overlay-visible]="visible()"
   (click)="onBackdropClick($event)"
-  (keydown.escape)="onBackdropClick($event)">
+  (keydown.escape)="onBackdropClick($event)"
+  aria-hidden="true">
   <aside class="filter-sidebar" [class.filter-sidebar-visible]="visible()">
     <div class="sidebar-content">
       <div class="header-section">

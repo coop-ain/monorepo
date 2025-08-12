@@ -55,6 +55,9 @@ export class Announcement {
     hasOtherAnnouncement: boolean
   ): ICreateAnnouncementData {
     if (hasOtherAnnouncement) throw AnnouncementException.existingActiveAnnouncement();
+
+    this.validateSessionDate(data.sessionDate);
+
     this.validateTitle(data.title);
 
     if (!data.tags?.length) throw AnnouncementException.emptyTags();
@@ -62,9 +65,6 @@ export class Announcement {
     this.validateDescription(data.description);
 
     this.validateNbWantedPlayers(data.nbWantedPlayers, 0);
-
-    if (data.sessionDate <= Math.floor(Date.now() / 1000))
-      throw AnnouncementException.pastSessionDate();
 
     return {
       ...data,
@@ -92,7 +92,24 @@ export class Announcement {
     if (nbWantedPlayers > this.MAX_PLAYERS)
       throw AnnouncementException.tooManyPlayers(this.MAX_PLAYERS);
     if (nbWantedPlayers < nbCurrentParticipants)
-      throw Error('You cannot reduce the number of players');
+      throw AnnouncementException.cannotReducePlayerCount();
+  }
+
+  private static validateSessionDate(sessionDate: number): void {
+    const now = Math.floor(Date.now() / 1000);
+    const oneYearFromNow = now + 365 * 24 * 60 * 60;
+
+    if (!Number.isInteger(sessionDate)) {
+      throw AnnouncementException.invalidSessionDateFormat();
+    }
+
+    if (sessionDate <= now) {
+      throw AnnouncementException.pastSessionDate();
+    }
+
+    if (sessionDate > oneYearFromNow) {
+      throw AnnouncementException.sessionDateTooFar();
+    }
   }
 
   private static validateTitle(title: string): void {
@@ -127,7 +144,7 @@ export class Announcement {
   }
 
   validateCanBeCancelled(callerId: string): boolean {
-    if (callerId !== this.userId) throw new Error('You are not the owner of this announcement');
+    if (callerId !== this.userId) throw AnnouncementException.notOwner();
     if (this.status === AnnouncementStatus.CLOSED) return false;
     return true;
   }
@@ -160,11 +177,15 @@ export class Announcement {
     }
 
     if (updateData.sessionDate !== undefined) {
-      if (updateData.sessionDate <= Date.now() / 1000)
-        throw AnnouncementException.pastSessionDate();
+      Announcement.validateSessionDate(updateData.sessionDate);
     }
 
     if (updateData.status !== undefined && updateData.status !== this.status) {
+      if (
+        updateData.status === AnnouncementStatus.FULL ||
+        this.status === AnnouncementStatus.CLOSED
+      )
+        throw AnnouncementException.notManualStatus(updateData.status);
       if (
         !Announcement.canChangeTo(
           updateData.status as AnnouncementStatus,
@@ -186,11 +207,10 @@ export class Announcement {
   }
 
   validateCanLeave(userId: string): void {
-    if (userId === this.userId) throw new Error('You cannot leave your own announcement');
-    if (!this.participantIds.includes(userId))
-      throw new Error('You are not a participant of this announcement');
-    if (this.isClosed()) throw new Error('You cannot leave a closed announcement');
-    if (this.isCancelled()) throw new Error('You cannot leave a cancelled announcement');
+    if (userId === this.userId) throw AnnouncementException.cannotLeaveSelfAnnouncement();
+    if (!this.participantIds.includes(userId)) throw AnnouncementException.notParticipant();
+    if (this.isClosed()) throw AnnouncementException.cannotLeaveClosedAnnouncement();
+    if (this.isCancelled()) throw AnnouncementException.cannotLeaveCancelledAnnouncement();
   }
 
   canLeave(userId: string): boolean {
@@ -203,14 +223,14 @@ export class Announcement {
 
   validateCanEdit(userId: string, newStatus?: AnnouncementStatus): boolean {
     if (userId !== this.userId) {
-      throw new Error('You are not the owner of this announcement');
+      throw AnnouncementException.notOwner();
     }
     if (this.isClosed()) {
-      throw new Error('You cannot edit a closed announcement');
+      throw AnnouncementException.cannotEditClosedAnnouncement();
     }
     if (this.isCancelled()) {
       if (newStatus === undefined || newStatus !== AnnouncementStatus.OPEN)
-        throw new Error('You cannot edit a cancelled announcement');
+        throw AnnouncementException.cannotEditCancelledAnnouncement();
     }
     return true;
   }

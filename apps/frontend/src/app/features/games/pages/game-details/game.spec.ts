@@ -3,6 +3,7 @@ import { Game } from './game';
 import { RouterModule } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { TranslateModule } from '@ngx-translate/core';
+import { MessageService } from 'primeng/api';
 
 describe('Game', () => {
   let component: Game;
@@ -11,7 +12,7 @@ describe('Game', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Game, RouterModule.forRoot([]), TranslateModule.forRoot()],
-      providers: [provideHttpClient()],
+      providers: [provideHttpClient(), MessageService],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Game);

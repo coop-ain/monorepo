@@ -33,6 +33,7 @@ export default {
     '!<rootDir>/src/**/*.decorator.ts',
     '!<rootDir>/src/**/*.exception.ts',
     '!<rootDir>/src/**/*.exceptions.ts',
+    '!<rootDir>/src/**/*.e2e.ts',
   ],
   moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1',

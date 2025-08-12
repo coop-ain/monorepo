@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnouncementFilters } from './announcement-filters';
+import { MessageService } from 'primeng/api';
+import { TranslateModule } from '@ngx-translate/core';
 
 describe('AnnouncementFilters', () => {
   let component: AnnouncementFilters;
@@ -7,7 +9,8 @@ describe('AnnouncementFilters', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AnnouncementFilters],
+      imports: [AnnouncementFilters, TranslateModule.forRoot()],
+      providers: [MessageService],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AnnouncementFilters);

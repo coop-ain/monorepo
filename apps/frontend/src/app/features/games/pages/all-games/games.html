@@ -9,18 +9,18 @@
         <p-inputicon class="pi pi-search" />
       }
       <input
+        data-testid="game-search-input"
         [disabled]="isLoading()"
         pInputText
         id="on_label"
         [(ngModel)]="searchInput"
         autocomplete="off"
-        (keydown.enter)="onSearch()"
-        (keyup)="onTrackSearchInput()" />
+        (keydown.enter)="onSearch()" />
     </p-iconfield>
     <label for="on_label">{{ 'gameList.searchPlaceholder' | translate }}</label>
   </p-floatlabel>
 
-  <div class="game-list">
+  <div class="game-list" data-testid="game-list">
     @for (game of allGames(); track game.igdbId) {
       <app-game-card [game]="game" [loading]="isLoading()" />
     }
@@ -39,7 +39,7 @@
       </div>
     }
     @if (allGames().length === 0 && !isLoading()) {
-      <div class="no-results">
+      <div class="no-results" data-testid="no-game-results">
         <p>{{ 'gameList.noResults' | translate }}</p>
       </div>
     }

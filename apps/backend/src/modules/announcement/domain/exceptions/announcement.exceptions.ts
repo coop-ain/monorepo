@@ -28,6 +28,14 @@ export class AnnouncementException extends DomainException {
     );
   }
 
+  static notManualStatus(status: string): AnnouncementException {
+    return new AnnouncementException(
+      `You cannot update to ${status} status manually`,
+      'ANNOUNCEMENT_NOT_MANUAL_STATUS',
+      { status }
+    );
+  }
+
   static duplicateParticipant(userId: string): AnnouncementException {
     return new AnnouncementException(
       `User ${userId} is already a participant`,
@@ -120,5 +128,82 @@ export class AnnouncementException extends DomainException {
 
   static emptyTitle(): AnnouncementException {
     return new AnnouncementException('Title must not be empty', 'ANNOUNCEMENT_TITLE_EMPTY');
+  }
+
+  static invalidSessionDateFormat(): AnnouncementException {
+    return new AnnouncementException(
+      'Session date must be a valid Unix timestamp',
+      'ANNOUNCEMENT_INVALID_SESSION_DATE_FORMAT'
+    );
+  }
+
+  static sessionDateTooFar(): AnnouncementException {
+    return new AnnouncementException(
+      'Session date cannot be more than 1 year in the future',
+      'ANNOUNCEMENT_SESSION_DATE_TOO_FAR'
+    );
+  }
+
+  static invalidId(): AnnouncementException {
+    return new AnnouncementException(
+      'ID cannot be empty or contain only whitespace',
+      'ANNOUNCEMENT_INVALID_ID'
+    );
+  }
+
+  static cannotReducePlayerCount(): AnnouncementException {
+    return new AnnouncementException(
+      'You cannot reduce the number of players',
+      'ANNOUNCEMENT_CANNOT_REDUCE_PLAYER_COUNT'
+    );
+  }
+
+  static notOwner(): AnnouncementException {
+    return new AnnouncementException(
+      'You are not the owner of this announcement',
+      'ANNOUNCEMENT_NOT_OWNER'
+    );
+  }
+
+  static cannotLeaveSelfAnnouncement(): AnnouncementException {
+    return new AnnouncementException(
+      'You cannot leave your own announcement',
+      'ANNOUNCEMENT_CANNOT_LEAVE_SELF'
+    );
+  }
+
+  static notParticipant(): AnnouncementException {
+    return new AnnouncementException(
+      'You are not a participant of this announcement',
+      'ANNOUNCEMENT_NOT_PARTICIPANT'
+    );
+  }
+
+  static cannotLeaveClosedAnnouncement(): AnnouncementException {
+    return new AnnouncementException(
+      'You cannot leave a closed announcement',
+      'ANNOUNCEMENT_CANNOT_LEAVE_CLOSED'
+    );
+  }
+
+  static cannotLeaveCancelledAnnouncement(): AnnouncementException {
+    return new AnnouncementException(
+      'You cannot leave a cancelled announcement',
+      'ANNOUNCEMENT_CANNOT_LEAVE_CANCELLED'
+    );
+  }
+
+  static cannotEditClosedAnnouncement(): AnnouncementException {
+    return new AnnouncementException(
+      'You cannot edit a closed announcement',
+      'ANNOUNCEMENT_CANNOT_EDIT_CLOSED'
+    );
+  }
+
+  static cannotEditCancelledAnnouncement(): AnnouncementException {
+    return new AnnouncementException(
+      'You cannot edit a cancelled announcement',
+      'ANNOUNCEMENT_CANNOT_EDIT_CANCELLED'
+    );
   }
 }

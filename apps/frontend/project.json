@@ -59,6 +59,17 @@
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true
+        },
+        "test": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true,
+          "fileReplacements": [
+            {
+              "replace": "apps/frontend/src/environments/environment.ts",
+              "with": "apps/frontend/src/environments/environment.test.ts"
+            }
+          ]
         }
       },
       "defaultConfiguration": "production"

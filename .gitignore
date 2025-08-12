@@ -54,3 +54,9 @@ Thumbs.db
 
 # Prisma generated files
 **/generated/
+
+# E2E test generated files and reports
+apps/frontend-e2e/.features-gen/
+apps/frontend-e2e/test-results/
+apps/frontend-e2e/playwright-report/
+apps/frontend-e2e/playwright/.cache/

@@ -24,6 +24,7 @@ describe('LibraryActionButton', () => {
 
   const mockUtilsService = {
     translate: jest.fn((key: string) => key),
+    showUserConnectedOnlyToast: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -100,13 +101,7 @@ describe('LibraryActionButton', () => {
 
       expect(event.preventDefault).toHaveBeenCalled();
       expect(event.stopPropagation).toHaveBeenCalled();
-
-      expect(mockMessageService.add).toHaveBeenCalledWith({
-        severity: 'warn',
-        summary: 'dev.warn',
-        detail: 'auth.onlyForConnected',
-        life: 3000,
-      });
+      expect(mockUtilsService.showUserConnectedOnlyToast).toHaveBeenCalled();
       expect(component.isGameFavorite()).toBe(false);
     });
 

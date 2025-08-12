@@ -29,7 +29,6 @@ describe('GetMyProfileUseCase', () => {
   beforeEach(async () => {
     mockUserRepository = {
       findById: jest.fn(),
-      // autres méthodes si nécessaire (non utilisées ici)
     } as any;
 
     const moduleRef = await Test.createTestingModule({

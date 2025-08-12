@@ -31,7 +31,7 @@
         <app-discord-auth-button />
       } @else {
         <p-menu #menu [model]="profileItems" [popup]="true" class="custom-profile-menu" />
-        <button class="user-connected-infos" (click)="menu.toggle($event)">
+        <button class="user-connected-infos" data-testid="user-connected-info" (click)="menu.toggle($event)">
           <div class="relative h-16 w-16 avatar-container">
             <p-avatar [image]="this.authStore.user()?.avatarUrl" size="xlarge" shape="circle" />
             <img
@@ -41,7 +41,7 @@
               width="96"
               height="96" />
           </div>
-          <span class="username">{{ this.authStore.user()?.globalName }}</span>
+          <span class="username" data-testid="user-global-name">{{ this.authStore.user()?.globalName }}</span>
         </button>
       }
     </div>

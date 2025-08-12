@@ -12,8 +12,7 @@ import { CreateAnnouncementDto } from '../../../../../../src/modules/announcemen
 import { Announcement } from '../../../../../../src/modules/announcement/domain/entities/announcement.entity';
 import { CommonException } from '../../../../../../src/shared/domain/exceptions/common.exceptions';
 import { AnnouncementException } from '../../../../../../src/modules/announcement/domain/exceptions/announcement.exceptions';
-import { AnnouncementTag } from '@shared/src/lib/enums/AnnouncementTag.enum';
-import { AnnouncementStatus } from '@shared/src/lib/enums/AnnouncementStatus.enum';
+import { AnnouncementStatus, AnnouncementTag } from '../../../../../../../../shared/src';
 import { AnnouncementWithRelationsDto } from '../../../../../../src/modules/announcement/application/dto/announcement-with-relations.dto';
 
 describe('PostAnnouncementUseCase', () => {
@@ -70,6 +69,7 @@ describe('PostAnnouncementUseCase', () => {
       nbParticipants: 0,
       estimatedDuration: undefined,
       canJoin: true,
+      canLeave: false,
       canEdit: true,
       canCancel: true,
       isStartingSoon: false,

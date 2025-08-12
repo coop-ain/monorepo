@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Tag } from './tag';
+import { TranslateModule } from '@ngx-translate/core';
 
 describe('Tag', () => {
   let component: Tag;
@@ -7,7 +8,7 @@ describe('Tag', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Tag],
+      imports: [Tag, TranslateModule.forRoot()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Tag);
