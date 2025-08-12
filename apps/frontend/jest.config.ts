@@ -29,6 +29,7 @@ export default {
     '!<rootDir>/src/**/*.scss',
     '!<rootDir>/src/**/*.css',
     '!<rootDir>/src/**/*.init.ts',
+    '!<rootDir>/src/**/styles/**',
   ],
   transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$)'],
   testPathIgnorePatterns: ['<rootDir>/src/environments/'],
