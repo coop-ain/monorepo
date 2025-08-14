@@ -142,6 +142,9 @@
         "success": "Votre annonce pour a été postée !"
       }
     },
+    "edit": {
+      "title": "Modification de l'annonce"
+    },
     "filters": {
       "title": "Filtres d'annonce",
       "sortBy": "Tri",

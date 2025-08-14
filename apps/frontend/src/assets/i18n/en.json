@@ -142,6 +142,9 @@
         "success": "You announcement has been created !"
       }
     },
+    "edit": {
+      "title": "Edit announcement"
+    },
     "filters": {
       "title": "Announcement Filters",
       "sortBy": "Sort",
