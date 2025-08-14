@@ -18,7 +18,7 @@ FROM node:18-alpine AS test
 
 WORKDIR /app
 
-RUN npm install -g pnpm
+RUN npm install -g pnpm tsx
 
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist/apps/backend ./dist/apps/backend
@@ -38,7 +38,7 @@ RUN echo '#!/bin/sh' > /app/start-test.sh && \
     echo 'echo "🔄 Running test migrations..."' >> /app/start-test.sh && \
     echo 'npx prisma migrate deploy --schema=apps/backend/src/shared/infrastructure/database/postgresql/prisma/schema.prisma || echo "Migrations may already be applied"' >> /app/start-test.sh && \
     echo 'echo "🌱 Seeding test data..."' >> /app/start-test.sh && \
-    echo 'npx prisma db seed --schema=apps/backend/src/shared/infrastructure/database/postgresql/prisma/schema.prisma || echo "Seed completed or skipped"' >> /app/start-test.sh && \
+    echo 'cd /app && npx tsx apps/backend/src/shared/infrastructure/database/postgresql/prisma/seed-test.ts || echo "Seed completed or skipped"' >> /app/start-test.sh && \
     echo 'echo "🚀 Starting test server on port 3333..."' >> /app/start-test.sh && \
     echo 'exec node dist/apps/backend/main.js' >> /app/start-test.sh && \
     chmod +x /app/start-test.sh

@@ -15,7 +15,7 @@
           <div class="actions">
             <app-library-action-button [game]="game()" [showText]="true" />
           </div>
-          <h1>{{ game()?.name }}</h1>
+          <h1 data-testid="game-title">{{ game()?.name }}</h1>
           @if (game()?.alternativeNames) {
             <span class="alternative-name">{{ game()?.alternativeNames }}</span>
           }
@@ -34,6 +34,7 @@
         [raised]="true"
         icon="pi pi-plus"
         class="create-announcement-btn"
+        data-testid="create-announcement-btn"
         (click)="openCreateAnnouncementDialog()"
         (keydown.enter)="openCreateAnnouncementDialog()" />
       <app-create-announcement-dialog
