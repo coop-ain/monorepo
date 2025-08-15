@@ -3,18 +3,13 @@ import { expect } from '@playwright/test';
 
 const { Given, When, Then } = createBdd();
 
-// Utilise les steps déjà définis dans auth-steps.ts
+// Steps spécifiques à la création d'annonce Minecraft
 
-// Actions de recherche
+// Actions de recherche spécifiques aux jeux (réutilise les data-testid spécifiques aux jeux)
 When('je recherche {string}', async ({ page }, searchTerm: string) => {
   const searchInput = page.getByTestId('game-search-input');
   await searchInput.fill(searchTerm);
   await searchInput.press('Enter');
-});
-
-When('j\'attends que les résultats se chargent', async ({ page }) => {
-  await page.waitForTimeout(2000);
-  await page.waitForLoadState('networkidle');
 });
 
 // Vérifications de recherche
