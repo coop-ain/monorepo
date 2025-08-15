@@ -12,4 +12,4 @@ Fonctionnalité: Authentification utilisateur - Déconnexion
     Et je clique sur "Déconnexion"
     Alors le bouton de connexion Discord réapparaît
     Et mes informations de profil disparaissent
-    Et je vois un message de validation de ma déconnexion
+    Et je devrais voir un message de succès

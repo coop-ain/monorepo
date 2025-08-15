@@ -139,7 +139,7 @@
         "submit": "Valider"
       },
       "toast": {
-        "success": "Votre annonce pour a été postée !"
+        "success": "Votre annonce a été postée !"
       }
     },
     "edit": {

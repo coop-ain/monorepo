@@ -1,5 +1,5 @@
 @if (announcements().data.length > 0) {
-  <div class="announcement-list">
+  <div class="announcement-list" data-testid="announcement-list">
     @for (announcement of announcements().data; track announcement.id) {
       <app-announcement-card [announcement]="announcement" />
     }

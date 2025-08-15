@@ -25,7 +25,7 @@ Then('mes informations de profil disparaissent', async ({ page }) => {
   await expect(page.getByTestId('user-connected-info')).toBeHidden();
 });
 
-Then('je vois un message de validation de ma déconnexion', async ({ page }) => {
+Then('je devrais voir un message de succès', async ({ page }) => {
   const successToast = page.locator('.p-toast-message-success');
   await expect(successToast).toBeVisible({ timeout: 5000 });
 });
