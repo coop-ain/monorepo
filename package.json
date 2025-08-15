@@ -68,7 +68,7 @@
     "@primeuix/themes": "^1.2.3",
     "@prisma/client": "^6.12.0",
     "@sentry/angular": "^9.43.0",
-    "@sentry/core": "^9.43.0",
+    "@sentry/core": "^10.5.0",
     "@sentry/nestjs": "^9.43.0",
     "@sentry/types": "^9.43.0",
     "axios": "^1.6.0",
