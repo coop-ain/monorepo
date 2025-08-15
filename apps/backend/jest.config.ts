@@ -35,6 +35,7 @@ export default {
     '!<rootDir>/src/**/*.exceptions.ts',
     '!<rootDir>/src/**/*.e2e.ts',
     '!<rootDir>/src/**/auth/infrastructure/guards/*.guard.ts',
+    '!<rootDir>/src/**/prisma/**.ts',
   ],
   moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1',
