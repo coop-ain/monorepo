@@ -2,7 +2,7 @@
   <div
     class="flex flex-col w-full aspect-[3/4] rounded-xl overflow-hidden relative bg-surface-200 p-shadow-2"
     aria-label="gameCard.loadingLabel">
-    <p-skeleton width="100%" height="100%" styleClass="block" borderRadius="var(--game-card-border-radius)" />
+    <p-skeleton width="100%" height="100%" borderRadius="var(--game-card-border-radius)" />
 
     <div class="absolute top-3 right-3">
       <p-skeleton shape="circle" size="2.5rem" />
@@ -16,7 +16,7 @@
 } @else if (game) {
   <a
     class="game-card"
-    data-testid="game-card"
+    [attr.data-testid]="'game-card-' + game.igdbId"
     [attr.aria-label]="'gameCard.detailLabel' | translate: { name: game.name }"
     tabindex="0"
     (click)="utils.goToGameDetail(game.igdbId)"
@@ -34,9 +34,7 @@
     </div>
 
     <div class="game-card__content">
-      @if (!game.coverUrl) {
-        <h3>{{ game.name }}</h3>
-      }
+      <p>{{ game.name }}</p>
     </div>
   </a>
 }

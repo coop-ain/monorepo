@@ -37,6 +37,21 @@ npx playwright test --ui              # Mode interactif
 docker-compose -f docker-compose.test.yml down
 ```
 
+### Reconstruction des containers
+
+Si vous modifiez le code backend ou frontend, vous devez reconstruire les containers :
+
+```bash
+# Reconstruire le backend après modification
+docker-compose -f docker-compose.test.yml --env-file .env.test up backend-test -d --force-recreate --build
+
+# Reconstruire le frontend après modification  
+docker-compose -f docker-compose.test.yml --env-file .env.test up frontend-test -d --force-recreate --build
+
+# Reconstruire les deux
+docker-compose -f docker-compose.test.yml --env-file .env.test up backend-test frontend-test -d --force-recreate --build
+```
+
 ### Développement
 
 ```bash

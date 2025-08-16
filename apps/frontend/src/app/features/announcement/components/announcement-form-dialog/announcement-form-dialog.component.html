@@ -8,6 +8,7 @@
   [style]="{ width: '90vw', maxWidth: '500px' }"
   [header]="getDialogTitle() | translate"
   class="create-announcement-dialog"
+  data-testid="announcement-form-dialog"
   (onHide)="onCancel()"
   aria-labelledby="dialog-header"
   aria-describedby="dialog-description">
@@ -260,6 +261,7 @@
         [loading]="isSubmitting()"
         [disabled]="!isFormValid()"
         class="submit-btn"
+        data-testid="announcement-submit-btn"
         type="submit"
         [attr.aria-describedby]="!isFormValid() ? 'submit-disabled-hint' : 'submit-hint'" />
       @if (!isFormValid()) {

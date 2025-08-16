@@ -37,7 +37,7 @@ import { IAnnouncement, IAnnouncementWithRelations, IGame } from '@shared/src';
 })
 export class AnnouncementFormDialogComponent {
   public game = input.required<IGame>();
-  public visible = model<boolean>(true);
+  public visible = model<boolean>(false);
   public editMode = input<boolean>(false);
   public existingAnnouncement = input<IAnnouncement>();
   public isSubmitting = signal(false);

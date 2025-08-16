@@ -1,23 +1,24 @@
-Feature: Game Search
-  As a user
-  I want to search for games
-  So that I can find games I'm interested in
+# language: fr
+Fonctionnalité: Recherche de jeux
+  En tant qu'utilisateur
+  Je veux rechercher des jeux
+  Afin de trouver les jeux qui m'intéressent
 
-  Background:
-    Given I am on the home page
+  Contexte:
+    Soit je suis sur la page d'accueil
 
-  Scenario: Search for a popular game
-    When I search for "Cyberpunk 2077"
-    And I wait for search results to load
-    Then I should see game results
-    And the first game result should contain "Cyberpunk"
+  Scénario: Rechercher un jeu populaire
+    Quand je recherche des jeux avec "Cyberpunk 2077"
+    Et j'attends que les résultats se chargent
+    Alors je devrais voir des résultats de jeux
+    Et le premier résultat devrait contenir "Cyberpunk"
 
-  Scenario: Search for a game that doesn't exist
-    When I search for "NonExistentGameXYZ123"
-    And I wait for search results to load
-    Then I should see no game results
+  Scénario: Rechercher un jeu qui n'existe pas
+    Quand je recherche des jeux avec "NonExistentGameXYZ123"
+    Et j'attends que les résultats se chargent
+    Alors je ne devrais voir aucun résultat
 
-  Scenario: Empty search should show all games
-    When I clear the search field
-    And I wait for search results to load
-    Then I should see game results
+  Scénario: Une recherche vide devrait afficher tous les jeux
+    Quand je vide le champ de recherche
+    Et j'attends que les résultats se chargent
+    Alors je devrais voir tous les jeux de la première page

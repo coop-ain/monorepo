@@ -1,6 +1,6 @@
 <div class="user-library">
   <span class="title-section section-title">
-    <i class="pi pi-book text-white"></i>
+    <i class="pi pi-book text-white" aria-hidden="true"></i>
     {{ 'library.title' | translate }}
   </span>
 
@@ -10,15 +10,13 @@
     <div>
       @if (bookmarks().data && bookmarks().data.length > 0) {
         @for (bookmark of bookmarks().data; track bookmark.igdbId) {
-          <div
-            tabindex="0"
-            role="button"
+          <button
             [attr.aria-label]="'library.goToGameAria' | translate: { name: bookmark.name }"
             (click)="utils.goToGameDetail(bookmark.igdbId)"
             (keydown.enter)="utils.goToGameDetail(bookmark.igdbId)"
-            class="game-item flex items-center p-2 mb-1 rounded-lg cursor-pointer transition">
+            class="game-item flex items-center p-2 mb-1 rounded-lg cursor-pointer transition w-full">
             <span class="truncate">{{ bookmark.name }}</span>
-          </div>
+          </button>
         }
       } @else if (bookmarks().data && bookmarks().data.length === 0) {
         <div class="p-3 text-sm text-gray-400 italic">

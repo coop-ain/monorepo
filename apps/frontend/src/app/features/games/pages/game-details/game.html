@@ -3,19 +3,27 @@
     <!-- Game Header -->
     <div class="header">
       @if (game()?.artworkUrls?.length ?? 0 >= 1) {
-        <img [ngSrc]="(game()?.artworkUrls)![0] || '/placeholder.svg'" [alt]="game()?.name" fill priority />
+        <img
+          [ngSrc]="(game()?.artworkUrls)![0] || '/placeholder.svg'"
+          [alt]="'gameDetail.gameCoverAlt' | translate: { name: game()?.name }"
+          fill
+          priority />
       }
 
       <div class="gradient-overlay"></div>
       <div class="header-content">
         @if (game()?.coverUrl) {
-          <img [ngSrc]="game()?.coverUrl || '/placeholder.svg'" [alt]="game()?.name" width="150" height="200" />
+          <img
+            [ngSrc]="game()?.coverUrl || '/placeholder.svg'"
+            [alt]="'gameDetail.gameImgAlt' | translate: { name: game()?.name }"
+            width="150"
+            height="200" />
         }
         <div class="game-info">
           <div class="actions">
             <app-library-action-button [game]="game()" [showText]="true" />
           </div>
-          <h1>{{ game()?.name }}</h1>
+          <h1 data-testid="game-title">{{ game()?.name }}</h1>
           @if (game()?.alternativeNames) {
             <span class="alternative-name">{{ game()?.alternativeNames }}</span>
           }
@@ -34,6 +42,7 @@
         [raised]="true"
         icon="pi pi-plus"
         class="create-announcement-btn"
+        data-testid="create-announcement-btn"
         (click)="openCreateAnnouncementDialog()"
         (keydown.enter)="openCreateAnnouncementDialog()" />
       <app-create-announcement-dialog

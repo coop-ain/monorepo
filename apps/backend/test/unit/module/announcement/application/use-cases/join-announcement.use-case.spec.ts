@@ -198,7 +198,6 @@ describe('JoinAnnouncementUseCase', () => {
     it('should handle repository addParticipant errors', async () => {
       jest.spyOn(mockExistingAnnouncement, 'canAddParticipant').mockImplementation();
       mockRepository.findById.mockResolvedValue(mockExistingAnnouncement);
-
       const addError = new Error('Add participant failed');
       mockRepository.addParticipant.mockRejectedValue(addError);
 

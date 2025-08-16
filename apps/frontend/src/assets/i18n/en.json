@@ -38,6 +38,10 @@
     "loadingLabel": "Game card loading",
     "detailLabel": "See details of {{ name }}"
   },
+  "gameDetail": {
+    "gameImgAlt": "Image of game {{name}}",
+    "gameCoverAlt": "Cover image of game {{name}}"
+  },
   "footer": {
     "legalNotices": "Legal Notices",
     "privacy": "Privacy",
@@ -142,6 +146,9 @@
         "success": "You announcement has been created !"
       }
     },
+    "edit": {
+      "title": "Edit announcement"
+    },
     "filters": {
       "title": "Announcement Filters",
       "sortBy": "Sort",
@@ -237,6 +244,15 @@
         "detail": "Detailed view of announcement by {{username}} for {{game}}",
         "viewProfile": "View {{username}}'s profile"
       }
+    },
+    "list": {
+      "title": {
+        "zero": "No announcements found for the selected filters",
+        "one": "{{nbAnnouncements}} active announcement",
+        "several": "{{nbAnnouncements}} active announcements"
+      },
+      "loading": "Loading announcements...",
+      "noAnnouncements": "There are no announcements for this game yet"
     }
   },
   "common": {
