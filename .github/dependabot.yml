@@ -9,6 +9,8 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
+      time: "09:00"
+      timezone: "Europe/Paris"
     target-branch: "dependencies"
     reviewers:
       - "Siri-Progamming"
@@ -26,11 +28,112 @@ updates:
         patterns:
           - "@angular/*"
           - "@angular-*"
-      nestjs-ecosystem:
-        patterns:
-          - "@nestjs/*"
-      testing-libraries:
-        patterns:
-          - "@types/*"
-          - "jest*"
-          - "@cucumber/*"
+          - "@angular-devkit/*"
+          - "@angular-eslint/*"
+        update-types:
+          - "minor"
+          - "patch"
+
+        angular-major:
+          patterns:
+            - "@angular/*"
+            - "@angular-*"
+            - "@angular-devkit/*"
+          update-types:
+            - "major"
+
+        nestjs-ecosystem:
+          patterns:
+            - "@nestjs/*"
+          update-types:
+            - "minor"
+            - "patch"
+
+        nestjs-major:
+          patterns:
+            - "@nestjs/*"
+          update-types:
+            - "major"
+
+        testing-libraries:
+          patterns:
+            - "@types/*"
+            - "jest*"
+            - "@cucumber/*"
+            - "supertest*"
+          update-types:
+            - "minor"
+            - "patch"
+
+        nx-tools:
+          patterns:
+            - "@nx/*"
+            - "nx"
+            - "@nrwl/*"
+          update-types:
+            - "minor"
+            - "patch"
+
+        dev-tools:
+          patterns:
+            - "eslint*"
+            - "@eslint/*"
+            - "prettier*"
+            - "@prettier/*"
+            - "husky*"
+            - "@commitlint/*"
+            - "lint-staged*"
+            - "cross-env*"
+          update-types:
+            - "minor"
+            - "patch"
+
+        database-tools:
+          patterns:
+            - "@prisma/*"
+            - "prisma"
+            - "redis"
+          update-types:
+            - "minor"
+            - "patch"
+
+        ui-libraries:
+          patterns:
+            - "primeng*"
+            - "primeicons*"
+            - "@primeuix/*"
+            - "@ngx-translate/*"
+          update-types:
+            - "minor"
+            - "patch"
+
+        security-monitoring:
+          patterns:
+            - "@sentry/*"
+            - "helmet*"
+            - "passport*"
+          update-types:
+            - "minor"
+            - "patch"
+
+        utilities:
+          patterns:
+            - "axios*"
+            - "class-transformer*"
+            - "class-validator*"
+            - "cookie-parser*"
+            - "reflect-metadata*"
+            - "rxjs*"
+            - "tslib*"
+            - "zone.js*"
+          update-types:
+            - "minor"
+            - "patch"
+
+        ignore:
+          # Ignorer les versions de développement
+          - dependency-name: "*"
+            versions: [ "< 1.0" ]
+          # Ignorer Node.js majeure
+          - dependency-name: "node"
+            update-types: [ "version-update:semver-major" ]
