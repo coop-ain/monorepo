@@ -220,7 +220,7 @@ export class AnnouncementStore {
         tap((updatedAnnouncement: IAnnouncementWithRelations) => {
           this.searchGameAnnouncementResource.reload();
           this.announcementResource.set(updatedAnnouncement);
-          this.utils.showSuccessToast(this.utils.translate('announcement.update.success'));
+          this.utils.showSuccessToast(this.utils.translate('announcement.edit.toast.success'));
         }),
         catchError((error: HttpErrorResponse) => {
           console.error('Error updating announcement:', error);
