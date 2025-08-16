@@ -35,11 +35,6 @@ export class Sidebar {
   protected readonly utils = inject(UtilsService);
   public profileItems: MenuItem[] = [
     {
-      label: this.utils.translate('nav.userMenu.profile'),
-      icon: 'pi pi-fw pi-user',
-      routerLink: ['/profile'],
-    },
-    {
       label: this.utils.translate('nav.userMenu.logout'),
       icon: 'pi pi-sign-out',
       command: () => {

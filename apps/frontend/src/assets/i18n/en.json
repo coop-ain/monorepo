@@ -147,7 +147,10 @@
       }
     },
     "edit": {
-      "title": "Edit announcement"
+      "title": "Edit announcement",
+      "toast": {
+        "success": "Your announcement has been updated !"
+      }
     },
     "filters": {
       "title": "Announcement Filters",

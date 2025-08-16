@@ -147,7 +147,10 @@
       }
     },
     "edit": {
-      "title": "Modification de l'annonce"
+      "title": "Modification de l'annonce",
+      "toast": {
+        "success": "Votre annonce a été modifiée !"
+      }
     },
     "filters": {
       "title": "Filtres d'annonce",
