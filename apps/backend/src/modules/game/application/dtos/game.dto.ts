@@ -64,15 +64,15 @@ export class GameDto implements IGame {
       igdbId: game.igdbId,
       name: game.name,
       coverUrl: GameLightDto.optimizeCoverUrl(game.coverUrl),
-      score: this.percentScore(game.weightedScore),
+      score: this.roundScore(game.totalRating),
       alternativeNames: game.alternativeNames,
       artworkUrls: game.artworkUrls,
       isInUserLibrary,
     };
   }
 
-  private static percentScore(score: number | undefined | null): number | undefined {
+  private static roundScore(score: number | undefined | null): number | undefined {
     if (!score) return undefined;
-    return Math.round(score * 100);
+    return Math.round(score);
   }
 }

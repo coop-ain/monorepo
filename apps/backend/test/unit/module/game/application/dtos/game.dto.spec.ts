@@ -13,7 +13,7 @@ describe('GameDto', () => {
     'summary',
     1680000000,
     150,
-    0.92,
+    82.8807923035723,
     2000,
     0.91234,
     ['Witcher 3', 'TW3'],
@@ -33,21 +33,21 @@ describe('GameDto', () => {
         igdbId: baseGame.igdbId,
         name: baseGame.name,
         coverUrl: GameLightDto.optimizeCoverUrl(baseGame.coverUrl),
-        score: 91, // 0.91234 * 100, arrondi
+        score: 83,
         alternativeNames: baseGame.alternativeNames,
         artworkUrls: baseGame.artworkUrls,
         isInUserLibrary: true,
       });
     });
 
-    it('should round score correctly using percentScore()', () => {
-      const dto = GameDto.fromEntity({ ...baseGame, weightedScore: 0.876 }, false);
+    it('should round score correctly using roundScore()', () => {
+      const dto = GameDto.fromEntity({ ...baseGame, totalRating: 87.65588 }, false);
       expect(dto.score).toBe(88);
     });
 
-    it('should return undefined score if weightedScore is undefined or null', () => {
-      const dto1 = GameDto.fromEntity({ ...baseGame, weightedScore: undefined }, false);
-      const dto2 = GameDto.fromEntity({ ...baseGame, weightedScore: null as any }, false);
+    it('should return undefined score if totalRating is undefined or null', () => {
+      const dto1 = GameDto.fromEntity({ ...baseGame, totalRating: undefined }, false);
+      const dto2 = GameDto.fromEntity({ ...baseGame, totalRating: null as any }, false);
 
       expect(dto1.score).toBeUndefined();
       expect(dto2.score).toBeUndefined();
