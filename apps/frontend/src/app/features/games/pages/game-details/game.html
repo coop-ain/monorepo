@@ -3,13 +3,21 @@
     <!-- Game Header -->
     <div class="header">
       @if (game()?.artworkUrls?.length ?? 0 >= 1) {
-        <img [ngSrc]="(game()?.artworkUrls)![0] || '/placeholder.svg'" [alt]="game()?.name" fill priority />
+        <img
+          [ngSrc]="(game()?.artworkUrls)![0] || '/placeholder.svg'"
+          [alt]="'gameDetail.gameCoverAlt' | translate: { name: game()?.name }"
+          fill
+          priority />
       }
 
       <div class="gradient-overlay"></div>
       <div class="header-content">
         @if (game()?.coverUrl) {
-          <img [ngSrc]="game()?.coverUrl || '/placeholder.svg'" [alt]="game()?.name" width="150" height="200" />
+          <img
+            [ngSrc]="game()?.coverUrl || '/placeholder.svg'"
+            [alt]="'gameDetail.gameImgAlt' | translate: { name: game()?.name }"
+            width="150"
+            height="200" />
         }
         <div class="game-info">
           <div class="actions">

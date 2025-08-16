@@ -1,7 +1,32 @@
-@if (announcements().data.length > 0) {
-  <div class="announcement-list" data-testid="announcement-list">
-    @for (announcement of announcements().data; track announcement.id) {
-      <app-announcement-card [announcement]="announcement" />
-    }
+<output aria-live="polite" aria-atomic="true" class="sr-only" id="status-announcer">
+  {{ getStatusTextI18nKey() | translate: { nbAnnouncements: announcements().data.length } }}
+</output>
+@if (isLoading()) {
+  <div class="spinner-page">
+    <p-progress-spinner
+      strokeWidth="4"
+      fill="transparent"
+      animationDuration="1.5s"
+      aria-label="Loading"
+      [attr.aria-label]="'announcement.list.loading' | translate"
+      [style]="{ width: '50px', height: '50px' }" />
+    <span>{{ 'announcement.list.loading' | translate }}</span>
   </div>
+} @else if (announcements().data.length > 0 || (announcements().data.length === 0 && areAnnouncementsFiltered())) {
+  <section class="flex flex-col gap-4" aria-labelledby="announcements-heading">
+    <h2 id="announcements-heading" class="justify-center text-center">
+      {{ titleTranslationKey() | translate: { nbAnnouncements: announcements().data.length } }}
+    </h2>
+    <ul class="announcement-list" data-testid="announcement-list">
+      @for (announcement of announcements().data; track announcement.id) {
+        <li>
+          <app-announcement-card [announcement]="announcement" />
+        </li>
+      }
+    </ul>
+  </section>
+} @else {
+  <h2 class="justify-center text-center">
+    {{ 'announcement.list.noAnnouncements' | translate }}
+  </h2>
 }

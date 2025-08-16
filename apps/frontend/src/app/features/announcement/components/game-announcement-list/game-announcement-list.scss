@@ -5,8 +5,18 @@
   padding-bottom: 2rem;
 }
 
-@media (min-width: 2401px) {
+.spinner-page {
+  @apply flex flex-col justify-center items-center;
+}
+
+@media (min-width: 1920px) {
   .announcement-list {
     grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (min-width: 1130px) and (max-width: 1919px) {
+  .announcement-list {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
