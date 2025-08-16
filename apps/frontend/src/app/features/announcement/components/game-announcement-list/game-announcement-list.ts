@@ -34,14 +34,14 @@ export class GameAnnouncementList implements OnChanges {
     }
   }
   public titleTranslationKey(): string {
-    const nbAnnouncements = this.announcements().data.length;
+    const nbAnnouncements = this.announcements()?.data?.length ?? 0;
     if (nbAnnouncements === 0) return 'announcement.list.title.zero';
     if (nbAnnouncements === 1) return 'announcement.list.title.one';
     return 'announcement.list.title.several';
   }
 
   public getStatusTextI18nKey(): string {
-    const nbAnnouncements = this.announcements().data.length;
+    const nbAnnouncements = this.announcements()?.data?.length ?? 0;
     if (this.isLoading()) return 'announcement.list.loading';
     else if (nbAnnouncements > 0 || (nbAnnouncements === 0 && this.areAnnouncementsFiltered()))
       return this.titleTranslationKey();
