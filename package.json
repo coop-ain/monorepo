@@ -1,6 +1,6 @@
 {
   "name": "@coopain/source",
-  "version": "0.12.2",
+  "version": "0.12.3",
   "license": "MIT",
   "scripts": {
     "dev:frontend": "cross-env NODE_ENV=development nx serve frontend --configuration=development",
