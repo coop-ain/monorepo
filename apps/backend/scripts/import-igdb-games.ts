@@ -31,6 +31,9 @@ async function importGames(): Promise<void> {
   const igdb = app.get(IGDBService);
   const repo = app.get(PrismaGameRepository);
 
+  const rateLimit = parseInt(process.env.IGDB_RATE_LIMIT_PER_SECOND) || 4;
+  const delayMs = Math.ceil(1000 / Math.max(rateLimit / 2, 1)); // 1000ms / 2 = 500ms pour être sûr
+
   let offset = 0;
   let total = 0;
   let imported = 0;
@@ -53,7 +56,7 @@ async function importGames(): Promise<void> {
 
     offset += 500;
     console.log(`${imported}/${total} jeux importés (${Math.round((imported / total) * 100)}%)`);
-    await new Promise(r => setTimeout(r, 1000));
+    await new Promise(r => setTimeout(r, delayMs));
   } while (offset < total);
 
   console.log(`Import terminé! ${imported}/${total} jeux importés`);
