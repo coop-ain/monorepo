@@ -11,6 +11,7 @@ import { APP_FILTER } from '@nestjs/core';
 import { JwtCookieAuthGuard } from '../shared/infrastructure/http/guards/jwt-cookie-auth.guard';
 import { OptionalJwtCookieGuard } from '../shared/infrastructure/http/guards/optional-jwt-cookie.guard';
 import { AnnouncementModule } from '../modules/announcement/announcement.module';
+import { TasksModule } from '../modules/tasks/tasks.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { AnnouncementModule } from '../modules/announcement/announcement.module'
     UserModule,
     GameModule,
     AnnouncementModule,
+    TasksModule,
   ],
   controllers: [AppController],
   providers: [
