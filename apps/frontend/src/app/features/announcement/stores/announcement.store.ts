@@ -16,22 +16,10 @@ export interface CreateAnnouncementState {
 
 @Injectable({ providedIn: 'root' })
 export class AnnouncementStore {
-  public readonly createState = computed<CreateAnnouncementState>(() => ({
-    loading: this.createAnnouncementResource.isLoading(),
-    error: this.createAnnouncementResource.error(),
-    success:
-      this.createAnnouncementResource.hasValue() &&
-      this.createAnnouncementResource.value() !== null,
-  }));
-  public readonly isLoadingDetails = computed(() => this.announcementResource.isLoading());
-  public readonly announcementDetails = computed(() => this.announcementResource.value());
-  public readonly detailsError = computed(() => this.announcementResource.error());
   private readonly http = inject(HttpClient);
   private readonly utils = inject(UtilsService);
   private readonly apiUrl = `${env.apiUrl}/announcements`;
   private readonly itemsPerPage = 20;
-  private readonly _editAnnouncementSignal = signal<IAnnouncementWithRelations | null>(null);
-  public readonly editAnnouncementSignal = this._editAnnouncementSignal.asReadonly();
   public readonly initialSearchParams: IAnnouncementFilters = {
     limit: this.itemsPerPage,
     offset: 0,
@@ -41,6 +29,8 @@ export class AnnouncementStore {
     sortBy: 'sessionDate',
     sortDirection: 'asc',
   };
+  private readonly _editAnnouncementSignal = signal<IAnnouncementWithRelations | null>(null);
+  public readonly editAnnouncementSignal = this._editAnnouncementSignal.asReadonly();
   private previousSearchGameAnnouncementParams: IAnnouncementFilters & {
     gameId: string | undefined;
   } = {
@@ -108,6 +98,13 @@ export class AnnouncementStore {
       defaultValue: null,
     }
   );
+  public readonly createState = computed<CreateAnnouncementState>(() => ({
+    loading: this.createAnnouncementResource.isLoading(),
+    error: this.createAnnouncementResource.error(),
+    success:
+      this.createAnnouncementResource.hasValue() &&
+      this.createAnnouncementResource.value() !== null,
+  }));
   private readonly announcementId = signal<string | null>(null);
   public readonly announcementResource = httpResource<IAnnouncementWithRelations | null>(
     () => {
@@ -118,6 +115,9 @@ export class AnnouncementStore {
       defaultValue: null,
     }
   );
+  public readonly isLoadingDetails = computed(() => this.announcementResource.isLoading());
+  public readonly announcementDetails = computed(() => this.announcementResource.value());
+  public readonly detailsError = computed(() => this.announcementResource.error());
 
   public constructor() {
     effect(() => {

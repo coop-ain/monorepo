@@ -16,6 +16,7 @@ import { AnnouncementStore } from '../../stores/announcement.store';
 import { CreateAnnouncement } from '@shared/src/lib/interfaces/announcement/create-announcement.interface';
 import { IUpdateAnnouncementData } from '@shared/src/lib/domain/modules/announcement/update-announcement-data.interface';
 import { IAnnouncement, IAnnouncementWithRelations, IGame } from '@shared/src';
+import { AuthStore } from '../../../authentication/stores/auth.store';
 
 @Component({
   selector: 'app-create-announcement-dialog',
@@ -63,6 +64,7 @@ export class AnnouncementFormDialogComponent {
   protected readonly AnnouncementTag = AnnouncementTag;
   protected readonly Object = Object;
   private readonly announcementStore = inject(AnnouncementStore);
+  private readonly authStore = inject(AuthStore);
   private readonly fb = inject(FormBuilder);
   private readonly futureDateValidator = (control: AbstractControl) => {
     const value = control.value;
@@ -125,8 +127,15 @@ export class AnnouncementFormDialogComponent {
     effect(() => {
       const existing = this.existingAnnouncement();
       const isEdit = this.editMode();
-      if (existing && isEdit) {
+      const isVisible = this.visible();
+      if (existing && isEdit && isVisible) {
         this.populateFormForEdit(existing);
+      }
+    });
+
+    effect(() => {
+      if (!this.authStore.isAuthenticated() && this.visible()) {
+        this.visible.set(false);
       }
     });
   }
@@ -234,22 +243,15 @@ export class AnnouncementFormDialogComponent {
   }
 
   private resetForm(): void {
-    const isEdit = this.editMode();
-    const existing = this.existingAnnouncement();
-
-    if (isEdit && existing) {
-      this.populateFormForEdit(existing);
-    } else {
-      this.form.reset({
-        title: '',
-        description: '',
-        nbWantedPlayers: 1,
-        sessionTimestamp: null,
-        gameId: this.game().id,
-        estimatedDuration: null,
-        tags: [],
-      });
-    }
+    this.form.reset({
+      title: '',
+      description: '',
+      nbWantedPlayers: 1,
+      sessionTimestamp: null,
+      gameId: this.game().id,
+      estimatedDuration: null,
+      tags: [],
+    });
 
     this.isSubmitting.set(false);
   }

@@ -81,13 +81,14 @@ export class AuthController {
     return result.user;
   }
 
+  @Public()
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   @ApiResponse({ status: HttpStatus.OK, description: 'User logged out successfully' })
   @ApiOperation({ summary: 'Logout user and clear tokens' })
   async logout(
     @Req() request: Request,
-    @Res({ passthrough: true }) response: Response // ✅ passthrough permet de retourner JSON
+    @Res({ passthrough: true }) response: Response //passthrough permet de retourner JSON
   ): Promise<{ message: string }> {
     const refreshToken = request.cookies[AUTH_CONFIG.REFRESH_COOKIE_NAME];
     if (refreshToken) {
