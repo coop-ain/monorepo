@@ -107,7 +107,7 @@
     "@eslint/js": "^9.8.0",
     "@nestjs/schematics": "^11.0.0",
     "@nestjs/testing": "^11.0.0",
-    "@nx/angular": "^21.3.8",
+    "@nx/angular": "^21.4.0",
     "@nx/devkit": "21.3.8",
     "@nx/esbuild": "21.3.8",
     "@nx/eslint": "21.3.8",
