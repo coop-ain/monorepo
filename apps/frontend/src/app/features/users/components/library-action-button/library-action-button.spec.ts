@@ -199,6 +199,36 @@ describe('LibraryActionButton', () => {
     });
   });
 
+  describe('isGameInLibrary', () => {
+    it('returns false if user not connected', () => {
+      mockAuthStore.isAuthenticated.mockReturnValue(false);
+      component.game = { isInUserLibrary: true } as any;
+      component.isGameAddedToLibrary.set(true);
+      expect(component.isGameInLibrary()).toBe(false);
+    });
+
+    it('returns false if no game', () => {
+      mockAuthStore.isAuthenticated.mockReturnValue(true);
+      component.game = null;
+      component.isGameAddedToLibrary.set(true);
+      expect(component.isGameInLibrary()).toBe(false);
+    });
+
+    it('returns true if user connected and game in library', () => {
+      mockAuthStore.isAuthenticated.mockReturnValue(true);
+      component.game = { isInUserLibrary: true } as any;
+      component.isGameAddedToLibrary.set(true);
+      expect(component.isGameInLibrary()).toBe(true);
+    });
+
+    it('returns false if user connected but game not in library', () => {
+      mockAuthStore.isAuthenticated.mockReturnValue(true);
+      component.game = { isInUserLibrary: false } as any;
+      component.isGameAddedToLibrary.set(false);
+      expect(component.isGameInLibrary()).toBe(false);
+    });
+  });
+
   describe('getLabel and getAriaLabel', () => {
     it('returns remove label and aria if favorite', () => {
       mockAuthStore.isAuthenticated.mockReturnValue(true);
