@@ -137,49 +137,35 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
-  # 🎮 Notifications Discord
+  # 🎮 Notifications Slack
   notify:
     runs-on: ubuntu-latest
     needs: [ quality, type-check, test, sonar ]
     if: always()
     steps:
-      - name: Success
-        if: needs.quality.result == 'success' && needs.type-check.result == 'success' && needs.test.result == 'success' && needs.sonar.result == 'success'
-        uses: sarisia/actions-status-discord@v1
-        with:
-          webhook: ${{ secrets.DISCORD_WEBHOOK }}
-          status: success
-          title: "✅ COOPAIN : Pipeline réussie"
-          description: |
-            **Branche:** `${{ github.ref_name }}`
-            **Commit:** [`${{ github.sha }}`](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})
-            **Auteur:** ${{ github.actor }}
-
-            ✅ Quality: ${{ needs.quality.result }}
-            ✅ Type Check: ${{ needs.type-check.result }}
-            ✅ Test: ${{ needs.test.result }}
-            ✅ Sonar: ${{ needs.sonar.result }}
-          color: 0x00ff00
-          username: "Coopain CI"
-          avatar_url: "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png"
-
-      - name: Failure
-        if: needs.quality.result == 'failure' || needs.type-check.result == 'failure' || needs.test.result == 'failure' || needs.sonar.result == 'failure'
-        uses: sarisia/actions-status-discord@v1
-        with:
-          webhook: ${{ secrets.DISCORD_WEBHOOK }}
-          status: failure
-          title: "❌ COOPAIN : Pipeline a crash"
-          description: |
-            **Branche:** `${{ github.ref_name }}`
-            **Auteur:** ${{ github.actor }}
+      - name: Determine status
+        id: status
+        run: |
+          if [[ "${{ needs.quality.result }}" == "success" && "${{ needs.type-check.result }}" == "success" && "${{ needs.test.result }}" == "success" && "${{ needs.sonar.result }}" == "success" ]]; then
+            echo "color=good" >> $GITHUB_OUTPUT
+            echo "title=✅ COOPAIN : Pipeline réussie" >> $GITHUB_OUTPUT
+          else
+            echo "color=danger" >> $GITHUB_OUTPUT
+            echo "title=❌ COOPAIN : Pipeline a crash" >> $GITHUB_OUTPUT
+          fi
+      - name: Slack Notification
+        uses: rtCamp/action-slack-notify@v2
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
+          SLACK_USERNAME: "Coopain CI"
+          SLACK_CHANNEL: "#dev"
+          SLACK_COLOR: ${{ steps.status.outputs.color }}
+          SLACK_TITLE: ${{ steps.status.outputs.title }}
+          SLACK_MESSAGE: |
+            *Branche:* `${{ github.ref_name }}`
+            *Auteur:* ${{ github.actor }}
 
             Quality: ${{ needs.quality.result }}
             Type Check: ${{ needs.type-check.result }}
             Test: ${{ needs.test.result }}
             Sonar: ${{ needs.sonar.result }}
-
-            [📋 Voir les logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
-          color: 0xff0000
-          username: "Coopain CI"
-          avatar_url: "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png"
