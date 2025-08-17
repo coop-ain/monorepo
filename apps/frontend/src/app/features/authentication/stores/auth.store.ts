@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { env } from '../../../../environments/environment';
 import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http';
-import { catchError, EMPTY, finalize, firstValueFrom, map, of, tap } from 'rxjs';
+import { catchError, finalize, firstValueFrom, map, of, tap } from 'rxjs';
 import { IUser } from '@shared/src/lib/interfaces/user/user.interface';
 
 @Injectable({ providedIn: 'root' })
@@ -39,21 +39,21 @@ export class AuthStore {
   }
 
   public async handleUnauthorized(): Promise<void> {
-    this.attemptRefresh();
+    return this.attemptRefresh();
   }
 
-  private attemptRefresh(): void {
-    this.http
-      .post<IUser>(`${this.apiUrl}/refresh`, {})
-      .pipe(
+  private attemptRefresh(): Promise<void> {
+    return firstValueFrom(
+      this.http.post<IUser>(`${this.apiUrl}/refresh`, {}).pipe(
         tap(data => {
           this.userResource.set(data);
         }),
-        catchError(() => {
+        catchError(error => {
           this.userResource.set(null);
-          return EMPTY;
-        })
+          throw error;
+        }),
+        map(() => void 0)
       )
-      .subscribe();
+    );
   }
 }

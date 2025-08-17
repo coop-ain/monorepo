@@ -1,4 +1,4 @@
-import { Component, effect, inject, Input, OnChanges, signal, SimpleChanges } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Button } from 'primeng/button';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -14,72 +14,70 @@ import { UtilsService } from '../../../../core/services/utils.service';
   templateUrl: './library-action-button.html',
   styleUrl: './library-action-button.scss',
 })
-export class LibraryActionButton implements OnChanges {
-  @Input({ required: true }) public game: IGameLight | null = null;
-  @Input() public showText = false;
-  public isGameFavorite = signal(false);
+export class LibraryActionButton {
+  public readonly game = input.required<IGameLight | null>();
+  public readonly showText = input<boolean>(false);
+  public isGameAddedToLibrary = signal(false);
   protected readonly utils = inject(UtilsService);
   private readonly userStore = inject(UserStore);
   private readonly authStore = inject(AuthStore);
+  public isUserConnected = computed(() => this.authStore.isAuthenticated());
 
   public constructor() {
     effect(() => {
-      const isUserConnected = this.authStore.isAuthenticated();
-      if (!isUserConnected) {
-        this.isGameFavorite.set(false);
+      const currentGame = this.game();
+      if (!currentGame) {
+        this.isGameAddedToLibrary.set(false);
+        return;
       }
+      this.isGameAddedToLibrary.set(currentGame.isInUserLibrary ?? false);
     });
-  }
-
-  public ngOnChanges(changes: SimpleChanges): void {
-    const newGame = changes['game']?.currentValue as IGameLight | null;
-    this.isGameFavorite.set(!!newGame?.isInUserLibrary);
   }
 
   public onToggleFavorite(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
-    if (!this.game) return;
+    const currentGame = this.game();
+    if (!currentGame) return;
 
     if (!this.authStore.isAuthenticated()) {
       this.utils.showUserConnectedOnlyToast();
       return;
     }
 
-    if (!this.isGameFavorite()) {
-      this.isGameFavorite.set(true);
-      this.userStore.addGameToLibrary(this.game).then(isGameAdded => {
-        if (!isGameAdded) {
-          this.isGameFavorite.set(false);
-        }
+    if (!this.isGameInLibrary()) {
+      this.userStore.addGameToLibrary(currentGame).then(isGameAdded => {
+        this.isGameAddedToLibrary.set(isGameAdded);
       });
     } else {
-      this.isGameFavorite.set(false);
-      this.userStore.removeGameFromLibrary(this.game.id).then(isGameRemoved => {
-        if (!isGameRemoved) {
-          this.isGameFavorite.set(true);
-        }
+      this.userStore.removeGameFromLibrary(currentGame.id).then(isGameRemoved => {
+        this.isGameAddedToLibrary.set(!isGameRemoved);
       });
     }
   }
 
+  public isGameInLibrary(): boolean {
+    if (!this.isUserConnected() || !this.game()) return false;
+    return this.isGameAddedToLibrary();
+  }
+
   public getAddLibraryIcon(): string {
-    if (this.userStore.isAddGameLoading()) return 'pi pi-spin pi-spinner';
-    if (this.isGameFavorite()) {
+    if (this.userStore.isLibraryActionLoading()) return 'pi pi-spin pi-spinner';
+    if (this.isGameInLibrary()) {
       return 'pi pi-bookmark-fill';
     } else {
       return 'pi pi-bookmark';
     }
   }
   public getLabel(): string {
-    if (this.isGameFavorite()) {
+    if (this.isGameInLibrary()) {
       return 'library.remove.text';
     } else {
       return 'library.add.text';
     }
   }
   public getAriaLabel(): string {
-    if (this.isGameFavorite()) {
+    if (this.isGameInLibrary()) {
       return 'library.remove.aria';
     } else {
       return 'library.add.aria';

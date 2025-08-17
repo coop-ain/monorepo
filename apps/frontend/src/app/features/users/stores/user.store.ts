@@ -46,7 +46,10 @@ export class UserStore {
       defaultValue: undefined,
     }
   );
-  public readonly isAddGameLoading = computed(() => this.addGameToLibraryResource.isLoading());
+  public readonly isLibraryActionLoading = computed(
+    () =>
+      this.addGameToLibraryResource.isLoading() || this.removeGameFromLibraryResource.isLoading()
+  );
   /* REMOVE GAME FROM LIBRARY */
   private readonly gameIdToRemove = signal<string | null>(null);
   public readonly removeGameFromLibraryResource = httpResource<void>(
@@ -94,12 +97,11 @@ export class UserStore {
     }
   );
   public readonly isLibraryLoading = computed(() => this.libraryResource.isLoading());
-  public readonly isLibraryError = computed(() => this.libraryResource.error());
 
   public constructor() {
     effect(() => {
       const serverLibrary = this.libraryResource.value();
-      if (serverLibrary && serverLibrary.data.length > 0) {
+      if (serverLibrary && serverLibrary.data.length > 0 && this._library().data.length === 0) {
         this._library.set(serverLibrary);
       }
     });
