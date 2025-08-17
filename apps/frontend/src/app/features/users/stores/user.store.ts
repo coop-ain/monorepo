@@ -120,12 +120,12 @@ export class UserStore {
 
     try {
       await waitForRequestCompletion(() => this.addGameToLibraryResource);
-      return true;
     } catch (err) {
       console.error('Error adding game to library:', err);
       this._library.set(current);
       return false;
     }
+    return true;
   }
 
   public async removeGameFromLibrary(gameId: string): Promise<boolean> {

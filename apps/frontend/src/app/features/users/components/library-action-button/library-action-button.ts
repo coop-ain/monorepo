@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, Input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Button } from 'primeng/button';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -15,8 +15,8 @@ import { UtilsService } from '../../../../core/services/utils.service';
   styleUrl: './library-action-button.scss',
 })
 export class LibraryActionButton {
-  @Input({ required: true }) public game: IGameLight | null = null;
-  @Input() public showText = false;
+  public readonly game = input.required<IGameLight | null>();
+  public readonly showText = input<boolean>(false);
   public isGameAddedToLibrary = signal(false);
   protected readonly utils = inject(UtilsService);
   private readonly userStore = inject(UserStore);
@@ -25,15 +25,20 @@ export class LibraryActionButton {
 
   public constructor() {
     effect(() => {
-      if (!this.game) return;
-      this.isGameAddedToLibrary.set(this.game.isInUserLibrary ?? false);
+      const currentGame = this.game();
+      if (!currentGame) {
+        this.isGameAddedToLibrary.set(false);
+        return;
+      }
+      this.isGameAddedToLibrary.set(currentGame.isInUserLibrary ?? false);
     });
   }
 
   public onToggleFavorite(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
-    if (!this.game) return;
+    const currentGame = this.game();
+    if (!currentGame) return;
 
     if (!this.authStore.isAuthenticated()) {
       this.utils.showUserConnectedOnlyToast();
@@ -41,18 +46,18 @@ export class LibraryActionButton {
     }
 
     if (!this.isGameInLibrary()) {
-      this.userStore.addGameToLibrary(this.game).then(isGameAdded => {
+      this.userStore.addGameToLibrary(currentGame).then(isGameAdded => {
         this.isGameAddedToLibrary.set(isGameAdded);
       });
     } else {
-      this.userStore.removeGameFromLibrary(this.game.id).then(isGameRemoved => {
+      this.userStore.removeGameFromLibrary(currentGame.id).then(isGameRemoved => {
         this.isGameAddedToLibrary.set(!isGameRemoved);
       });
     }
   }
 
   public isGameInLibrary(): boolean {
-    if (!this.isUserConnected() || !this.game) return false;
+    if (!this.isUserConnected() || !this.game()) return false;
     return this.isGameAddedToLibrary();
   }
 
