@@ -24,6 +24,6 @@ import { AuthModule } from '../auth/auth.module';
     SearchGameUseCase,
     ShowGameDetailsUseCase,
   ],
-  exports: [GAME_REPOSITORY, GameCache],
+  exports: [GAME_REPOSITORY, GameCache, PrismaGameRepository],
 })
 export class GameModule {}
