@@ -46,6 +46,10 @@ describe('authInterceptor', () => {
     // simulate async flush delay
     await Promise.resolve();
 
+    // Expect the retry request after handleUnauthorized
+    const retryReq = httpMock.expectOne('/api/protected');
+    retryReq.flush('Success');
+
     expect(authStore.isRefreshProcessing.set).toHaveBeenCalledWith(true);
     expect(authStore.handleUnauthorized).toHaveBeenCalled();
     expect(authStore.isRefreshProcessing.set).toHaveBeenCalledWith(false);
