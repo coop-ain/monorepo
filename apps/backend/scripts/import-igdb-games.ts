@@ -11,10 +11,10 @@ import { AppModule } from '../src/app/app.module';
  * dans la base PostgreSQL via upsert (pas de doublons).
  *
  * Usage:
- *   npx ts-node scripts/import-games.ts
+ *   npx ts-node scripts/import-igdb-games.ts
  *
  * Ou sur Clever Cloud:
- *   clever run app_nomappbackend "cd apps/backend && npx ts-node scripts/import-games.ts"
+ *   clever run app_nomappbackend "cd apps/backend && npx ts-node scripts/import-igdb-games.ts"
  *
  * Variables d'env requises:
  *   - POSTGRES_URL
