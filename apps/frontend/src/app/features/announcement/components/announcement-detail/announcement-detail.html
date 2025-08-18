@@ -10,6 +10,7 @@
   [style]="{ width: '90vw', maxWidth: '600px' }"
   [header]="'announcement.detail.title' | translate"
   class="announcement-detail-dialog"
+  data-testid="announcement-detail-dialog"
   [attr.aria-label]="getDetailAriaLabel()">
   @if (isLoading()) {
     <div class="loading-state">
@@ -171,7 +172,8 @@
             icon="pi pi-trash"
             (onClick)="onCancel()"
             [disabled]="!canCancel()"
-            [attr.aria-label]="'announcement.card.actions.cancel' | translate" />
+            [attr.aria-label]="'announcement.card.actions.cancel' | translate"
+            data-testid="announcement-cancel-btn" />
         }
         @if (canEdit()) {
           <p-button

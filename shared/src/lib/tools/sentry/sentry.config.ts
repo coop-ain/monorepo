@@ -67,20 +67,58 @@ export const getSentryConfig = (config: SentryConfig) => {
       hint: Sentry.EventHint
     ) => Sentry.ErrorEvent | PromiseLike<Sentry.ErrorEvent | null> | null,
     // Erreurs à ignorer (communes)
-    ignoreErrors: [],
-    // ignoreErrors: [
-    //   // Erreurs réseau temporaires
-    //   'ECONNRESET',
-    //   'ENOTFOUND',
-    //   'ECONNREFUSED',
-    //   'ETIMEDOUT',
-    //   'EPIPE',
-    //   // Erreurs Discord/OAuth temporaires
-    //   'DiscordAPIError',
-    //   // Erreurs de validation communes
-    //   'ValidationError',
-    //   // Erreurs 404 normales de navigation
-    //   'Non-Error promise rejection captured',
-    // ],
+    ignoreErrors: [
+      // Erreurs réseau courantes (non critiques)
+      'Network Error',
+      'Failed to fetch',
+      'NetworkError',
+      'fetch',
+      'XMLHttpRequest',
+      'ECONNRESET',
+      'ENOTFOUND',
+      'ECONNREFUSED',
+      'ETIMEDOUT',
+      'EPIPE',
+
+      // Erreurs de validation communes
+      'ValidationError',
+
+      // Erreurs de navigation/chargement côté client
+      'Script error',
+      'Non-Error promise rejection captured',
+      'Loading chunk',
+      'ChunkLoadError',
+      'Loading CSS chunk',
+
+      // Erreurs d'extensions navigateur
+      'top.GLOBALS',
+      'originalCreateNotification',
+      'canvas.contentDocument',
+      'MyApp_RemoveAllHighlights',
+      'atomicFindClose',
+
+      // Erreurs côté utilisateur (Angular)
+      'ExpressionChangedAfterItHasBeenCheckedError',
+      'NG0100', // Expression changed after checked
+      'NG0200', // Circular dependency
+
+      // Erreurs de session/auth non critiques
+      'jwt expired',
+      'Token has expired',
+      'Session not found',
+
+      // Erreurs de compatibilité navigateur
+      'ResizeObserver loop limit exceeded',
+      'IntersectionObserver',
+      'MutationObserver',
+
+      // Erreurs HTTP courantes non critiques
+      'Request failed with status code 404', // Not Found
+      'Request failed with status code 429', // Rate limiting
+
+      // Spécifique gaming/IGDB
+      'Game not found',
+      'Invalid game ID',
+    ],
   };
 };

@@ -89,3 +89,40 @@ Then('je devrais voir ma nouvelle annonce dans la liste', async ({ page }) => {
   const announcementTitle = page.locator('.announcement-card .announcement-title').getByText('Session de construction créative');
   await expect(announcementTitle).toBeVisible({ timeout: 10000 });
 });
+
+When('je clique sur mon annonce', async ({ page }) => {
+  const announcementCard = page.locator('.announcement-card').first();
+  await expect(announcementCard).toBeVisible();
+  await announcementCard.click();
+});
+
+Then('je devrais voir la modale de formulaire d\'édition d\'une annonce', async ({ page }) => {
+    await page.waitForFunction(() => {
+    const element = document.querySelector('[data-testid="announcement-detail-dialog"]');
+    if (!element) return false;
+    const style = window.getComputedStyle(element);
+    return style.visibility === 'visible' && style.display !== 'none' && style.opacity !== '0';
+  }, { timeout: 2000 });
+});
+
+When('je clique sur le bouton annuler l\'annonce', async ({ page }) => {
+  const cancelButton = page.getByTestId('announcement-cancel-btn');
+  await expect(cancelButton).toBeVisible();
+  await cancelButton.click();
+});
+
+Then('je devrais voir un message de confirmation', async ({ page }) => {
+  const confirmToast = page.locator('.p-toast-message').filter({ hasText: 'Are you sure ?' });
+  await expect(confirmToast).toBeVisible({ timeout: 5000 });
+});
+
+When('je clique sur oui', async ({ page }) => {
+  const confirmButton = page.getByTestId('confirm-yes-btn');
+  await expect(confirmButton).toBeVisible();
+  await confirmButton.click();
+});
+
+Then('je ne devrais plus voir mon annonce dans la liste', async ({ page }) => {
+  const announcementTitle = page.locator('.announcement-card .announcement-title').getByText('Session de construction créative');
+  await expect(announcementTitle).toBeHidden();
+});

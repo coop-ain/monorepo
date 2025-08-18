@@ -68,6 +68,7 @@ Announcement, Auth) respecte cette architecture.
 - pnpm
 - Docker et Docker Compose
 - Compte développeur Discord
+- Clé API IGDB
 
 ### Configuration initiale
 
@@ -132,7 +133,7 @@ L'application sera accessible sur :
 pnpm test                    # Tous les tests
 pnpm test:backend           # Tests backend
 pnpm test:frontend           # Tests frontend
-pnpm test:e2e:bdd            # Tests end-to-end
+pnpm test:e2e:bdd            # Tests end-to-end -> Voir README.md dans apps/frontend-e2e
 
 # Code quality
 pnpm lint                   # Linting
