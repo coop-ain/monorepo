@@ -12,6 +12,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 export class Footer {
   public currentYear = new Date().getFullYear();
   public openDiscord(): void {
-    window.open('https://discord.gg/53fDa94D', '_blank', 'noopener,noreferrer');
+    window.open('https://discord.gg/rGqMG9Yach', '_blank', 'noopener,noreferrer');
   }
 }
