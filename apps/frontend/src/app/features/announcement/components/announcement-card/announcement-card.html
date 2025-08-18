@@ -2,6 +2,7 @@
   <article
     class="announcement-card"
     [attr.aria-label]="getCardAriaLabel()"
+    [attr.data-testid]="'announcement-card-' + announcement().id"
     tabindex="0"
     (click)="openDetail()"
     (keydown.enter)="openDetail()"

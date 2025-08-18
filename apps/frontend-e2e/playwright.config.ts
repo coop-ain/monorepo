@@ -15,6 +15,9 @@ export default defineConfig({
     baseURL,
     trace: 'on-first-retry',
   },
+  // Désactiver le parallélisme pour éviter les conflits de données
+  fullyParallel: false,
+  workers: 1,
   projects: [
     {
       name: 'chromium',

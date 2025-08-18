@@ -22,12 +22,14 @@
           severity="secondary"
           size="small"
           [label]="utils.translate('app.toast.confirm.yes')"
-          (onClick)="onToastAction(message, true)" />
+          (onClick)="onToastAction(message, true)"
+          data-testid="confirm-yes-btn" />
         <p-button
           severity="primary"
           size="small"
           [label]="utils.translate('app.toast.confirm.no')"
-          (onClick)="onToastAction(message, false)" />
+          (onClick)="onToastAction(message, false)"
+          data-testid="confirm-no-btn" />
       </div>
     </div>
   </ng-template>
