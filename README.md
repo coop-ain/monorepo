@@ -1,16 +1,18 @@
-# Coopain
+<h1>
+  <img src="apps/frontend/src/assets/icons/logo.png" width="32" height="32" style="vertical-align: middle; margin-right: 8px;">
+  COOP'AIN
+</h1>
 
-Une plateforme dédiée aux joueurs qui cherchent à organiser des sessions de jeu
-multijoueur. Développée avec des technologies modernes, cette application permet
-de créer et rejoindre des annonces de jeu avec un système d'authentification
-Discord intégré.
+> Parce que jouer seul, c'est bien... mais à plusieurs, c'est mieux !
 
-## Vue d'ensemble
+## Le problème qu'on résout
 
-Coopain facilite la création de sessions de jeu collaboratives en proposant un
-système d'annonces où les joueurs peuvent publier leurs projets de parties et
-inviter d'autres participants. L'application intègre la base de données IGDB
-pour offrir un catalogue complet de jeux vidéo.
+Vous connaissez ça ? Vous avez envie de faire une partie de [jeu], mais personne
+dans vos contacts n'est disponible...
+
+## Notre solution
+
+Coopain connecte les joueurs qui cherchent des partenaires de jeu...
 
 ### Fonctionnalités principales
 
@@ -27,7 +29,7 @@ pour offrir un catalogue complet de jeux vidéo.
 
 **Backend (NestJS)**
 
-- Framework : NestJS avec modular clean architecture
+- Framework : NestJS 11 avec modular clean architecture
 - Base de données : PostgreSQL avec Prisma ORM
 - Cache : Redis pour les sessions et recherches de jeux
 - Authentification : Passport.js avec stratégies Discord et JWT
@@ -41,7 +43,7 @@ pour offrir un catalogue complet de jeux vidéo.
 - Composants : PrimeNG pour l'interface utilisateur
 - État : Gestion d'état personnalisée avec RxJS (stores)
 - Internationalisation : ngx-translate
-- Styles : SCSS avec Tailwind CSS
+- Styles : SCSS avec Tailwind
 
 ### Architecture du projet
 
@@ -56,9 +58,9 @@ coopain/
 └── coverage/             # Rapports de couverture des tests
 ```
 
-Le backend suit une approche domain-driven design avec séparation claire entre
-les couches domaine, application et infrastructure. Chaque module (User, Game,
-Announcement, Auth) respecte cette architecture.
+Le backend suit une approche domain-driven design (DDD) avec séparation claire
+entre les couches domaine, application et infrastructure. Chaque module (User,
+Game, Announcement, Auth) respecte cette architecture.
 
 ## Installation et lancement
 
@@ -67,15 +69,17 @@ Announcement, Auth) respecte cette architecture.
 - Node.js 18+
 - pnpm
 - Docker et Docker Compose
-- Compte développeur Discord
-- Clé API IGDB
+- DSN Sentry (Facultatif)
+- Compte développeur Discord (https://discord.com/developers/docs/topics/oauth2)
+- Clé API IGDB (https://api-docs.igdb.com/#getting-started Rubrique "Account
+  Creation")
 
 ### Configuration initiale
 
 1. Cloner le repository
 
 ```bash
-git clone [repository-url]
+git clone https://github.com/coop-ain/monorepo.git
 cd coopain
 ```
 
@@ -89,7 +93,9 @@ pnpm install
 
 ```bash
 cp .env.example .env.development
-# Éditez le .env.development avec vos valeurs
+# Éditez les champs vides du .env.development avec vos valeurs
+# Sentry est facultatif il peut rester vide
+# Dans le frontend la variable sentryDsn du fichier environment.ts est facultative mais doit être présente : sentryDsn: ''
 ```
 
 4. Créer les containeurs Docker POSTGRES + REDIS
@@ -121,8 +127,8 @@ pnpm dev:backend
 L'application sera accessible sur :
 
 - Frontend : http://localhost:4200
-- Backend : http://localhost:3000
-- Documentation API : http://localhost:3000/api/docs
+- Backend : http://localhost:3000/api
+- Documentation API : http://localhost:3000/api
 
 ## Développement
 
@@ -130,10 +136,11 @@ L'application sera accessible sur :
 
 ```bash
 # Tests
-pnpm test                    # Tous les tests
-pnpm test:backend           # Tests backend
+pnpm test                    # Tous les tests unitaires (frontend + backend + shared)
+pnpm test:backend            # Tests backend
 pnpm test:frontend           # Tests frontend
-pnpm test:e2e:bdd            # Tests end-to-end -> Voir README.md dans apps/frontend-e2e
+pnpm test:shared             # Tests shared
+pnpm test:e2e:bdd            # Tests end-to-end -> Voir README.md dans apps/frontend-e2e !
 
 # Code quality
 pnpm lint                   # Linting
@@ -180,4 +187,4 @@ MIT
 
 ---
 
-_Coopain - Connecter les joueurs, organiser les parties_
+_COOP'AIN - Coonecter les joueurs_

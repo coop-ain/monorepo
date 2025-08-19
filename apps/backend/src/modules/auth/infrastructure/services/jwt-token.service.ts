@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { AUTH_CONFIG } from '../../../../shared/config/auth.config';
@@ -68,11 +68,11 @@ export class JwtTokenService implements IAuthService {
       this.logger.warn('Refresh token verification returned null', {
         tokenPrefix: sessionToken.substring(0, 10) + '...',
       });
-      throw new BadRequestException('Invalid refresh token');
+      throw new UnauthorizedException('Invalid refresh token');
     }
 
     const existingToken: JwtPayload | null = await this.cache.getRefreshToken(sessionToken);
-    if (!existingToken) throw new BadRequestException('No token found');
+    if (!existingToken) throw new UnauthorizedException('Refresh token not found or revoked');
 
     await this.cache.deleteRefreshToken(sessionToken);
 

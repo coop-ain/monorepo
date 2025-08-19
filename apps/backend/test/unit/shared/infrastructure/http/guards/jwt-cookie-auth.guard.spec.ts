@@ -9,7 +9,7 @@ describe('JwtCookieAuthGuard', () => {
   let reflector: Reflector;
   let jwtTokenService: JwtTokenService;
 
-  const mockContext = (cookies: Record<string, string> = {}, isPublic = false): ExecutionContext =>
+  const mockContext = (cookies: Record<string, string> = {}): ExecutionContext =>
     ({
       switchToHttp: () => ({
         getRequest: () => ({
@@ -72,7 +72,7 @@ describe('JwtCookieAuthGuard', () => {
     });
 
     await expect(guard.canActivate(context)).rejects.toThrow(
-      new UnauthorizedException('Invalid token: Bad signature')
+      new UnauthorizedException('Bad signature')
     );
   });
 

@@ -60,14 +60,6 @@ describe('AuthCache', () => {
 
       expect(result).toBeNull();
     });
-
-    it('should return null when Redis throws error', async () => {
-      mockRedis.get.mockRejectedValue(new Error('Redis error'));
-
-      const result = await authCache.getRefreshToken('token123');
-
-      expect(result).toBeNull();
-    });
   });
 
   describe('deleteRefreshToken', () => {

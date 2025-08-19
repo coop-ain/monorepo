@@ -1,6 +1,6 @@
-# Tests E2E Frontend avec Playwright & BDD
+# Tests E2E avec Playwright & BDD
 
-Tests end-to-end pour l'application Coopain utilisant Playwright avec Gherkin (français et anglais).
+Tests end-to-end pour l'application Coopain utilisant Playwright avec Gherkin (français).
 
 ## Structure
 
@@ -17,10 +17,11 @@ src/
 
 ## Commandes
 
-### Environnement Docker (recommandé)
+### Environnement Docker
 
 ```bash
-# 1. Démarrer l'environnement de test complet
+# 1. Démarrer l'environnement de test complet (frontend + backend + PostgreSQL + Redis)
+# La première génération peut prendre un peu de temps
 docker-compose -f docker-compose.test.yml --env-file .env.test up -d
 
 # 2. Générer les tests depuis les .feature
@@ -28,8 +29,10 @@ cd apps/frontend-e2e
 npx bddgen
 
 # 3. Lancer les tests
-npx playwright test                    # Tous navigateurs
-npx playwright test --project=chromium # Chrome seulement  
+## A la racine du projet
+pnpm test:e2e:bdd
+# Depuis le dossier frontend-e2e
+npx playwright test                   
 npx playwright test --headed          # Mode visible
 npx playwright test --ui              # Mode interactif
 
@@ -50,13 +53,6 @@ docker-compose -f docker-compose.test.yml --env-file .env.test up frontend-test 
 
 # Reconstruire les deux
 docker-compose -f docker-compose.test.yml --env-file .env.test up backend-test frontend-test -d --force-recreate --build
-```
-
-### Développement
-
-```bash
-# Tests avec serveurs locaux
-pnpm test:e2e
 ```
 
 ## Ports de test
@@ -111,4 +107,4 @@ Given('je suis sur la page d\'accueil', async ({ page }) => {
 3. **Générer** : `npx bddgen`
 4. **Lancer** : `npx playwright test`
 
-Les tests générés apparaissent dans `.features-gen/` (ignoré par git).
+Les tests générés apparaissent dans `.features-gen/` (ignorés par git).

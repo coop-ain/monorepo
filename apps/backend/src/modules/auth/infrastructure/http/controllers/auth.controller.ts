@@ -1,14 +1,15 @@
 import { AuthGuard } from '@nestjs/passport';
 import { LoginWithDiscordUseCase } from '../../../application/use-cases/login-with-discord.use-case';
 import {
-  BadRequestException,
   Controller,
   Get,
   HttpCode,
   HttpStatus,
+  Logger,
   Post,
   Req,
   Res,
+  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -26,6 +27,7 @@ import { UserDto } from '../../../../user/application/dto/user.dto';
 @ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
+  private readonly logger = new Logger(AuthController.name);
   constructor(
     private readonly loginWithDiscordUseCase: LoginWithDiscordUseCase,
     private readonly stayConnectedUseCase: StayConnectedUseCase,
@@ -75,10 +77,21 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response
   ): Promise<UserDto> {
     const refreshToken = request.cookies[AUTH_CONFIG.REFRESH_COOKIE_NAME];
-    if (!refreshToken) throw new BadRequestException('No refresh token found');
-    const result = await this.stayConnectedUseCase.execute(refreshToken);
-    this.setAuthCookies(response, result.tokens);
-    return result.user;
+    if (!refreshToken) throw new UnauthorizedException('No refresh token provided');
+    try {
+      const result = await this.stayConnectedUseCase.execute(refreshToken);
+      this.setAuthCookies(response, result.tokens);
+      return result.user;
+    } catch (error) {
+      this.logger.error('Failed to refresh token:', error);
+      response.clearCookie(AUTH_CONFIG.ACCESS_COOKIE_NAME, {
+        domain: this.configService.get<string>('DOMAIN'),
+      });
+      response.clearCookie(AUTH_CONFIG.REFRESH_COOKIE_NAME, {
+        domain: this.configService.get<string>('DOMAIN'),
+      });
+      throw new UnauthorizedException('Invalid or expired refresh token');
+    }
   }
 
   @Public()
@@ -95,7 +108,7 @@ export class AuthController {
       try {
         await this.logoutUseCase.execute(refreshToken);
       } catch (error) {
-        console.warn('Failed to invalidate refresh token:', error.message);
+        this.logger.error('Failed to invalidate refresh token:', error.message);
       }
     }
     response.clearCookie(AUTH_CONFIG.ACCESS_COOKIE_NAME, {
