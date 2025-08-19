@@ -94,6 +94,8 @@ pnpm install
 ```bash
 cp .env.example .env.development
 # Éditez les champs vides du .env.development avec vos valeurs
+# Sentry est facultatif il peut rester vide
+# Dans le frontend la variable sentryDsn du fichier environment.ts est facultative mais doit être présente : sentryDsn: ''
 ```
 
 4. Créer les containeurs Docker POSTGRES + REDIS
