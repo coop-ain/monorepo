@@ -51,8 +51,6 @@ Thumbs.db
 .env.*
 !.env.example
 !.env.test
-environment.*.ts
-!environment.example.ts
 
 # Prisma generated files
 **/generated/
