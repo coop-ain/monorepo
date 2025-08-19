@@ -47,7 +47,7 @@ describe('OptionalJwtCookieGuard', () => {
     });
 
     await expect(guard.canActivate(context)).rejects.toThrow(
-      new UnauthorizedException('Invalid token: invalid signature')
+      new UnauthorizedException('invalid signature')
     );
   });
 

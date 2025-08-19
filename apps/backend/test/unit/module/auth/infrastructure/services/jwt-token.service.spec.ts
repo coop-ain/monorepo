@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { JwtTokenService } from '../../../../../../src/modules/auth/infrastructure/services/jwt-token.service';
@@ -135,7 +135,9 @@ describe('JwtTokenService', () => {
     it('should throw BadRequestException if verifyToken returns null', async () => {
       jest.spyOn(service, 'verifyToken').mockResolvedValueOnce(null);
 
-      await expect(service.renewAuthentication(sessionToken)).rejects.toThrow(BadRequestException);
+      await expect(service.renewAuthentication(sessionToken)).rejects.toThrow(
+        UnauthorizedException
+      );
       expect(service['logger'].warn).toHaveBeenCalled();
     });
 
@@ -143,7 +145,9 @@ describe('JwtTokenService', () => {
       jest.spyOn(service, 'verifyToken').mockResolvedValueOnce(payload);
       (cache.getRefreshToken as jest.Mock).mockResolvedValue(null);
 
-      await expect(service.renewAuthentication(sessionToken)).rejects.toThrow(BadRequestException);
+      await expect(service.renewAuthentication(sessionToken)).rejects.toThrow(
+        UnauthorizedException
+      );
     });
 
     it('should delete old token, generate new tokens and save refresh token in cache', async () => {
