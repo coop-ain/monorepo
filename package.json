@@ -110,7 +110,7 @@
     "@nx/angular": "^21.3.11",
     "@nx/devkit": "21.3.8",
     "@nx/esbuild": "21.3.8",
-    "@nx/eslint": "21.3.8",
+    "@nx/eslint": "21.4.0",
     "@nx/eslint-plugin": "21.3.8",
     "@nx/jest": "21.3.8",
     "@nx/js": "21.3.8",
