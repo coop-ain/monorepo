@@ -32,13 +32,9 @@ export class JwtCookieAuthGuard implements CanActivate {
 
     if (!token) throw new UnauthorizedException('No token provided');
 
-    try {
-      const userPayload: JwtPayload = await this.jwtTokenService.verifyToken(token);
-      if (!userPayload) throw new UnauthorizedException('Invalid token');
-      request.user = userPayload;
-      return true;
-    } catch (error) {
-      throw new UnauthorizedException(`Invalid token: ${error.message}`);
-    }
+    const userPayload: JwtPayload = await this.jwtTokenService.verifyToken(token);
+    if (!userPayload) throw new UnauthorizedException('Invalid token');
+    request.user = userPayload;
+    return true;
   }
 }

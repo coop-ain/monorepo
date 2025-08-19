@@ -16,15 +16,10 @@ export class OptionalJwtCookieGuard implements CanActivate {
     const token = request.cookies[AUTH_CONFIG.ACCESS_COOKIE_NAME];
 
     if (token) {
-      try {
-        const userPayload: JwtPayload = await this.jwtTokenService.verifyToken(token);
-        if (!userPayload) throw new UnauthorizedException('Invalid token');
-        request.user = userPayload;
-      } catch (error) {
-        throw new UnauthorizedException(`Invalid token: ${error.message}`);
-      }
+      const userPayload: JwtPayload = await this.jwtTokenService.verifyToken(token);
+      if (!userPayload) throw new UnauthorizedException('Invalid token');
+      request.user = userPayload;
     }
-
     return true;
   }
 }

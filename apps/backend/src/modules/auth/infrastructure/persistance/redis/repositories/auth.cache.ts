@@ -24,14 +24,8 @@ export class AuthCache {
   }
 
   async getRefreshToken(token: string): Promise<JwtPayload | null> {
-    try {
-      const data = await this.redis.get(`refresh:${token}`);
-      if (!data) throw new Error('Refresh token not found or revoked');
-      return data ? JSON.parse(data) : null;
-    } catch (error) {
-      this.logger.error(`Error retrieving refresh token:`, error);
-      return null;
-    }
+    const data = await this.redis.get(`refresh:${token}`);
+    return data ? JSON.parse(data) : null;
   }
 
   async deleteRefreshToken(token: string): Promise<void> {
