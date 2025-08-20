@@ -30,9 +30,19 @@
   "gameList": {
     "title": "Multiplayer game list",
     "searchPlaceholder": "Search for a game...",
-    "noResults": "No results found",
-    "allLoaded": "All results loaded",
-    "loading": "Loading games..."
+    "status": {
+      "loading": "Loading games...",
+      "searchLoading": "Searching for \"{{searchTerm}}\"...",
+      "loadingMore": "Loading more games...",
+      "noResults": "No games found",
+      "noResultsForSearch": "No results for \"{{searchTerm}}\"",
+      "allLoaded": "All results loaded",
+      "oneGame": "{{nbGames}} game found",
+      "severalGames": "{{nbGames}} games found",
+      "resultForSearch": "{{nbGames}} result for \"{{searchTerm}}\"",
+      "moreLoaded": "{{nbGames}} games total",
+      "moreAvailable": "More results are available"
+    }
   },
   "gameCard": {
     "loadingLabel": "Game card loading",

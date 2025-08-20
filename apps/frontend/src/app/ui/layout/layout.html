@@ -3,7 +3,7 @@
   <app-sidebar [isSidebarVisible]="isSidebarVisible()" />
 
   <!-- Contenu principal avec footer intégré -->
-  <main class="main-content">
+  <div class="main-content">
     @if (isMobile() || !isSidebarVisible()) {
       <!-- Overlay pour mobile -->
       <div
@@ -26,12 +26,12 @@
 
     <!-- Contenu des pages -->
     <div class="content-scroll" id="scroll-container">
-      <div class="page-content">
+      <div class="page-content" tabindex="-1">
         <router-outlet></router-outlet>
       </div>
 
       <!-- Footer -->
       <app-footer />
     </div>
-  </main>
+  </div>
 </div>

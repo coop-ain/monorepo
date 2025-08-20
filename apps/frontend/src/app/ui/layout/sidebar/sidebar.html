@@ -1,15 +1,23 @@
-<aside class="sidebar" [class.sidebar-collapsed]="!isSidebarVisible" [class.sidebar-visible]="isSidebarVisible">
+<aside
+  class="sidebar"
+  [class.sidebar-collapsed]="!isSidebarVisible"
+  [class.sidebar-visible]="isSidebarVisible"
+  aria-label="Navigation et profil">
   <div class="sidebar-content">
     <div class="logo-section">
       <div>
         <img class="icon" ngSrc="assets/icons/logo.png" loading="lazy" alt="COOP'AIN logo" width="60" height="60" />
       </div>
       <div class="app-infos">
-        <h1 class="title brand-logo">{{ 'app.mainTitle' | translate }}</h1>
+        <div class="title brand-logo">{{ 'app.mainTitle' | translate }}</div>
         <p class="tagline">{{ 'app.subtitle' | translate }}</p>
       </div>
     </div>
-    <nav class="main-nav" [ngClass]="{ 'flex-1': !this.authStore.isAuthenticated() }">
+    <nav
+      class="main-nav"
+      [ngClass]="{ 'flex-1': !this.authStore.isAuthenticated() }"
+      role="navigation"
+      aria-label="Navigation principale">
       <ul class="nav-list">
         <li class="nav-item">
           <a
