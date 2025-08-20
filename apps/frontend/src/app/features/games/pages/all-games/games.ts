@@ -43,7 +43,6 @@ export class Games implements OnDestroy, AfterViewInit {
   protected readonly allGames = signal<IGameLight[]>([]);
   protected readonly hasMore = signal(true);
   protected readonly isLoadingMore = signal(false);
-  protected readonly isLoading = computed(() => this.gameResource().isLoading());
   protected readonly canLoadMore = computed(
     () => this.hasMore() && !this.isLoadingMore() && !this.isLoading()
   );
@@ -53,6 +52,7 @@ export class Games implements OnDestroy, AfterViewInit {
   private readonly scrollAnchor = viewChild.required<ElementRef<HTMLElement>>('scrollAnchor');
   private readonly gameStore = inject(GameStore);
   protected readonly gameResource = computed(() => this.gameStore.searchResource);
+  protected readonly isLoading = computed(() => this.gameResource().isLoading());
   private readonly utils = inject(UtilsService);
   private readonly destroy$ = new Subject<void>();
   private currentPage = 1;
@@ -78,6 +78,17 @@ export class Games implements OnDestroy, AfterViewInit {
 
   public onSearch(): void {
     this.resetAndSearch();
+  }
+
+  public getSearchMessage(): string {
+    if (this.isLoading()) return 'Recherche en cours...';
+
+    const count = this.allGames().length;
+    const search = this.searchInput().trim();
+
+    if (count === 0) return search ? `Aucun résultat pour "${search}"` : '';
+
+    return `${count} jeu${count > 1 ? 'x' : ''} trouvé${count > 1 ? 's' : ''}`;
   }
 
   private initializeGameResourceEffect(): void {

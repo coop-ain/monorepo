@@ -17,7 +17,6 @@
   <a
     class="game-card"
     [attr.data-testid]="'game-card-' + game.igdbId"
-    [attr.aria-label]="'gameCard.detailLabel' | translate: { name: game.name }"
     tabindex="0"
     (click)="utils.goToGameDetail(game.igdbId)"
     (keydown.enter)="utils.goToGameDetail(game.igdbId)">

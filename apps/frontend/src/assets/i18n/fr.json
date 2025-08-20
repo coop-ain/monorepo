@@ -30,9 +30,19 @@
   "gameList": {
     "title": "Liste des jeux multijoueurs",
     "searchPlaceholder": "Recherche un jeu...",
-    "noResults": "Aucun résultat",
-    "allLoaded": "Tous les résultats sont affichés",
-    "loading": "Chargement des jeux..."
+    "status": {
+      "loading": "Chargement des jeux...",
+      "searchLoading": "Recherche en cours pour \"{{searchTerm}}\"...",
+      "loadingMore": "Chargement de plus de jeux...",
+      "noResults": "Aucun jeu trouvé",
+      "noResultsForSearch": "Aucun résultat pour \"{{searchTerm}}\"",
+      "allLoaded": "Tous les résultats sont affichés",
+      "oneGame": "{{nbGames}} jeu trouvé",
+      "severalGames": "{{nbGames}} jeux trouvés",
+      "resultForSearch": "{{nbGames}} résultat pour \"{{searchTerm}}\"",
+      "moreLoaded": "{{nbGames}} jeux au total",
+      "moreAvailable": "Une autre page est disponible"
+    }
   },
   "gameCard": {
     "loadingLabel": "Chargement du jeu",

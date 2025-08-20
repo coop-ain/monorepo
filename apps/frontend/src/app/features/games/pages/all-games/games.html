@@ -1,6 +1,8 @@
 <div class="games-page-container">
   <h1>{{ 'gameList.title' | translate }}</h1>
-
+  <output class="sr-only">
+    {{ getSearchMessage() }}
+  </output>
   <p-floatlabel variant="on" class="searchBar">
     <p-iconfield>
       @if (isLoading()) {
@@ -12,15 +14,15 @@
         data-testid="game-search-input"
         [disabled]="isLoading()"
         pInputText
-        id="on_label"
+        id="search_game_input"
         [(ngModel)]="searchInput"
         autocomplete="off"
         (keydown.enter)="onSearch()" />
     </p-iconfield>
-    <label for="on_label">{{ 'gameList.searchPlaceholder' | translate }}</label>
+    <label for="search_game_input">{{ 'gameList.searchPlaceholder' | translate }}</label>
   </p-floatlabel>
 
-  <div class="game-list" data-testid="game-list">
+  <div class="game-list" data-testid="game-list" [attr.aria-busy]="isLoading()">
     @for (game of allGames(); track game.igdbId) {
       <app-game-card [game]="game" [loading]="isLoading()" />
     }
@@ -28,19 +30,19 @@
     @if (isLoadingMore()) {
       <div class="loading-indicator">
         <div class="spinner"></div>
-        <p>{{ 'gameList.loading' | translate }}</p>
+        <p>{{ 'gameList.status.loadingMore' | translate }}</p>
       </div>
     }
     <!-- Sentinel pour le scroll infini -->
     <div #scrollAnchor class="scroll-anchor"></div>
     @if (!hasMore() && allGames().length > 0 && !isLoading()) {
       <div class="end-message">
-        <p>{{ 'gameList.allLoaded' | translate }}</p>
+        <p>{{ 'gameList.status.allLoaded' | translate }}</p>
       </div>
     }
     @if (allGames().length === 0 && !isLoading()) {
       <div class="no-results" data-testid="no-game-results">
-        <p>{{ 'gameList.noResults' | translate }}</p>
+        <p>{{ 'gameList.status.noResults' | translate }}</p>
       </div>
     }
   </div>

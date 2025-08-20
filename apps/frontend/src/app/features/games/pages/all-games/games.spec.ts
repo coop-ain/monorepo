@@ -12,7 +12,6 @@ import { provideHttpClient } from '@angular/common/http';
 class MockIntersectionObserver {
   observe = jest.fn();
   disconnect = jest.fn();
-  unobserve = jest.fn();
   constructor(public callback: (entries: any[]) => void) {}
 }
 
@@ -417,6 +416,73 @@ describe('Games Component - Unit Tests', () => {
       expect(() => {
         (component as any).setupScrollListener();
       }).not.toThrow();
+    });
+  });
+  describe('getSearchMessage', () => {
+    beforeEach(() => {
+      mockGameStore.searchResource = createMockSearchResource([], false, false);
+      fixture.detectChanges();
+    });
+
+    it('should return empty string when no results and no search term', () => {
+      component['allGames'].set([]);
+      component['searchInput'].set('');
+
+      const result = component.getSearchMessage();
+
+      expect(result).toBe('');
+    });
+
+    it('should return no results message when no results with search term', () => {
+      component['allGames'].set([]);
+      component['searchInput'].set('mario');
+
+      const result = component.getSearchMessage();
+
+      expect(result).toBe('Aucun résultat pour "mario"');
+    });
+
+    it('should return singular message for 1 game', () => {
+      component['allGames'].set([mockGameData[0]]);
+
+      const result = component.getSearchMessage();
+
+      expect(result).toBe('1 jeu trouvé');
+    });
+
+    it('should return plural message for multiple games', () => {
+      component['allGames'].set(mockGameData);
+
+      const result = component.getSearchMessage();
+
+      expect(result).toBe('2 jeux trouvés');
+    });
+
+    it('should handle search term with whitespace', () => {
+      component['allGames'].set([]);
+      component['searchInput'].set('  mario  ');
+
+      const result = component.getSearchMessage();
+
+      expect(result).toBe('Aucun résultat pour "mario"');
+    });
+
+    it('should return correct message for 5 games', () => {
+      const fiveGames = Array.from(
+        { length: 5 },
+        (_, i) =>
+          ({
+            id: `test${i}`,
+            igdbId: i,
+            name: `Game ${i}`,
+          }) as IGameLight
+      );
+
+      component['allGames'].set(fiveGames);
+
+      const result = component.getSearchMessage();
+
+      expect(result).toBe('5 jeux trouvés');
     });
   });
 });
