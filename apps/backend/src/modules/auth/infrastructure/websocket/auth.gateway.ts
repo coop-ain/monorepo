@@ -1,0 +1,58 @@
+import {
+  OnGatewayConnection,
+  OnGatewayDisconnect,
+  WebSocketGateway,
+  WebSocketServer,
+} from '@nestjs/websockets';
+import { Server } from 'socket.io';
+import { Logger } from '@nestjs/common';
+import { SocketWithUser } from '../../../../shared/infrastructure/websocket/guards/ws-optional-jwt-guard';
+import { HandleUserConnectionUseCase } from '../../application/use-cases/handle-user-connection.use-case';
+import { OnEvent } from '@nestjs/event-emitter';
+import { IOnlineUsersCount } from '@shared/src/lib/domain/modules/auth/online-users-count.interface';
+import { WsAuthService } from '../../../../shared/infrastructure/websocket/services/ws-auth.service';
+import { WsAuth } from '../../../../shared/infrastructure/websocket/decorators/ws-auth.decorator';
+import { corsConfig } from '../../../../shared/infrastructure/config/cors.config';
+
+@WebSocketGateway({
+  namespace: '/auth',
+  cors: corsConfig,
+})
+export class AuthGateway implements OnGatewayConnection, OnGatewayDisconnect {
+  @WebSocketServer() server: Server;
+  private readonly logger = new Logger(AuthGateway.name);
+
+  constructor(
+    private readonly handleUserConnectionUseCase: HandleUserConnectionUseCase,
+    private readonly wsAuthService: WsAuthService
+  ) {}
+
+  @WsAuth()
+  async handleConnection(client: SocketWithUser): Promise<void> {
+    const isAuthenticated = !!client.user;
+    client.isAuthenticated = isAuthenticated;
+
+    if (isAuthenticated) {
+      await client.join('authenticated_users');
+      this.logger.debug(`🟢 Player connected: ${client.user?.sub}`);
+    } else {
+      await client.join('anonymous_visitors');
+      this.logger.debug('🟢 Visitor connected');
+    }
+
+    await this.handleUserConnectionUseCase.execute();
+  }
+
+  @WsAuth()
+  async handleDisconnect(client: SocketWithUser): Promise<void> {
+    this.logger.debug(
+      client.isAuthenticated ? '🔴 Player disconnected' : '🔴 Visitor disconnected'
+    );
+    await this.handleUserConnectionUseCase.execute();
+  }
+
+  @OnEvent('auth.user.count.updated')
+  handleUserStatsUpdated(onlineUsersCount: IOnlineUsersCount): void {
+    this.server.emit('users_count_updated', onlineUsersCount);
+  }
+}

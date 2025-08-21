@@ -4,20 +4,29 @@
   [class.sidebar-visible]="isSidebarVisible"
   aria-label="Navigation et profil">
   <div class="sidebar-content">
-    <div class="logo-section">
-      <div>
-        <img class="icon" ngSrc="assets/icons/logo.png" loading="lazy" alt="COOP'AIN logo" width="60" height="60" />
+    <div class="flex flex-col justify-between">
+      <div class="coopain-infos">
+        <div>
+          <img
+            class="icon"
+            ngSrc="assets/icons/logo.png"
+            loading="lazy"
+            alt="COOP'AIN logo"
+            width="60"
+            height="60"
+            aria-hidden="true" />
+        </div>
+        <div class="app-infos">
+          <div class="title brand-logo">{{ 'app.mainTitle' | translate }}</div>
+          <p class="tagline">{{ 'app.subtitle' | translate }}</p>
+        </div>
       </div>
-      <div class="app-infos">
-        <div class="title brand-logo">{{ 'app.mainTitle' | translate }}</div>
-        <p class="tagline">{{ 'app.subtitle' | translate }}</p>
+      <div class="sidebar-stats">
+        <app-online-stats />
+        <app-language-selector />
       </div>
     </div>
-    <nav
-      class="main-nav"
-      [ngClass]="{ 'flex-1': !this.authStore.isAuthenticated() }"
-      role="navigation"
-      aria-label="Navigation principale">
+    <nav class="main-nav" [ngClass]="{ 'flex-1': !this.authStore.isAuthenticated() }" role="navigation">
       <ul class="nav-list">
         <li class="nav-item">
           <a
@@ -38,7 +47,7 @@
       @if (!this.authStore.isAuthenticated()) {
         <app-discord-auth-button />
       } @else {
-        <p-menu #menu [model]="profileItems" [popup]="true" class="custom-profile-menu" />
+        <p-menu #menu [model]="profileItems()" [popup]="true" class="custom-profile-menu" />
         <button class="user-connected-infos" data-testid="user-connected-info" (click)="menu.toggle($event)">
           <div class="relative h-16 w-16 avatar-container">
             <p-avatar [image]="this.authStore.user()?.avatarUrl" size="xlarge" shape="circle" />

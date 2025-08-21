@@ -3,6 +3,7 @@ import { env } from '../../../../environments/environment';
 import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http';
 import { catchError, finalize, firstValueFrom, map, of, tap } from 'rxjs';
 import { IUser } from '@shared/src/lib/interfaces/user/user.interface';
+import { UserOnlineWebsocketService } from '../../../core/services/websocket/user-online-websocket.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthStore {
@@ -21,6 +22,7 @@ export class AuthStore {
   public readonly isAuthenticated = computed(() => !!this.user());
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${env.apiUrl}/auth`;
+  private readonly websocketService = inject(UserOnlineWebsocketService);
 
   public loginWithDiscord(): void {
     window.location.href = `${this.apiUrl}/discord`;
@@ -32,6 +34,7 @@ export class AuthStore {
         catchError(() => of(null)),
         finalize(() => {
           this.userResource.set(null);
+          this.websocketService.forceReconnect();
         }),
         map(() => void 0)
       )
@@ -47,6 +50,7 @@ export class AuthStore {
       this.http.post<IUser>(`${this.apiUrl}/refresh`, {}).pipe(
         tap(data => {
           this.userResource.set(data);
+          this.websocketService.forceReconnect();
         }),
         catchError(error => {
           this.userResource.set(null);

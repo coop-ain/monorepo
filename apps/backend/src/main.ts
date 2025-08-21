@@ -8,6 +8,7 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { JwtCookieAuthGuard } from './shared/infrastructure/http/guards/jwt-cookie-auth.guard';
 import { GlobalExceptionFilter } from './shared/infrastructure/fillers/global-exception.filter';
+import { corsConfig } from './shared/infrastructure/config/cors.config';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
@@ -44,23 +45,9 @@ async function bootstrap(): Promise<void> {
   app.useGlobalFilters(new GlobalExceptionFilter());
 
   // CORS - autorise le frontend selon l'environnement
-  const allowedOrigins = [];
-
-  if (process.env.NODE_ENV === 'development') {
-    allowedOrigins.push('http://localhost:4200'); // FRONTEND DEV
-  } else if (process.env.NODE_ENV === 'test') {
-    allowedOrigins.push('http://localhost:4444'); // FRONTEND TEST
-  } else if (process.env.NODE_ENV === 'production') {
-    allowedOrigins.push(
-      'https://app-7ddf04af-2de4-494c-99fb-183f33394e67.cleverapps.io', // PRODUCTION
-      'https://coopain.sirika.me' // PRODUCTION ALIAS
-    );
-  }
-
   app.enableCors({
-    origin: allowedOrigins,
+    ...corsConfig,
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-    credentials: true,
   });
 
   // Route de health check

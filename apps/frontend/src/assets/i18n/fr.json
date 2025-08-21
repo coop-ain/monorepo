@@ -25,6 +25,17 @@
     "userMenu": {
       "logout": "Déconnexion",
       "profile": "Profil"
+    },
+    "language": {
+      "selector": {
+        "placeholder": "Choisir une langue",
+        "ariaLabel": "Sélecteur de langue",
+        "selected": "Langue sélectionnée : {{language}}"
+      }
+    },
+    "stats": {
+      "players": "Joueurs en ligne",
+      "visitors": "Visiteurs"
     }
   },
   "gameList": {
