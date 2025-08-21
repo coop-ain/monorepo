@@ -1,6 +1,7 @@
 import {
   OnGatewayConnection,
   OnGatewayDisconnect,
+  OnGatewayInit,
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets';
@@ -15,10 +16,10 @@ import { WsAuth } from '../../../../shared/infrastructure/websocket/decorators/w
 import { corsConfig } from '../../../../shared/infrastructure/config/cors.config';
 
 @WebSocketGateway({
-  namespace: '/auth',
+  // namespace: '/auth',
   cors: corsConfig,
 })
-export class AuthGateway implements OnGatewayConnection, OnGatewayDisconnect {
+export class AuthGateway implements OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit {
   @WebSocketServer() server: Server;
   private readonly logger = new Logger(AuthGateway.name);
 
@@ -28,6 +29,11 @@ export class AuthGateway implements OnGatewayConnection, OnGatewayDisconnect {
   ) {
     console.log('🔌 AuthGateway constructor called');
     this.logger.log('AuthGateway initialized');
+  }
+
+  afterInit(_server: Server): void {
+    console.log('🚀 WebSocket server initialized on namespace /auth');
+    this.logger.log('WebSocket server ready');
   }
 
   @WsAuth()

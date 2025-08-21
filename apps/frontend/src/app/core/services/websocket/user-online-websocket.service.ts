@@ -13,7 +13,8 @@ export class UserOnlineWebsocketService extends BaseWebSocketService {
   public readonly userStats = this._userStats.asReadonly();
 
   public constructor() {
-    super('/auth');
+    // super('/auth');
+    super('');
     this.setupEventListeners();
   }
 
