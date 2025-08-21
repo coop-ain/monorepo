@@ -32,7 +32,7 @@ export class LanguageService {
     {
       code: 'en',
       label: 'English',
-      flag: '🇬🇧',
+      flag: '🇺🇸',
       direction: 'ltr',
     },
   ];

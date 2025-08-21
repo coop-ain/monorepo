@@ -33,7 +33,7 @@
   overflow: hidden;
 }
 
-.logo-section {
+.coopain-infos {
   text-align: center;
   padding-bottom: 1rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -134,6 +134,14 @@
       min-width: 0;
     }
   }
+}
+
+.sidebar-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 @media (min-width: 1024px) {

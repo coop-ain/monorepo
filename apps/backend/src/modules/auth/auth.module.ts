@@ -13,6 +13,10 @@ import { E2EAuthController } from './infrastructure/http/controllers/auth.contro
 import { RedisModule } from '../../shared/infrastructure/database/redis/redis.module';
 import { AUTH_SERVICE } from './domain/ports/auth.service.interface';
 import { AuthCache } from './infrastructure/persistance/redis/repositories/auth.cache';
+import { AuthGateway } from './infrastructure/websocket/auth.gateway';
+import { HandleUserConnectionUseCase } from './application/use-cases/handle-user-connection.use-case';
+import { OnlineUsersCountService } from './application/services/online-users-count.service';
+import { WsAuthService } from '../../shared/infrastructure/websocket/services/ws-auth.service';
 
 @Module({
   imports: [PassportModule, JwtModule.register({}), UserModule, RedisModule],
@@ -30,6 +34,10 @@ import { AuthCache } from './infrastructure/persistance/redis/repositories/auth.
     JwtStrategy,
     JwtTokenService,
     AuthCache,
+    AuthGateway,
+    HandleUserConnectionUseCase,
+    OnlineUsersCountService,
+    WsAuthService,
   ],
   exports: [AUTH_SERVICE, JwtModule, JwtTokenService],
 })

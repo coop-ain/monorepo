@@ -12,6 +12,7 @@ import { JwtCookieAuthGuard } from '../shared/infrastructure/http/guards/jwt-coo
 import { OptionalJwtCookieGuard } from '../shared/infrastructure/http/guards/optional-jwt-cookie.guard';
 import { AnnouncementModule } from '../modules/announcement/announcement.module';
 import { TasksModule } from '../modules/tasks/tasks.module';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { TasksModule } from '../modules/tasks/tasks.module';
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
       ignoreEnvFile: process.env.NODE_ENV === 'production',
     }),
+    EventEmitterModule.forRoot(),
     DatabaseModule,
     AuthModule,
     UserModule,

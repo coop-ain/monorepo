@@ -125,6 +125,7 @@ export class AuthController {
       httpOnly: true,
       secure: true,
       sameSite: 'none',
+      path: '/',
       maxAge: AUTH_CONFIG.ACCESS_COOKIE_MAX_AGE,
       domain: this.configService.get<string>('DOMAIN'),
     });
@@ -133,6 +134,7 @@ export class AuthController {
       httpOnly: true,
       secure: true,
       sameSite: 'none',
+      path: '/',
       maxAge: AUTH_CONFIG.REFRESH_COOKIE_MAX_AGE,
       domain: this.configService.get<string>('DOMAIN'),
     });

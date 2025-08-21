@@ -1,4 +1,4 @@
-import { Component, inject, Input } from '@angular/core';
+import { Component, computed, inject, Input } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
@@ -10,6 +10,8 @@ import { Menu } from 'primeng/menu';
 import { MenuItem, MessageService } from 'primeng/api';
 import { GameLibrary } from '../../../features/users/components/library/game-library';
 import { UtilsService } from '../../../core/services/utils.service';
+import { LanguageSelector } from '../../components/language-selector/language-selector';
+import { OnlineStats } from '../../components/online-stats/online-stats';
 
 @Component({
   selector: 'app-sidebar',
@@ -23,6 +25,8 @@ import { UtilsService } from '../../../core/services/utils.service';
     Menu,
     GameLibrary,
     RouterLink,
+    LanguageSelector,
+    OnlineStats,
   ],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss',
@@ -33,16 +37,18 @@ export class Sidebar {
   protected readonly toast = inject(MessageService);
   protected readonly languageService = inject(LanguageService);
   protected readonly utils = inject(UtilsService);
-  public profileItems: MenuItem[] = [
-    {
-      label: this.utils.translate('nav.userMenu.logout'),
-      icon: 'pi pi-sign-out',
-      command: () => {
-        this.logout();
+  public profileItems = computed<MenuItem[]>(() => {
+    this.languageService.currentLanguage();
+    return [
+      {
+        label: this.utils.translate('nav.userMenu.logout'),
+        icon: 'pi pi-sign-out',
+        command: () => {
+          this.logout();
+        },
       },
-    },
-  ];
-
+    ];
+  });
   public logout() {
     this.authStore.logout().then(() => {
       this.toast.add({
