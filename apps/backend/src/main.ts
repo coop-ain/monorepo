@@ -17,9 +17,7 @@ async function bootstrap(): Promise<void> {
   app.useWebSocketAdapter(new IoAdapter(app));
   console.log('✅ WebSocket adapter configured');
   const globalPrefix = 'api';
-  app.setGlobalPrefix(globalPrefix, {
-    exclude: ['socket.io*', 'socket.io/*'],
-  });
+  app.setGlobalPrefix('api');
 
   app.use(cookieParser());
 
