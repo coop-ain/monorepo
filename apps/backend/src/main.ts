@@ -9,9 +9,11 @@ import cookieParser from 'cookie-parser';
 import { JwtCookieAuthGuard } from './shared/infrastructure/http/guards/jwt-cookie-auth.guard';
 import { GlobalExceptionFilter } from './shared/infrastructure/fillers/global-exception.filter';
 import { corsConfig } from './shared/infrastructure/config/cors.config';
+import { IoAdapter } from '@nestjs/platform-socket.io';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
+  app.useWebSocketAdapter(new IoAdapter(app));
   const globalPrefix = 'api';
   app.setGlobalPrefix(globalPrefix);
 
