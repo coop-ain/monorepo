@@ -1,9 +1,10 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LanguageSelector } from './language-selector';
 import { LanguageService } from '../../../core/services/language.service';
 
 describe('LanguageSelector', () => {
   let component: LanguageSelector;
+  let fixture: ComponentFixture<LanguageSelector>;
   let mockLanguageService: any;
 
   beforeEach(async () => {
@@ -12,6 +13,8 @@ describe('LanguageSelector', () => {
       currentLanguage: jest.fn().mockReturnValue('fr'),
       availableLanguages: jest.fn().mockReturnValue([]),
       isLoading: jest.fn().mockReturnValue(false),
+      getLanguageLabel: jest.fn(),
+      translateText: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -19,7 +22,7 @@ describe('LanguageSelector', () => {
       providers: [{ provide: LanguageService, useValue: mockLanguageService }],
     }).compileComponents();
 
-    const fixture = TestBed.createComponent(LanguageSelector);
+    fixture = TestBed.createComponent(LanguageSelector);
     component = fixture.componentInstance;
   });
 
@@ -27,38 +30,26 @@ describe('LanguageSelector', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should have dropdown closed by default', () => {
-    expect(component.isDropdownOpen).toBe(false);
+  it('should inject LanguageService', () => {
+    expect(component.languageService).toBeTruthy();
   });
 
-  it('should toggle dropdown state', () => {
-    expect(component.isDropdownOpen).toBe(false);
-
-    component.toggleDropdown();
-    expect(component.isDropdownOpen).toBe(true);
-
-    component.toggleDropdown();
-    expect(component.isDropdownOpen).toBe(false);
-  });
-
-  it('should close dropdown', () => {
-    component.isDropdownOpen = true;
-
-    component.closeDropdown();
-
-    expect(component.isDropdownOpen).toBe(false);
-  });
-
-  it('should select language and close dropdown', async () => {
-    component.isDropdownOpen = true;
-
+  it('should call changeLanguage when selectLanguage is called', async () => {
     await component.selectLanguage('en');
 
     expect(mockLanguageService.changeLanguage).toHaveBeenCalledWith('en');
-    expect(component.isDropdownOpen).toBe(false);
   });
 
-  it('should inject LanguageService', () => {
-    expect(component.languageService).toBeTruthy();
+  it('should return correct aria label for language', () => {
+    mockLanguageService.getLanguageLabel.mockReturnValue('English');
+    mockLanguageService.translateText.mockReturnValue('Language selected: English');
+
+    const result = component.getLanguageAriaLabel('en');
+
+    expect(mockLanguageService.getLanguageLabel).toHaveBeenCalledWith('en');
+    expect(mockLanguageService.translateText).toHaveBeenCalledWith('language.selector.selected', {
+      language: 'English',
+    });
+    expect(result).toBe('Language selected: English');
   });
 });
