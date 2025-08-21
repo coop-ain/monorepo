@@ -17,14 +17,6 @@ export class UserOnlineWebsocketService extends BaseWebSocketService {
     this.setupEventListeners();
   }
 
-  public forceReconnect(): void {
-    if (!this.socket.connected) return;
-    this.socket.disconnect();
-    setTimeout(() => {
-      this.socket.connect();
-    }, 100);
-  }
-
   private setupEventListeners(): void {
     this.socket.on('users_count_updated', (stats: IOnlineUsersCount) => {
       this._userStats.set(stats);
@@ -32,5 +24,14 @@ export class UserOnlineWebsocketService extends BaseWebSocketService {
     this.socket.on('connect_error', error => {
       console.error('WebSocket connection error:', error);
     });
+  }
+
+  //When user logout or refresh token, we need to force the socket to reconnect (nothing better found for now)
+  public forceReconnect(): void {
+    if (!this.socket.connected) return;
+    this.socket.disconnect();
+    setTimeout(() => {
+      this.socket.connect();
+    }, 100);
   }
 }
