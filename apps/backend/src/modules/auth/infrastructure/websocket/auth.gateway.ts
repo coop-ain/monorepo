@@ -12,13 +12,11 @@ import { OnEvent } from '@nestjs/event-emitter';
 import { IOnlineUsersCount } from '@shared/src/lib/domain/modules/auth/online-users-count.interface';
 import { WsAuthService } from '../../../../shared/infrastructure/websocket/services/ws-auth.service';
 import { WsAuth } from '../../../../shared/infrastructure/websocket/decorators/ws-auth.decorator';
+import { corsConfig } from '../../../../shared/infrastructure/config/cors.config';
 
 @WebSocketGateway({
   namespace: '/auth',
-  cors: {
-    origin: 'http://localhost:4200',
-    credentials: true,
-  },
+  cors: corsConfig,
 })
 export class AuthGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer() server: Server;
