@@ -25,7 +25,10 @@ export class AuthGateway implements OnGatewayConnection, OnGatewayDisconnect {
   constructor(
     private readonly handleUserConnectionUseCase: HandleUserConnectionUseCase,
     private readonly wsAuthService: WsAuthService
-  ) {}
+  ) {
+    console.log('🔌 AuthGateway constructor called');
+    this.logger.log('AuthGateway initialized');
+  }
 
   @WsAuth()
   async handleConnection(client: SocketWithUser): Promise<void> {
