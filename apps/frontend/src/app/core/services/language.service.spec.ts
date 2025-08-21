@@ -51,7 +51,7 @@ describe('LanguageService', () => {
 
   it('should get language flag', () => {
     expect(service.getLanguageFlag('fr')).toBe('🇫🇷');
-    expect(service.getLanguageFlag('en')).toBe('🇬🇧');
+    expect(service.getLanguageFlag('en')).toBe('🇺🇸');
     expect(service.getLanguageFlag('invalid')).toBe('🌐');
   });
 
