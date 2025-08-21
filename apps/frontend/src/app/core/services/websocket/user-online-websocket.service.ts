@@ -1,5 +1,4 @@
 import { Injectable, signal } from '@angular/core';
-import { Observable } from 'rxjs';
 import { BaseWebSocketService } from './base-websocket.service';
 import { IOnlineUsersCount } from '@shared/src/lib/domain/modules/auth/online-users-count.interface';
 
@@ -18,39 +17,20 @@ export class UserOnlineWebsocketService extends BaseWebSocketService {
     this.setupEventListeners();
   }
 
-  protected on<T>(event: string): Observable<T> {
-    return new Observable(subscriber => {
-      const handler = (data: T) => subscriber.next(data);
-      this.socket.on(event, handler);
-
-      return () => this.socket.off(event, handler);
-    });
-  }
-
-  private setupEventListeners(): void {
-    this.socket.on('connect', () => {
-      console.log('🟢 WebSocket connected to /auth');
-    });
-
-    this.socket.on('disconnect', reason => {
-      console.log('🔴 WebSocket disconnected:', reason);
-    });
-
-    this.socket.on('connect_error', error => {
-      console.error('❌ WebSocket connection error:', error);
-    });
-
-    this.on<IOnlineUsersCount>('users_count_updated').subscribe(stats => {
-      this._userStats.set(stats);
-      console.log('📊 Stats updated:', stats);
-    });
-  }
-
   public forceReconnect(): void {
-    console.log('🔄 Forcing WebSocket reconnection');
+    if (!this.socket.connected) return;
     this.socket.disconnect();
     setTimeout(() => {
       this.socket.connect();
     }, 100);
+  }
+
+  private setupEventListeners(): void {
+    this.socket.on('users_count_updated', (stats: IOnlineUsersCount) => {
+      this._userStats.set(stats);
+    });
+    this.socket.on('connect_error', error => {
+      console.error('WebSocket connection error:', error);
+    });
   }
 }
