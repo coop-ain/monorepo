@@ -23,6 +23,7 @@ import { WsAuthService } from '../../shared/infrastructure/websocket/services/ws
   controllers:
     process.env.NODE_ENV === 'test' ? [AuthController, E2EAuthController] : [AuthController],
   providers: [
+    AuthGateway,
     {
       provide: AUTH_SERVICE,
       useExisting: JwtTokenService,
@@ -34,7 +35,6 @@ import { WsAuthService } from '../../shared/infrastructure/websocket/services/ws
     JwtStrategy,
     JwtTokenService,
     AuthCache,
-    AuthGateway,
     HandleUserConnectionUseCase,
     OnlineUsersCountService,
     WsAuthService,
