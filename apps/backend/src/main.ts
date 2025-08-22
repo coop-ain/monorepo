@@ -13,9 +13,7 @@ import { IoAdapter } from '@nestjs/platform-socket.io';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
-  console.log('🔧 Setting up WebSocket adapter...');
   app.useWebSocketAdapter(new IoAdapter(app));
-  console.log('✅ WebSocket adapter configured');
   const globalPrefix = 'api';
   app.setGlobalPrefix(globalPrefix);
 

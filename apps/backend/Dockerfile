@@ -37,6 +37,8 @@ RUN npm install --production && \
     chmod +x /app/start.sh
 
 ENV NODE_ENV=production
+ENV ENABLE_WEBSOCKETS=true
+ENV WS_TRANSPORTS=websocket,polling
 ENV PORT=3000
 EXPOSE 3000
 CMD ["/app/start.sh"]
