@@ -7,12 +7,8 @@ export function createWebSocket(
 ): Socket {
   const defaultConfig: Partial<ManagerOptions & SocketOptions> = {
     transports: ['websocket', 'polling'],
-    upgrade: true,
-    rememberUpgrade: true,
-    autoConnect: true,
-    forceNew: false,
+    autoConnect: false,
     withCredentials: true,
-    path: '/socket.io/',
   };
 
   const finalConfig = { ...defaultConfig, ...options };
