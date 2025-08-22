@@ -24,7 +24,7 @@ Then('je devrais voir tous les jeux de la première page', async ({ page }) => {
 
 Then('le premier résultat devrait contenir {string}', async ({ page }, expectedText: string) => {
   const firstGameCard = page.locator('[data-testid^="game-card-"]').first();
-  await expect(firstGameCard).toHaveAttribute('aria-label', new RegExp(expectedText, 'i'));
+  await expect(firstGameCard).toContainText(expectedText);
 });
 
 Then('je ne devrais voir aucun résultat', async ({ page }) => {
