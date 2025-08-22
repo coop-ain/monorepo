@@ -16,8 +16,12 @@ import { WsAuth } from '../../../../shared/infrastructure/websocket/decorators/w
 import { corsConfig } from '../../../../shared/infrastructure/config/cors.config';
 
 @WebSocketGateway({
-  // namespace: '/auth',
+  transports: ['websocket', 'polling'],
   cors: corsConfig,
+  allowEIO3: true,
+  path: '/socket.io/',
+  pingTimeout: 60000,
+  pingInterval: 25000,
 })
 export class AuthGateway implements OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit {
   @WebSocketServer() server: Server;

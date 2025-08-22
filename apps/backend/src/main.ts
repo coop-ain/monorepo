@@ -52,6 +52,8 @@ async function bootstrap(): Promise<void> {
   app.enableCors({
     ...corsConfig,
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    optionsSuccessStatus: 200,
   });
 
   // Route de health check
