@@ -34,6 +34,7 @@ import {
 } from '../../../../../shared/infrastructure/http/decorators/get-connected-user.decorator';
 import { AnnouncementLightDto } from '../../../application/dto/announcement-light.dto';
 import { GetAnnouncementDetailsUseCase } from '../../../application/use-cases/get-announcement-details.use-case';
+import { DiscordBotService } from '../../external/discord/discord-bot.service';
 
 @ApiTags('Announcements')
 @Controller('announcements')
@@ -47,7 +48,8 @@ export class AnnouncementController {
     private readonly getMyJoinedAnnouncementsUseCase: GetMyJoinedAnnouncementsUseCase,
     private readonly getMyPostedAnnouncementsUseCase: GetMyPostedAnnouncementsUseCase,
     private readonly cancelAnnouncementUseCase: CancelAnnouncementUseCase,
-    private readonly getAnnouncementDetaisUseCase: GetAnnouncementDetailsUseCase
+    private readonly getAnnouncementDetaisUseCase: GetAnnouncementDetailsUseCase,
+    private readonly discordBotService: DiscordBotService
   ) {}
 
   @Public()
@@ -284,5 +286,47 @@ export class AnnouncementController {
     @GetConnectedUser() connectedUser: ConnectedUser
   ): Promise<AnnouncementWithRelationsDto> {
     return await this.leaveAnnouncementUseCase.execute(announcementId, connectedUser.id);
+  }
+
+  @Public()
+  @Post('test-discord-channel')
+  async createTestDiscordChannel() {
+    try {
+      const channelName = `🎮 Test Session ${new Date().toLocaleTimeString()}`;
+      const channelId = await this.discordBotService.createVoiceChannelWithParticipants(
+        channelName,
+        '177090180111532042',
+        ['833762612181336104']
+      );
+
+      return {
+        success: true,
+        channelId,
+        channelName,
+        message: 'Channel Discord créé avec succès !',
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message,
+      };
+    }
+  }
+  @Public()
+  @Delete('test-discord-channel/:channelId')
+  async deleteTestChannel(@Param('channelId') channelId: string) {
+    try {
+      await this.discordBotService.deleteVoiceChannel(channelId);
+      return {
+        success: true,
+        channelId,
+        message: 'Channel Discord supprimé avec succès !',
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message,
+      };
+    }
   }
 }

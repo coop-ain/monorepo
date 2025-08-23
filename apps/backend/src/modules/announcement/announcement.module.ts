@@ -29,6 +29,7 @@ import { SendAnnouncementReminderTask } from './application/scheduled-tasks/send
 import { AnnouncementReminderQueueService } from './application/services/announcement-reminder-queue.service';
 import { AnnouncementGateway } from './infrastructure/websocket/announcement.gateway';
 import { GetJoinableAnnouncementCountUseCase } from './application/use-cases/get-joinable-announcement-count.use-case';
+import { DiscordBotService } from './infrastructure/external/discord/discord-bot.service';
 
 @Module({
   imports: [
@@ -68,6 +69,7 @@ import { GetJoinableAnnouncementCountUseCase } from './application/use-cases/get
     SendAnnouncementReminderTask,
     GetJoinableAnnouncementCountUseCase,
     AnnouncementGateway,
+    DiscordBotService,
   ],
   exports: [ANNOUNCEMENT_REPOSITORY, ANNOUNCEMENT_QUERY_HANDLER],
 })
