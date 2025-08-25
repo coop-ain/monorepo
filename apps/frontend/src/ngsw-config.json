@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../node_modules/@angular/service-worker/config/schema.json",
+  "index": "/index.html",
+  "assetGroups": [
+    {
+      "name": "manifest-only",
+      "installMode": "prefetch",
+      "resources": {
+        "files": ["/manifest.webmanifest", "/favicon.ico"]
+      }
+    }
+  ],
+  "dataGroups": [],
+  "navigationUrls": ["/**", "!/**/*.*", "!/**/*__*"]
+}

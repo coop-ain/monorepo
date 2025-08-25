@@ -11,7 +11,10 @@ export abstract class BaseWebSocketService {
   }
 
   public connect() {
-    this.socket.connect();
+    if (!this.socket?.connected) {
+      this.socket.connect();
+    }
+    return this.socket;
   }
   public disconnect() {
     this.socket.disconnect();
