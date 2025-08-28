@@ -318,6 +318,9 @@ export class Announcement {
     const allParticipants = [this.userId, ...this.participantIds];
     return allParticipants.filter(id => id !== newParticipantId);
   }
+  getParticipantsToNotifyOnLeave(): string[] {
+    return [this.userId, ...this.participantIds];
+  }
   getJoinNotificationDetails(
     newParticipantId: string,
     newParticipantName: string
@@ -329,6 +332,18 @@ export class Announcement {
       notification: {
         title: 'Nouveau coéquipier !',
         body: `${newParticipantName} a rejoint "${this.title}"`,
+        targetUrl: '/',
+      },
+    };
+  }
+  getLeaveNotificationDetails(newParticipantName: string): JoinAnnouncementNotification {
+    return {
+      recipientIds: this.getParticipantsToNotifyOnLeave(),
+      announcementId: this.id,
+      type: 'announcement_leaved',
+      notification: {
+        title: "Un coéquipier s'en est allé",
+        body: `${newParticipantName} a quitté "${this.title}"`,
         targetUrl: '/',
       },
     };

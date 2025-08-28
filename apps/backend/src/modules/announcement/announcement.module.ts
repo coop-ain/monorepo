@@ -16,9 +16,10 @@ import { CancelAnnouncementUseCase } from './application/use-cases/cancel-announ
 import { AuthModule } from '../auth/auth.module';
 import { GetAnnouncementDetailsUseCase } from './application/use-cases/get-announcement-details.use-case';
 import { NotificationModule } from '../notification/notification.module';
+import { UserModule } from '../user/user.module';
 
 @Module({
-  imports: [PostgresqlModule, forwardRef(() => AuthModule), NotificationModule],
+  imports: [PostgresqlModule, forwardRef(() => AuthModule), UserModule, NotificationModule],
   controllers: [AnnouncementController],
   providers: [
     {
