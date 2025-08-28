@@ -1,3 +1,4 @@
+import { USER_REPOSITORY } from '../../../../../../src/modules/user/domain/ports/user.repository.interface';
 import { Test, TestingModule } from '@nestjs/testing';
 import { LeaveAnnouncementUseCase } from '../../../../../../src/modules/announcement/application/use-cases/leave-announcement.use-case';
 import {
@@ -12,11 +13,24 @@ import { Announcement } from '../../../../../../src/modules/announcement/domain/
 import { AnnouncementStatus, AnnouncementTag } from '../../../../../../../../shared/src';
 import { AnnouncementWithRelationsDto } from '../../../../../../src/modules/announcement/application/dto/announcement-with-relations.dto';
 import { NotFoundException } from '@nestjs/common';
+import { WebPushService } from '../../../../../../src/modules/notification/infrastructure/services/web-push.service';
+
+jest.mock(
+  '../../../../../../src/modules/notification/infrastructure/services/web-push.service',
+  () => {
+    return {
+      WebPushService: jest.fn().mockImplementation(() => ({
+        sendToUsers: jest.fn().mockResolvedValue(undefined),
+      })),
+    };
+  }
+);
 
 describe('LeaveAnnouncementUseCase', () => {
   let useCase: LeaveAnnouncementUseCase;
   let mockRepository: jest.Mocked<IAnnouncementRepository>;
   let mockQueryHandler: jest.Mocked<IAnnouncementQueryHandler>;
+  let mockWebPushService: jest.Mocked<WebPushService>;
 
   const mockUserId = 'user123';
   const mockAnnouncementId = 'announcement456';
@@ -97,6 +111,12 @@ describe('LeaveAnnouncementUseCase', () => {
       findUserJoinedAnnouncements: jest.fn(),
       findUserPostedAnnouncements: jest.fn(),
     };
+    const mockUserRepoValue = {
+      findById: jest.fn().mockResolvedValue({
+        id: mockUserId,
+        displayName: 'Test User',
+      }),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -109,12 +129,18 @@ describe('LeaveAnnouncementUseCase', () => {
           provide: ANNOUNCEMENT_QUERY_HANDLER,
           useValue: mockQueryHandlerValue,
         },
+        WebPushService,
+        {
+          provide: USER_REPOSITORY,
+          useValue: mockUserRepoValue,
+        },
       ],
     }).compile();
 
     useCase = module.get<LeaveAnnouncementUseCase>(LeaveAnnouncementUseCase);
     mockRepository = module.get(ANNOUNCEMENT_REPOSITORY);
     mockQueryHandler = module.get(ANNOUNCEMENT_QUERY_HANDLER);
+    mockWebPushService = module.get(WebPushService);
   });
 
   describe('execute', () => {
