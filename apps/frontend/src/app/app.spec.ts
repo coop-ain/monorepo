@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { App } from './app';
 import { TranslateModule } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
+import { SwPush, SwUpdate } from '@angular/service-worker';
 
 describe('App', () => {
   let httpTestingController: HttpTestingController;
@@ -22,6 +23,8 @@ describe('App', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: MessageService, useValue: messageServiceMock },
+        { provide: SwUpdate, useValue: {} },
+        { provide: SwPush, useValue: {} },
       ],
     }).compileComponents();
 
