@@ -17,7 +17,6 @@ export * from './lib/domain/modules/announcement/update-announcement-data.interf
 export * from './lib/domain/modules/announcement/create-announcement-data.interface';
 export * from './lib/domain/modules/announcement/join-announcement-notification.interface';
 export * from './lib/interfaces/announcement/announcement-with-relations.interface';
-export * from './lib/interfaces/announcement/angular-notification-payload.interface';
 export * from './lib/interfaces/announcement/announcement.interface';
 export * from './lib/interfaces/announcement/announcement-filter.interface';
 
