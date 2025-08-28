@@ -1,4 +1,4 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import {
   ANNOUNCEMENT_REPOSITORY,
   IAnnouncementRepository,
@@ -8,14 +8,17 @@ import {
   IAnnouncementQueryHandler,
 } from '../ports/announcement-query.handler';
 import { AnnouncementWithRelationsDto } from '../dto/announcement-with-relations.dto';
+import { WebPushService } from '../../../notification/infrastructure/services/web-push.service';
 
 @Injectable()
 export class JoinAnnouncementUseCase {
+  private readonly logger = new Logger(JoinAnnouncementUseCase.name);
   constructor(
     @Inject(ANNOUNCEMENT_REPOSITORY)
     private readonly announcementRepository: IAnnouncementRepository,
     @Inject(ANNOUNCEMENT_QUERY_HANDLER)
-    private readonly announcementQueryHandler: IAnnouncementQueryHandler
+    private readonly announcementQueryHandler: IAnnouncementQueryHandler,
+    private readonly webPushService: WebPushService
   ) {}
 
   async execute(announcementId: string, userId: string): Promise<AnnouncementWithRelationsDto> {
@@ -35,6 +38,23 @@ export class JoinAnnouncementUseCase {
         status: existing.status,
       });
     }
-    return await this.announcementQueryHandler.findAnnouncementWithDetails(announcementId, userId);
+
+    const fullAnnouncement = await this.announcementQueryHandler.findAnnouncementWithDetails(
+      announcementId,
+      userId
+    );
+    //Envoyer les notifications PUSH
+    this.logger.log('Sending push notifications');
+    const newParticipant = fullAnnouncement.participants.find(p => p.id === userId);
+    const notificationInfos = existing.getJoinNotificationDetails(
+      userId,
+      newParticipant.displayName
+    );
+    this.logger.log('Sending notifications to users: ' + notificationInfos.recipientIds.join(','));
+    await this.webPushService.sendToUsers(
+      notificationInfos.recipientIds,
+      notificationInfos.notification
+    );
+    return fullAnnouncement;
   }
 }

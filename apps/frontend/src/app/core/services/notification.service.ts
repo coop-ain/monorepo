@@ -2,11 +2,13 @@ import { inject, Injectable } from '@angular/core';
 import { env } from '../../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { lastValueFrom } from 'rxjs';
+import { SwPush } from '@angular/service-worker';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
   private readonly apiUrl = `${env.apiUrl}/notifications`;
   private readonly http = inject(HttpClient);
+  private readonly swPush = inject(SwPush);
   public async requestNotificationPermission() {
     if (Notification.permission !== 'default') {
       return;
@@ -16,13 +18,14 @@ export class NotificationService {
       await this.getOrCreateSubscription();
     }
   }
-
   private async getOrCreateSubscription() {
     try {
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: env.vapidPublicKey,
+      if (!this.swPush.isEnabled) {
+        console.log('Service Worker pas activé');
+        return;
+      }
+      const subscription = await this.swPush.requestSubscription({
+        serverPublicKey: env.vapidPublicKey,
       });
       await this.subscribeToBackend(subscription);
     } catch (error) {

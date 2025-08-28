@@ -2,7 +2,11 @@ import { AnnouncementModel } from '../../../../shared/infrastructure/database/po
 import { AnnouncementStatus } from '@shared/src/lib/enums/AnnouncementStatus.enum';
 import { AnnouncementTag } from '@shared/src/lib/enums/AnnouncementTag.enum';
 import { AnnouncementException } from '../exceptions/announcement.exceptions';
-import { ICreateAnnouncementData, IUpdateAnnouncementData } from '@shared/src';
+import {
+  ICreateAnnouncementData,
+  IUpdateAnnouncementData,
+  JoinAnnouncementNotification,
+} from '@shared/src';
 
 export class Announcement {
   static readonly ONE_HOUR_S = 60 * 60;
@@ -305,5 +309,28 @@ export class Announcement {
   ensureCorrectStatus(): boolean {
     const newStatus = this.updateStatusBasedOnConditions();
     return newStatus !== undefined;
+  }
+
+  /**
+   * Notifications PUSH
+   */
+  getParticipantsToNotifyOnJoin(newParticipantId: string): string[] {
+    const allParticipants = [this.userId, ...this.participantIds];
+    return allParticipants.filter(id => id !== newParticipantId);
+  }
+  getJoinNotificationDetails(
+    newParticipantId: string,
+    newParticipantName: string
+  ): JoinAnnouncementNotification {
+    return {
+      recipientIds: this.getParticipantsToNotifyOnJoin(newParticipantId),
+      announcementId: this.id,
+      type: 'announcement_joined',
+      notification: {
+        title: 'Nouveau coéquipier !',
+        body: `${newParticipantName} a rejoint "${this.title}"`,
+        targetUrl: '/',
+      },
+    };
   }
 }

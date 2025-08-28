@@ -39,4 +39,13 @@ export class NotificationSubscriptionRepository {
       where: { userId },
     });
   }
+  async findByUserIds(userIds: string[]): Promise<NotificationSubscription[]> {
+    return this.prisma.notificationSubscription.findMany({
+      where: {
+        userId: {
+          in: userIds,
+        },
+      },
+    });
+  }
 }

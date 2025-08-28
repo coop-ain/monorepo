@@ -15,9 +15,10 @@ import { GetMyPostedAnnouncementsUseCase } from './application/use-cases/get-my-
 import { CancelAnnouncementUseCase } from './application/use-cases/cancel-announcement.use-case';
 import { AuthModule } from '../auth/auth.module';
 import { GetAnnouncementDetailsUseCase } from './application/use-cases/get-announcement-details.use-case';
+import { NotificationModule } from '../notification/notification.module';
 
 @Module({
-  imports: [PostgresqlModule, forwardRef(() => AuthModule)],
+  imports: [PostgresqlModule, forwardRef(() => AuthModule), NotificationModule],
   controllers: [AnnouncementController],
   providers: [
     {
