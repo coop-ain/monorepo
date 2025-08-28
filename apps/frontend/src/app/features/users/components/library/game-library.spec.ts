@@ -3,6 +3,7 @@ import { GameLibrary } from './game-library';
 import { TranslateModule } from '@ngx-translate/core';
 import { provideHttpClient } from '@angular/common/http';
 import { MessageService } from 'primeng/api';
+import { SwPush } from '@angular/service-worker';
 
 describe('GameLibrary', () => {
   let component: GameLibrary;
@@ -11,7 +12,7 @@ describe('GameLibrary', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [GameLibrary, TranslateModule.forRoot()],
-      providers: [provideHttpClient(), MessageService],
+      providers: [provideHttpClient(), MessageService, { provide: SwPush, useValue: {} }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(GameLibrary);

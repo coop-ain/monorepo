@@ -8,6 +8,7 @@ import { PLATFORM_ID } from '@angular/core';
 import { UtilsService } from '../../../../core/services/utils.service';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { provideHttpClient } from '@angular/common/http';
+import { SwPush } from '@angular/service-worker';
 
 class MockIntersectionObserver {
   observe = jest.fn();
@@ -70,6 +71,7 @@ describe('Games Component - Unit Tests', () => {
         { provide: GameStore, useValue: mockGameStore },
         { provide: UtilsService, useValue: mockUtilsService },
         { provide: PLATFORM_ID, useValue: 'browser' },
+        { provide: SwPush, useValue: {} },
       ],
     }).compileComponents();
 
