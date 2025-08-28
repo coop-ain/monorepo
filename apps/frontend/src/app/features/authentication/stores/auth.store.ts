@@ -1,9 +1,10 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { env } from '../../../../environments/environment';
 import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http';
 import { catchError, finalize, firstValueFrom, map, of, tap } from 'rxjs';
 import { IUser } from '@shared/src/lib/interfaces/user/user.interface';
 import { UserOnlineWebsocketService } from '../../../core/services/websocket/user-online-websocket.service';
+import { NotificationService } from '../../../core/services/notification.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthStore {
@@ -23,6 +24,15 @@ export class AuthStore {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${env.apiUrl}/auth`;
   private readonly websocketService = inject(UserOnlineWebsocketService);
+  private readonly notificationService = inject(NotificationService);
+
+  public constructor() {
+    effect(() => {
+      if (this.isAuthenticated()) {
+        void this.notificationService.requestNotificationPermission();
+      }
+    });
+  }
 
   public loginWithDiscord(): void {
     window.location.href = `${this.apiUrl}/discord`;

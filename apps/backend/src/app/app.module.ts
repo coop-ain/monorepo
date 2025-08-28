@@ -13,6 +13,7 @@ import { OptionalJwtCookieGuard } from '../shared/infrastructure/http/guards/opt
 import { AnnouncementModule } from '../modules/announcement/announcement.module';
 import { TasksModule } from '../modules/tasks/tasks.module';
 import { EventEmitterModule } from '@nestjs/event-emitter';
+import { NotificationModule } from '../modules/notification/notification.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
     GameModule,
     AnnouncementModule,
     TasksModule,
+    NotificationModule,
   ],
   controllers: [AppController],
   providers: [
