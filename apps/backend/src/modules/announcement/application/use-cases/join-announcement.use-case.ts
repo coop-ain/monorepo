@@ -43,8 +43,8 @@ export class JoinAnnouncementUseCase {
       announcementId,
       userId
     );
+
     //Envoyer les notifications PUSH
-    this.logger.log('Sending push notifications');
     const newParticipant = fullAnnouncement.participants.find(p => p.id === userId);
     const notificationInfos = existing.getJoinNotificationDetails(
       userId,

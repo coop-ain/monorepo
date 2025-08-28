@@ -1,3 +1,14 @@
+jest.mock(
+  '../../../../../../src/modules/notification/infrastructure/services/web-push.service',
+  () => {
+    return {
+      WebPushService: jest.fn().mockImplementation(() => ({
+        sendToUsers: jest.fn().mockResolvedValue(undefined),
+      })),
+    };
+  }
+);
+
 import { Test, TestingModule } from '@nestjs/testing';
 import { JoinAnnouncementUseCase } from '../../../../../../src/modules/announcement/application/use-cases/join-announcement.use-case';
 import {
@@ -12,11 +23,13 @@ import { Announcement } from '../../../../../../src/modules/announcement/domain/
 import { AnnouncementWithRelationsDto } from '../../../../../../src/modules/announcement/application/dto/announcement-with-relations.dto';
 import { NotFoundException } from '@nestjs/common';
 import { AnnouncementStatus, AnnouncementTag } from '../../../../../../../../shared/src';
+import { WebPushService } from '../../../../../../src/modules/notification/infrastructure/services/web-push.service';
 
 describe('JoinAnnouncementUseCase', () => {
   let useCase: JoinAnnouncementUseCase;
   let mockRepository: jest.Mocked<IAnnouncementRepository>;
   let mockQueryHandler: jest.Mocked<IAnnouncementQueryHandler>;
+  let mockWebPushService: jest.Mocked<WebPushService>;
 
   const mockUserId = 'user123';
   const mockAnnouncementId = 'announcement456';
@@ -97,7 +110,6 @@ describe('JoinAnnouncementUseCase', () => {
       removeParticipant: jest.fn(),
       hasActiveAnnouncementForGame: jest.fn(),
     };
-
     const mockQueryHandlerValue: jest.Mocked<IAnnouncementQueryHandler> = {
       findAnnouncementWithDetails: jest.fn(),
       findGameAnnouncements: jest.fn(),
@@ -116,12 +128,14 @@ describe('JoinAnnouncementUseCase', () => {
           provide: ANNOUNCEMENT_QUERY_HANDLER,
           useValue: mockQueryHandlerValue,
         },
+        WebPushService,
       ],
     }).compile();
 
     useCase = module.get<JoinAnnouncementUseCase>(JoinAnnouncementUseCase);
     mockRepository = module.get(ANNOUNCEMENT_REPOSITORY);
     mockQueryHandler = module.get(ANNOUNCEMENT_QUERY_HANDLER);
+    mockWebPushService = module.get(WebPushService);
   });
 
   describe('execute', () => {
