@@ -99,12 +99,6 @@ describe('LeaveAnnouncementUseCase', () => {
       findUserJoinedAnnouncements: jest.fn(),
       findUserPostedAnnouncements: jest.fn(),
     };
-    const mockUserRepoValue = {
-      findById: jest.fn().mockResolvedValue({
-        id: mockUserId,
-        displayName: 'Test User',
-      }),
-    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
