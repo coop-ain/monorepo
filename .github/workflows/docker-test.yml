@@ -48,6 +48,9 @@ jobs:
             -e POSTGRES_URL="${POSTGRES_URL}" \
             -e JWT_SECRET="${JWT_SECRET}" \
             -e JWT_REFRESH_SECRET="${JWT_REFRESH_SECRET}" \
+            -e VAPID_PUBLIC_KEY="${{ secrets.VAPID_PUBLIC_KEY }}" \
+            -e VAPID_PRIVATE_KEY="${{ secrets.VAPID_PRIVATE_KEY }}" \
+            -e EMAIL="${{ secrets.EMAIL }}" \
             test-backend
 
           sleep 15
