@@ -1,14 +1,3 @@
-jest.mock(
-  '../../../../../../src/modules/notification/infrastructure/services/web-push.service',
-  () => {
-    return {
-      WebPushService: jest.fn().mockImplementation(() => ({
-        sendToUsers: jest.fn().mockResolvedValue(undefined),
-      })),
-    };
-  }
-);
-
 import { Test, TestingModule } from '@nestjs/testing';
 import { JoinAnnouncementUseCase } from '../../../../../../src/modules/announcement/application/use-cases/join-announcement.use-case';
 import {
@@ -23,13 +12,13 @@ import { Announcement } from '../../../../../../src/modules/announcement/domain/
 import { AnnouncementWithRelationsDto } from '../../../../../../src/modules/announcement/application/dto/announcement-with-relations.dto';
 import { NotFoundException } from '@nestjs/common';
 import { AnnouncementStatus, AnnouncementTag } from '../../../../../../../../shared/src';
-import { WebPushService } from '../../../../../../src/modules/notification/infrastructure/services/web-push.service';
+import { DomainEventPublisher } from '../../../../../../src/shared/application/services/domain-event-publisher.service';
 
 describe('JoinAnnouncementUseCase', () => {
   let useCase: JoinAnnouncementUseCase;
   let mockRepository: jest.Mocked<IAnnouncementRepository>;
   let mockQueryHandler: jest.Mocked<IAnnouncementQueryHandler>;
-  let mockWebPushService: jest.Mocked<WebPushService>;
+  let mockDomainEventPublisher: jest.Mocked<DomainEventPublisher>;
 
   const mockUserId = 'user123';
   const mockAnnouncementId = 'announcement456';
@@ -128,14 +117,19 @@ describe('JoinAnnouncementUseCase', () => {
           provide: ANNOUNCEMENT_QUERY_HANDLER,
           useValue: mockQueryHandlerValue,
         },
-        WebPushService,
+        {
+          provide: DomainEventPublisher,
+          useValue: {
+            publishEventsFromAggregate: jest.fn().mockResolvedValue(undefined),
+          },
+        },
       ],
     }).compile();
 
     useCase = module.get<JoinAnnouncementUseCase>(JoinAnnouncementUseCase);
     mockRepository = module.get(ANNOUNCEMENT_REPOSITORY);
     mockQueryHandler = module.get(ANNOUNCEMENT_QUERY_HANDLER);
-    mockWebPushService = module.get(WebPushService);
+    mockDomainEventPublisher = module.get(DomainEventPublisher);
   });
 
   describe('execute', () => {
