@@ -24,27 +24,27 @@
     {
       "src": "assets/pwa/app-1.webp",
       "sizes": "1920x1080",
-      "type": "image/png",
+      "type": "image/webp",
       "form_factor": "wide",
       "label": "Page d'accueil - Vue jeux"
     },
     {
       "src": "assets/pwa/app-2.webp",
       "sizes": "1920x1080",
-      "type": "image/png",
+      "type": "image/webp",
       "form_factor": "wide",
       "label": "Annonce de jeux"
     },
     {
       "src": "assets/pwa/app-1-mobile.webp",
       "sizes": "390x844",
-      "type": "image/png",
+      "type": "image/webp",
       "label": "Page d'accueil mobile - Vue jeux"
     },
     {
       "src": "assets/pwa/app-2-mobile.webp",
       "sizes": "390x844",
-      "type": "image/png",
+      "type": "image/webp",
       "label": "Annonce de jeux mobile"
     }
   ]
