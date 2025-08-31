@@ -12,11 +12,13 @@ import { Announcement } from '../../../../../../src/modules/announcement/domain/
 import { AnnouncementWithRelationsDto } from '../../../../../../src/modules/announcement/application/dto/announcement-with-relations.dto';
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { AnnouncementStatus, AnnouncementTag } from '../../../../../../../../shared/src';
+import { DomainEventPublisher } from '../../../../../../src/shared/application/services/domain-event-publisher.service';
 
 describe('CancelAnnouncementUseCase', () => {
   let useCase: CancelAnnouncementUseCase;
   let mockRepository: jest.Mocked<IAnnouncementRepository>;
   let mockQueryHandler: jest.Mocked<IAnnouncementQueryHandler>;
+  let mockDomainEventPublisher: jest.Mocked<DomainEventPublisher>;
 
   const mockUserId = 'user123';
   const mockAnnouncementId = 'announcement456';
@@ -100,12 +102,19 @@ describe('CancelAnnouncementUseCase', () => {
           provide: ANNOUNCEMENT_QUERY_HANDLER,
           useValue: mockQueryHandlerValue,
         },
+        {
+          provide: DomainEventPublisher,
+          useValue: {
+            publishEventsFromAggregate: jest.fn().mockResolvedValue(undefined),
+          },
+        },
       ],
     }).compile();
 
     useCase = module.get<CancelAnnouncementUseCase>(CancelAnnouncementUseCase);
     mockRepository = module.get(ANNOUNCEMENT_REPOSITORY);
     mockQueryHandler = module.get(ANNOUNCEMENT_QUERY_HANDLER);
+    mockDomainEventPublisher = module.get(DomainEventPublisher);
   });
 
   describe('execute', () => {
