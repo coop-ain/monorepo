@@ -22,6 +22,11 @@ import { AnnouncementStatusChangedHandler } from './application/event-handlers/a
 import { ParticipantJoinedHandler } from './application/event-handlers/participant-joined.handler';
 import { ParticipantLeftHandler } from './application/event-handlers/participant-left.handler';
 import { DomainEventPublisher } from '../../shared/application/services/domain-event-publisher.service';
+import { BullModule } from '@nestjs/bull';
+import { AnnouncementCreatedHandler } from './application/event-handlers/announcement-created.handler';
+import { SessionDateUpdatedHandler } from './application/event-handlers/session-date-updated.handler';
+import { SendAnnouncementReminderTask } from './application/scheduled-tasks/send-announcement-reminder-task';
+import { AnnouncementReminderQueueService } from './application/services/announcement-reminder-queue.service';
 
 @Module({
   imports: [
@@ -30,6 +35,7 @@ import { DomainEventPublisher } from '../../shared/application/services/domain-e
     UserModule,
     NotificationModule,
     CqrsModule,
+    BullModule.registerQueue({ name: 'reminders' }),
   ],
   controllers: [AnnouncementController],
   providers: [
@@ -54,6 +60,10 @@ import { DomainEventPublisher } from '../../shared/application/services/domain-e
     ParticipantLeftHandler,
     ParticipantJoinedHandler,
     DomainEventPublisher,
+    AnnouncementCreatedHandler,
+    SessionDateUpdatedHandler,
+    AnnouncementReminderQueueService,
+    SendAnnouncementReminderTask,
   ],
   exports: [ANNOUNCEMENT_REPOSITORY, ANNOUNCEMENT_QUERY_HANDLER],
 })

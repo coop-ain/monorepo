@@ -7,6 +7,7 @@ import {
   IAnnouncementQueryHandler,
 } from '../ports/announcement-query.handler';
 import { AnnouncementStatus } from '@shared/src';
+import { AnnouncementReminderQueueService } from '../services/announcement-reminder-queue.service';
 
 @EventsHandler(AnnouncementStatusChangedEvent)
 export class AnnouncementStatusChangedHandler
@@ -17,7 +18,8 @@ export class AnnouncementStatusChangedHandler
   constructor(
     private readonly webPushService: WebPushService,
     @Inject(ANNOUNCEMENT_QUERY_HANDLER)
-    private readonly queryHandler: IAnnouncementQueryHandler
+    private readonly queryHandler: IAnnouncementQueryHandler,
+    private readonly reminderService: AnnouncementReminderQueueService
   ) {}
 
   async handle(event: AnnouncementStatusChangedEvent): Promise<void> {
@@ -29,6 +31,7 @@ export class AnnouncementStatusChangedHandler
       await this.sendGroupCompleteNotification(event.announcementId);
     } else if (event.newStatus === AnnouncementStatus.CANCELLED) {
       await this.sendParticipantsCancelNotification(event.announcementId);
+      await this.reminderService.cancelReminder(event.announcementId);
     }
   }
 

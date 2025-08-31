@@ -7,6 +7,8 @@ import { AnnouncementStatusChangedEvent } from '../events/announcement-status-ch
 import { AggregateRoot } from '../../../../shared/domain/aggregate-root.base';
 import { ParticipantJoinedEvent } from '../events/participant-joined.event';
 import { ParticipantLeftEvent } from '../events/participant-left.event';
+import { AnnouncementCreatedEvent } from '../events/announcement-created.event';
+import { SessionDateUpdatedEvent } from '../events/session-date-updated.event';
 
 export class Announcement extends AggregateRoot {
   static readonly ONE_HOUR_S = 60 * 60;
@@ -76,6 +78,10 @@ export class Announcement extends AggregateRoot {
       ...data,
       status: AnnouncementStatus.OPEN,
     };
+  }
+
+  emitCreatedEvent(): void {
+    this.addDomainEvent(new AnnouncementCreatedEvent(this.id, this.sessionDate));
   }
 
   static areWantedPlayersFull(nbPlayers: number, nbWantedPlayer: number): boolean {
@@ -221,6 +227,12 @@ export class Announcement extends AggregateRoot {
     }
     if (updateData.tags !== undefined) {
       if (!updateData.tags?.length) throw AnnouncementException.emptyTags();
+    }
+  }
+
+  emitSessionDateUpdatedEvent(oldSessionDate: number, newSessionDate: number): void {
+    if (oldSessionDate !== newSessionDate) {
+      this.addDomainEvent(new SessionDateUpdatedEvent(this.id, oldSessionDate, newSessionDate));
     }
   }
 

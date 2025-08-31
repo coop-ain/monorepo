@@ -14,11 +14,13 @@ import { CommonException } from '../../../../../../src/shared/domain/exceptions/
 import { AnnouncementException } from '../../../../../../src/modules/announcement/domain/exceptions/announcement.exceptions';
 import { AnnouncementStatus, AnnouncementTag } from '../../../../../../../../shared/src';
 import { AnnouncementWithRelationsDto } from '../../../../../../src/modules/announcement/application/dto/announcement-with-relations.dto';
+import { DomainEventPublisher } from '../../../../../../src/shared/application/services/domain-event-publisher.service';
 
 describe('PostAnnouncementUseCase', () => {
   let useCase: PostAnnouncementUseCase;
   let mockRepository: jest.Mocked<IAnnouncementRepository>;
   let mockQueryHandler: jest.Mocked<IAnnouncementQueryHandler>;
+  let mockDomainEventPublisher: jest.Mocked<DomainEventPublisher>;
 
   const mockUserId = 'user123';
   const mockGameId = 'game456';
@@ -119,12 +121,19 @@ describe('PostAnnouncementUseCase', () => {
           provide: ANNOUNCEMENT_QUERY_HANDLER,
           useValue: mockQueryHandlerValue,
         },
+        {
+          provide: DomainEventPublisher,
+          useValue: {
+            publishEventsFromAggregate: jest.fn().mockResolvedValue(undefined),
+          },
+        },
       ],
     }).compile();
 
     useCase = module.get<PostAnnouncementUseCase>(PostAnnouncementUseCase);
     mockRepository = module.get(ANNOUNCEMENT_REPOSITORY);
     mockQueryHandler = module.get(ANNOUNCEMENT_QUERY_HANDLER);
+    mockDomainEventPublisher = module.get(DomainEventPublisher);
   });
 
   describe('execute', () => {

@@ -9,6 +9,7 @@ import {
   IAnnouncementQueryHandler,
 } from '../ports/announcement-query.handler';
 import { AnnouncementWithRelationsDto } from '../dto/announcement-with-relations.dto';
+import { DomainEventPublisher } from '../../../../shared/application/services/domain-event-publisher.service';
 
 @Injectable()
 export class UpdateAnnouncementUseCase {
@@ -16,7 +17,8 @@ export class UpdateAnnouncementUseCase {
     @Inject(ANNOUNCEMENT_REPOSITORY)
     private readonly announcementRepository: IAnnouncementRepository,
     @Inject(ANNOUNCEMENT_QUERY_HANDLER)
-    private readonly announcementQueryHandler: IAnnouncementQueryHandler
+    private readonly announcementQueryHandler: IAnnouncementQueryHandler,
+    private readonly domainEventPublisher: DomainEventPublisher
   ) {}
 
   async execute(
@@ -27,11 +29,16 @@ export class UpdateAnnouncementUseCase {
     const existing = await this.announcementRepository.findById(announcementId);
     if (!existing) throw new NotFoundException('Announcement not found');
 
+    const oldSessionDate = existing.sessionDate;
     existing.validateUpdate(updateData, userId);
     const updatedAnnouncement = await this.announcementRepository.update(
       announcementId,
       updateData
     );
+    if (updatedAnnouncement && updateData.sessionDate) {
+      updatedAnnouncement.emitSessionDateUpdatedEvent(oldSessionDate, updateData.sessionDate);
+      await this.domainEventPublisher.publishEventsFromAggregate(updatedAnnouncement);
+    }
     return await this.announcementQueryHandler.findAnnouncementWithDetails(
       updatedAnnouncement.id,
       userId

@@ -14,6 +14,7 @@ import { AnnouncementModule } from '../modules/announcement/announcement.module'
 import { TasksModule } from '../modules/tasks/tasks.module';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { NotificationModule } from '../modules/notification/notification.module';
+import { BullConfigModule } from '../shared/infrastructure/tools/bull/bull-config.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { NotificationModule } from '../modules/notification/notification.module'
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
       ignoreEnvFile: process.env.NODE_ENV === 'production',
     }),
+    BullConfigModule,
     EventEmitterModule.forRoot(),
     DatabaseModule,
     AuthModule,

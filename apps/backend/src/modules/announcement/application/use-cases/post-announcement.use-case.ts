@@ -11,6 +11,7 @@ import {
   IAnnouncementQueryHandler,
 } from '../ports/announcement-query.handler';
 import { CommonException } from '../../../../shared/domain/exceptions/common.exceptions';
+import { DomainEventPublisher } from '../../../../shared/application/services/domain-event-publisher.service';
 
 @Injectable()
 export class PostAnnouncementUseCase {
@@ -18,7 +19,8 @@ export class PostAnnouncementUseCase {
     @Inject(ANNOUNCEMENT_REPOSITORY)
     private readonly announcementRepository: IAnnouncementRepository,
     @Inject(ANNOUNCEMENT_QUERY_HANDLER)
-    private readonly announcementQueryHandler: IAnnouncementQueryHandler
+    private readonly announcementQueryHandler: IAnnouncementQueryHandler,
+    private readonly domainEventPublisher: DomainEventPublisher
   ) {}
 
   async execute(
@@ -44,6 +46,8 @@ export class PostAnnouncementUseCase {
 
     const createdAnnouncement = await this.announcementRepository.create(validatedData, userId);
 
+    createdAnnouncement.emitCreatedEvent();
+
     const result = await this.announcementQueryHandler.findAnnouncementWithDetails(
       createdAnnouncement.id,
       userId
@@ -55,6 +59,8 @@ export class PostAnnouncementUseCase {
         'failed to retrieve created announcement'
       );
     }
+
+    await this.domainEventPublisher.publishEventsFromAggregate(createdAnnouncement);
 
     return result;
   }
