@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   ANNOUNCEMENT_REPOSITORY,
   IAnnouncementRepository,
@@ -8,17 +8,16 @@ import {
   IAnnouncementQueryHandler,
 } from '../ports/announcement-query.handler';
 import { AnnouncementWithRelationsDto } from '../dto/announcement-with-relations.dto';
-import { WebPushService } from '../../../notification/infrastructure/services/web-push.service';
+import { DomainEventPublisher } from '../../../../shared/application/services/domain-event-publisher.service';
 
 @Injectable()
 export class JoinAnnouncementUseCase {
-  private readonly logger = new Logger(JoinAnnouncementUseCase.name);
   constructor(
     @Inject(ANNOUNCEMENT_REPOSITORY)
     private readonly announcementRepository: IAnnouncementRepository,
     @Inject(ANNOUNCEMENT_QUERY_HANDLER)
     private readonly announcementQueryHandler: IAnnouncementQueryHandler,
-    private readonly webPushService: WebPushService
+    private readonly domainEventPublisher: DomainEventPublisher
   ) {}
 
   async execute(announcementId: string, userId: string): Promise<AnnouncementWithRelationsDto> {
@@ -27,11 +26,8 @@ export class JoinAnnouncementUseCase {
       throw new NotFoundException('Announcement not found');
     }
 
-    existing.canAddParticipant(userId);
-
+    existing.addParticipant(userId);
     await this.announcementRepository.addParticipant(userId, announcementId);
-
-    existing.participantIds.push(userId);
     const statusChanged = existing.ensureCorrectStatus();
     if (statusChanged) {
       await this.announcementRepository.update(announcementId, {
@@ -39,22 +35,7 @@ export class JoinAnnouncementUseCase {
       });
     }
 
-    const fullAnnouncement = await this.announcementQueryHandler.findAnnouncementWithDetails(
-      announcementId,
-      userId
-    );
-
-    //Envoyer les notifications PUSH
-    const newParticipant = fullAnnouncement.participants.find(p => p.id === userId);
-    const notificationInfos = existing.getJoinNotificationDetails(
-      userId,
-      newParticipant.displayName
-    );
-    this.logger.log('Sending notifications to users: ' + notificationInfos.recipientIds.join(','));
-    await this.webPushService.sendToUsers(
-      notificationInfos.recipientIds,
-      notificationInfos.notification
-    );
-    return fullAnnouncement;
+    await this.domainEventPublisher.publishEventsFromAggregate(existing);
+    return await this.announcementQueryHandler.findAnnouncementWithDetails(announcementId, userId);
   }
 }

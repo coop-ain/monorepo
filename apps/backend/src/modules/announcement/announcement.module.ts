@@ -17,9 +17,20 @@ import { AuthModule } from '../auth/auth.module';
 import { GetAnnouncementDetailsUseCase } from './application/use-cases/get-announcement-details.use-case';
 import { NotificationModule } from '../notification/notification.module';
 import { UserModule } from '../user/user.module';
+import { CqrsModule } from '@nestjs/cqrs';
+import { AnnouncementStatusChangedHandler } from './application/event-handlers/announcement-status-changed.handler';
+import { ParticipantJoinedHandler } from './application/event-handlers/participant-joined.handler';
+import { ParticipantLeftHandler } from './application/event-handlers/participant-left.handler';
+import { DomainEventPublisher } from '../../shared/application/services/domain-event-publisher.service';
 
 @Module({
-  imports: [PostgresqlModule, forwardRef(() => AuthModule), UserModule, NotificationModule],
+  imports: [
+    PostgresqlModule,
+    forwardRef(() => AuthModule),
+    UserModule,
+    NotificationModule,
+    CqrsModule,
+  ],
   controllers: [AnnouncementController],
   providers: [
     {
@@ -39,6 +50,10 @@ import { UserModule } from '../user/user.module';
     GetMyPostedAnnouncementsUseCase,
     CancelAnnouncementUseCase,
     GetAnnouncementDetailsUseCase,
+    AnnouncementStatusChangedHandler,
+    ParticipantLeftHandler,
+    ParticipantJoinedHandler,
+    DomainEventPublisher,
   ],
   exports: [ANNOUNCEMENT_REPOSITORY, ANNOUNCEMENT_QUERY_HANDLER],
 })
