@@ -24,7 +24,8 @@
             "glob": "**/*",
             "input": "apps/frontend/src/assets",
             "output": "assets"
-          }
+          },
+          "apps/frontend/src/manifest.webmanifest"
         ],
         "styles": ["apps/frontend/src/styles.scss"]
       },
@@ -36,6 +37,7 @@
           "namedChunks": false,
           "aot": true,
           "extractLicenses": true,
+          "serviceWorker": "apps/frontend/src/ngsw-config.json",
           "budgets": [
             {
               "type": "initial",

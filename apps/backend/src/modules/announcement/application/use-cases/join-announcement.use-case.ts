@@ -8,6 +8,7 @@ import {
   IAnnouncementQueryHandler,
 } from '../ports/announcement-query.handler';
 import { AnnouncementWithRelationsDto } from '../dto/announcement-with-relations.dto';
+import { DomainEventPublisher } from '../../../../shared/application/services/domain-event-publisher.service';
 
 @Injectable()
 export class JoinAnnouncementUseCase {
@@ -15,7 +16,8 @@ export class JoinAnnouncementUseCase {
     @Inject(ANNOUNCEMENT_REPOSITORY)
     private readonly announcementRepository: IAnnouncementRepository,
     @Inject(ANNOUNCEMENT_QUERY_HANDLER)
-    private readonly announcementQueryHandler: IAnnouncementQueryHandler
+    private readonly announcementQueryHandler: IAnnouncementQueryHandler,
+    private readonly domainEventPublisher: DomainEventPublisher
   ) {}
 
   async execute(announcementId: string, userId: string): Promise<AnnouncementWithRelationsDto> {
@@ -24,17 +26,16 @@ export class JoinAnnouncementUseCase {
       throw new NotFoundException('Announcement not found');
     }
 
-    existing.canAddParticipant(userId);
-
+    existing.addParticipant(userId);
     await this.announcementRepository.addParticipant(userId, announcementId);
-
-    existing.participantIds.push(userId);
     const statusChanged = existing.ensureCorrectStatus();
     if (statusChanged) {
       await this.announcementRepository.update(announcementId, {
         status: existing.status,
       });
     }
+
+    await this.domainEventPublisher.publishEventsFromAggregate(existing);
     return await this.announcementQueryHandler.findAnnouncementWithDetails(announcementId, userId);
   }
 }

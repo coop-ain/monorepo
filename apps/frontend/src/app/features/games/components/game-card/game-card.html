@@ -22,6 +22,8 @@
     (keydown.enter)="utils.goToGameDetail(game.igdbId)">
     @if (game.coverUrl) {
       <img [ngSrc]="game.coverUrl" width="264" height="352" [alt]="game.name" class="game-card__cover" />
+    } @else {
+      <img ngSrc="assets/no_image.jpeg" width="264" height="352" [alt]="game.name" class="game-card__cover no-image" />
     }
 
     <div class="game-card__shine"></div>

@@ -20,6 +20,8 @@ import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { MessageService } from 'primeng/api';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import CoopainPreset from '../styles/theme.preset';
+import { provideServiceWorker } from '@angular/service-worker';
+import { env } from '../environments/environment';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -45,7 +47,6 @@ export const appConfig: ApplicationConfig = {
         fallbackLang: 'fr',
       })
     ),
-
     provideTranslateHttpLoader({
       prefix: './assets/i18n/',
       suffix: '.json',
@@ -58,6 +59,10 @@ export const appConfig: ApplicationConfig = {
       provide: Sentry.TraceService,
       deps: [Router],
     },
+    provideServiceWorker('ngsw-worker.js', {
+      enabled: env.production,
+      registrationStrategy: 'registerImmediately',
+    }),
     provideAppInitializer(initializeSentry),
   ],
 };

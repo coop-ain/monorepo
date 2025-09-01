@@ -4,6 +4,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { IUser } from '@shared/src/lib/interfaces/user/user.interface';
 import { AuthStore } from './auth.store';
+import { SwPush } from '@angular/service-worker';
 
 jest.mock('../../../../environments/environment', () => ({
   env: {
@@ -31,7 +32,12 @@ describe('AuthStore', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), AuthStore],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        AuthStore,
+        { provide: SwPush, useValue: {} },
+      ],
     }).compileComponents();
 
     injector = TestBed.inject(EnvironmentInjector);

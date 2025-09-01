@@ -9,6 +9,7 @@ import {
   ANNOUNCEMENT_QUERY_HANDLER,
   IAnnouncementQueryHandler,
 } from '../ports/announcement-query.handler';
+import { DomainEventPublisher } from '../../../../shared/application/services/domain-event-publisher.service';
 
 @Injectable()
 export class CancelAnnouncementUseCase {
@@ -16,7 +17,8 @@ export class CancelAnnouncementUseCase {
     @Inject(ANNOUNCEMENT_REPOSITORY)
     private readonly announcementRepository: IAnnouncementRepository,
     @Inject(ANNOUNCEMENT_QUERY_HANDLER)
-    private readonly announcementQueryHandler: IAnnouncementQueryHandler
+    private readonly announcementQueryHandler: IAnnouncementQueryHandler,
+    private readonly domainEventPublisher: DomainEventPublisher
   ) {}
 
   async execute(announcementId: string, userId: string): Promise<AnnouncementWithRelationsDto> {
@@ -33,6 +35,8 @@ export class CancelAnnouncementUseCase {
       status: AnnouncementStatus.CANCELLED,
     });
 
+    existing.cancelAnnouncement();
+    await this.domainEventPublisher.publishEventsFromAggregate(existing);
     return this.announcementQueryHandler.findAnnouncementWithDetails(announcementId, userId);
   }
 }

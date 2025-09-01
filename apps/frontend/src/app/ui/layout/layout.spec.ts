@@ -4,6 +4,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { MessageService } from 'primeng/api';
+import { SwPush } from '@angular/service-worker';
 
 describe('Layout', () => {
   let component: Layout;
@@ -12,7 +13,12 @@ describe('Layout', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Layout, TranslateModule.forRoot()],
-      providers: [provideRouter([]), provideHttpClient(), MessageService],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        MessageService,
+        { provide: SwPush, useValue: {} },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Layout);

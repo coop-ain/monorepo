@@ -15,9 +15,28 @@ import { GetMyPostedAnnouncementsUseCase } from './application/use-cases/get-my-
 import { CancelAnnouncementUseCase } from './application/use-cases/cancel-announcement.use-case';
 import { AuthModule } from '../auth/auth.module';
 import { GetAnnouncementDetailsUseCase } from './application/use-cases/get-announcement-details.use-case';
+import { NotificationModule } from '../notification/notification.module';
+import { UserModule } from '../user/user.module';
+import { CqrsModule } from '@nestjs/cqrs';
+import { AnnouncementStatusChangedHandler } from './application/event-handlers/announcement-status-changed.handler';
+import { ParticipantJoinedHandler } from './application/event-handlers/participant-joined.handler';
+import { ParticipantLeftHandler } from './application/event-handlers/participant-left.handler';
+import { DomainEventPublisher } from '../../shared/application/services/domain-event-publisher.service';
+import { BullModule } from '@nestjs/bull';
+import { AnnouncementCreatedHandler } from './application/event-handlers/announcement-created.handler';
+import { SessionDateUpdatedHandler } from './application/event-handlers/session-date-updated.handler';
+import { SendAnnouncementReminderTask } from './application/scheduled-tasks/send-announcement-reminder-task';
+import { AnnouncementReminderQueueService } from './application/services/announcement-reminder-queue.service';
 
 @Module({
-  imports: [PostgresqlModule, forwardRef(() => AuthModule)],
+  imports: [
+    PostgresqlModule,
+    forwardRef(() => AuthModule),
+    UserModule,
+    NotificationModule,
+    CqrsModule,
+    BullModule.registerQueue({ name: 'reminders' }),
+  ],
   controllers: [AnnouncementController],
   providers: [
     {
@@ -37,6 +56,14 @@ import { GetAnnouncementDetailsUseCase } from './application/use-cases/get-annou
     GetMyPostedAnnouncementsUseCase,
     CancelAnnouncementUseCase,
     GetAnnouncementDetailsUseCase,
+    AnnouncementStatusChangedHandler,
+    ParticipantLeftHandler,
+    ParticipantJoinedHandler,
+    DomainEventPublisher,
+    AnnouncementCreatedHandler,
+    SessionDateUpdatedHandler,
+    AnnouncementReminderQueueService,
+    SendAnnouncementReminderTask,
   ],
   exports: [ANNOUNCEMENT_REPOSITORY, ANNOUNCEMENT_QUERY_HANDLER],
 })

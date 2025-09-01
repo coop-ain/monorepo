@@ -260,6 +260,11 @@
   }
 }
 
+.no-image {
+  filter: grayscale(40%) brightness(0.7) contrast(1.1);
+  opacity: 0.8;
+}
+
 @media screen and (min-width: 768px) {
   .game-card {
     aspect-ratio: 3/4;

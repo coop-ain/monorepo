@@ -8,6 +8,7 @@ import {
   ANNOUNCEMENT_QUERY_HANDLER,
   IAnnouncementQueryHandler,
 } from '../ports/announcement-query.handler';
+import { DomainEventPublisher } from '../../../../shared/application/services/domain-event-publisher.service';
 
 @Injectable()
 export class LeaveAnnouncementUseCase {
@@ -15,7 +16,8 @@ export class LeaveAnnouncementUseCase {
     @Inject(ANNOUNCEMENT_REPOSITORY)
     private readonly announcementRepository: IAnnouncementRepository,
     @Inject(ANNOUNCEMENT_QUERY_HANDLER)
-    private readonly announcementQueryHandler: IAnnouncementQueryHandler
+    private readonly announcementQueryHandler: IAnnouncementQueryHandler,
+    private readonly domainEventPublisher: DomainEventPublisher
   ) {}
 
   async execute(announcementId: string, userId: string): Promise<AnnouncementWithRelationsDto> {
@@ -24,11 +26,9 @@ export class LeaveAnnouncementUseCase {
       throw new NotFoundException('Announcement not found');
     }
 
-    existing.validateCanLeave(userId);
+    existing.removeParticipant(userId);
 
     await this.announcementRepository.removeParticipant(userId, announcementId);
-
-    existing.participantIds = existing.participantIds.filter(id => id !== userId);
 
     const statusChanged = existing.ensureCorrectStatus();
     if (statusChanged) {
@@ -36,6 +36,9 @@ export class LeaveAnnouncementUseCase {
         status: existing.status,
       });
     }
+
+    await this.domainEventPublisher.publishEventsFromAggregate(existing);
+
     return await this.announcementQueryHandler.findAnnouncementWithDetails(announcementId, userId);
   }
 }

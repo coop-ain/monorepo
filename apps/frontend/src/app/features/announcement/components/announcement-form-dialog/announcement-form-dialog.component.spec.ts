@@ -5,6 +5,7 @@ import { MessageService } from 'primeng/api';
 import { TranslateModule } from '@ngx-translate/core';
 import { IGame } from '@shared/src';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { SwPush } from '@angular/service-worker';
 
 describe('CreateAnnouncementDialog', () => {
   let component: AnnouncementFormDialogComponent;
@@ -19,7 +20,12 @@ describe('CreateAnnouncementDialog', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AnnouncementFormDialogComponent, TranslateModule.forRoot()],
-      providers: [provideHttpClient(), MessageService, provideNoopAnimations()],
+      providers: [
+        provideHttpClient(),
+        MessageService,
+        provideNoopAnimations(),
+        { provide: SwPush, useValue: {} },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AnnouncementFormDialogComponent);

@@ -3,8 +3,14 @@ import { AnnouncementStatus } from '@shared/src/lib/enums/AnnouncementStatus.enu
 import { AnnouncementTag } from '@shared/src/lib/enums/AnnouncementTag.enum';
 import { AnnouncementException } from '../exceptions/announcement.exceptions';
 import { ICreateAnnouncementData, IUpdateAnnouncementData } from '@shared/src';
+import { AnnouncementStatusChangedEvent } from '../events/announcement-status-changed.event';
+import { AggregateRoot } from '../../../../shared/domain/aggregate-root.base';
+import { ParticipantJoinedEvent } from '../events/participant-joined.event';
+import { ParticipantLeftEvent } from '../events/participant-left.event';
+import { AnnouncementCreatedEvent } from '../events/announcement-created.event';
+import { SessionDateUpdatedEvent } from '../events/session-date-updated.event';
 
-export class Announcement {
+export class Announcement extends AggregateRoot {
   static readonly ONE_HOUR_S = 60 * 60;
   static readonly MAX_TITLE = 100;
   static readonly MIN_TITLE = 5;
@@ -26,7 +32,9 @@ export class Announcement {
     public readonly gameId: string,
     public participantIds: string[] = [],
     public readonly estimatedDuration?: number
-  ) {}
+  ) {
+    super();
+  }
 
   static fromDbModel(
     data: AnnouncementModel & {
@@ -70,6 +78,10 @@ export class Announcement {
       ...data,
       status: AnnouncementStatus.OPEN,
     };
+  }
+
+  emitCreatedEvent(): void {
+    this.addDomainEvent(new AnnouncementCreatedEvent(this.id, this.sessionDate));
   }
 
   static areWantedPlayersFull(nbPlayers: number, nbWantedPlayer: number): boolean {
@@ -149,6 +161,12 @@ export class Announcement {
     return true;
   }
 
+  cancelAnnouncement(): void {
+    const oldStatus = this.status;
+    this.status = AnnouncementStatus.CANCELLED;
+    this.addDomainEvent(new AnnouncementStatusChangedEvent(this.id, oldStatus, this.status, this));
+  }
+
   canAddParticipant(callerId: string): boolean {
     if (this.status !== AnnouncementStatus.OPEN)
       throw AnnouncementException.invalidStatus(this.status);
@@ -160,6 +178,12 @@ export class Announcement {
     if (this.participantIds.includes(callerId))
       throw AnnouncementException.duplicateParticipant(callerId);
     return true;
+  }
+
+  addParticipant(callerId: string): void {
+    this.canAddParticipant(callerId);
+    this.participantIds.push(callerId);
+    this.addDomainEvent(new ParticipantJoinedEvent(this.id, callerId, this));
   }
 
   validateUpdate(updateData: IUpdateAnnouncementData, callerId: string): void {
@@ -206,11 +230,23 @@ export class Announcement {
     }
   }
 
+  emitSessionDateUpdatedEvent(oldSessionDate: number, newSessionDate: number): void {
+    if (oldSessionDate !== newSessionDate) {
+      this.addDomainEvent(new SessionDateUpdatedEvent(this.id, oldSessionDate, newSessionDate));
+    }
+  }
+
   validateCanLeave(userId: string): void {
     if (userId === this.userId) throw AnnouncementException.cannotLeaveSelfAnnouncement();
     if (!this.participantIds.includes(userId)) throw AnnouncementException.notParticipant();
     if (this.isClosed()) throw AnnouncementException.cannotLeaveClosedAnnouncement();
     if (this.isCancelled()) throw AnnouncementException.cannotLeaveCancelledAnnouncement();
+  }
+
+  removeParticipant(userId: string): void {
+    this.validateCanLeave(userId);
+    this.participantIds = this.participantIds.filter(id => id !== userId);
+    this.addDomainEvent(new ParticipantLeftEvent(this.id, userId, this));
   }
 
   canLeave(userId: string): boolean {
@@ -300,10 +336,17 @@ export class Announcement {
     return undefined;
   }
   /**
-   * Vérifie et corrige le statut, retourne true si changement
+   * Vérifie et corrige le statut, retourne true si changement et ajoute un évènement
    */
   ensureCorrectStatus(): boolean {
+    const oldStatus = this.status;
     const newStatus = this.updateStatusBasedOnConditions();
-    return newStatus !== undefined;
+    if (newStatus && newStatus !== oldStatus) {
+      this.addDomainEvent(
+        new AnnouncementStatusChangedEvent(this.id, oldStatus, this.status, this)
+      );
+      return true;
+    }
+    return false;
   }
 }

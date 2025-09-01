@@ -15,6 +15,10 @@ export * from './lib/interfaces/game/game-search.interface';
 //Announcement
 export * from './lib/domain/modules/announcement/update-announcement-data.interface';
 export * from './lib/domain/modules/announcement/create-announcement-data.interface';
+export * from './lib/domain/modules/announcement/join-announcement-notification.interface';
 export * from './lib/interfaces/announcement/announcement-with-relations.interface';
 export * from './lib/interfaces/announcement/announcement.interface';
 export * from './lib/interfaces/announcement/announcement-filter.interface';
+
+//Notification
+export * from './lib/domain/modules/notification/types/notification';

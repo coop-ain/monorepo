@@ -49,6 +49,9 @@ services:
       - DISCORD_REDIRECT_URI=http://localhost:3333/auth/discord/callback
       - DOMAIN=.localhost
       - FRONTEND_APP_URL=http://localhost:4444
+      - VAPID_PUBLIC_KEY=BHMwhBCCGRUZFtpVDkNezMLHKiKgdOGRlqZLvWcwVJRZL4lBCBJ3_MmpHkNWl0V7tJhgYZj8yJBFFbJ0sWFPJq8
+      - VAPID_PRIVATE_KEY=LDJKc-IJBgT0B5rEWjbGYQJl9Q3YaXqGC6OYvKJb-P8
+      - EMAIL=fake_email
     depends_on:
       postgres-test:
         condition: service_healthy
