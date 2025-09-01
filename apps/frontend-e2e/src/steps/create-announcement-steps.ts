@@ -63,7 +63,7 @@ When('je crée une annonce avec:', async ({ page }, dataTable) => {
   if (tomorrowMonth !== currentMonth) {
     await page.locator('.p-datepicker-next').click();
   }
-  await page.locator('.p-datepicker-calendar td').getByText(tomorrowDay, { exact: true }).click();
+  await page.locator('.p-datepicker-calendar td').getByText(tomorrowDay, { exact: true }).first().click();
   await page.locator('[data-testid="announcement-form-dialog"] .form-field label').first().click();
 
   const durationInput = page.locator('#estimatedDuration input');
