@@ -160,4 +160,106 @@ describe('AnnouncementTaskProcessor', () => {
       'Push failed'
     );
   });
+  describe('createDiscordChannel', () => {
+    it('should do nothing if announcement not found', async () => {
+      mockQueryHandler.findAnnouncementForDiscordChannel.mockResolvedValue(null);
+
+      await task.createDiscordChannel({ data: { announcementId: 'a1' } } as any);
+
+      expect(mockDiscordBotService.createChannelName).not.toHaveBeenCalled();
+      expect(mockAnnouncementRepository.updateDiscordChannelId).not.toHaveBeenCalled();
+    });
+
+    it('should do nothing if no participants', async () => {
+      mockQueryHandler.findAnnouncementForDiscordChannel.mockResolvedValue({
+        owner: { discordId: 'owner1' },
+        participants: [],
+        announcement: { title: 'My Title' },
+      } as any);
+
+      await task.createDiscordChannel({ data: { announcementId: 'a2' } } as any);
+
+      expect(mockDiscordBotService.createChannelName).not.toHaveBeenCalled();
+      expect(mockAnnouncementRepository.updateDiscordChannelId).not.toHaveBeenCalled();
+    });
+
+    it('should create channel and update repository when ok', async () => {
+      mockQueryHandler.findAnnouncementForDiscordChannel.mockResolvedValue({
+        owner: { discordId: 'owner1' },
+        participants: [{ discordId: 'p1' }, { discordId: 'p2' }],
+        announcement: { title: 'Session Title' },
+      } as any);
+
+      (mockDiscordBotService.createChannelName as jest.Mock).mockReturnValue(
+        '[abcd] Session Title'
+      );
+      (mockDiscordBotService.createVoiceChannelWithParticipants as jest.Mock).mockResolvedValue(
+        'channel123'
+      );
+
+      await task.createDiscordChannel({ data: { announcementId: 'a3' } } as any);
+
+      expect(mockDiscordBotService.createChannelName).toHaveBeenCalledWith('a3', 'Session Title');
+      expect(mockDiscordBotService.createVoiceChannelWithParticipants).toHaveBeenCalledWith(
+        '[abcd] Session Title',
+        'owner1',
+        ['p1', 'p2']
+      );
+      expect(mockAnnouncementRepository.updateDiscordChannelId).toHaveBeenCalledWith(
+        'a3',
+        'channel123'
+      );
+    });
+
+    it('should still update repository with undefined if creation fails', async () => {
+      mockQueryHandler.findAnnouncementForDiscordChannel.mockResolvedValue({
+        owner: { discordId: 'owner1' },
+        participants: [{ discordId: 'p1' }],
+        announcement: { title: 'Fail Session' },
+      } as any);
+
+      (mockDiscordBotService.createChannelName as jest.Mock).mockReturnValue('fail-name');
+      (mockDiscordBotService.createVoiceChannelWithParticipants as jest.Mock).mockRejectedValue(
+        new Error('Discord down')
+      );
+
+      await task.createDiscordChannel({ data: { announcementId: 'a4' } } as any);
+
+      expect(mockAnnouncementRepository.updateDiscordChannelId).toHaveBeenCalledWith(
+        'a4',
+        undefined
+      );
+    });
+  });
+
+  describe('cleanupDiscordChannel', () => {
+    it('should do nothing if no announcement', async () => {
+      mockQueryHandler.findAnnouncementForDiscordChannel.mockResolvedValue(null);
+
+      await task.cleanupDiscordChannel({ data: { announcementId: 'c1' } } as any);
+
+      expect(mockDiscordBotService.deleteVoiceChannel).not.toHaveBeenCalled();
+    });
+
+    it('should do nothing if no discordChannelId', async () => {
+      mockQueryHandler.findAnnouncementForDiscordChannel.mockResolvedValue({
+        announcement: { discordChannelId: null },
+      } as any);
+
+      await task.cleanupDiscordChannel({ data: { announcementId: 'c2' } } as any);
+
+      expect(mockDiscordBotService.deleteVoiceChannel).not.toHaveBeenCalled();
+    });
+
+    it('should delete channel and update repository if discordChannelId exists', async () => {
+      mockQueryHandler.findAnnouncementForDiscordChannel.mockResolvedValue({
+        announcement: { discordChannelId: 'chan42' },
+      } as any);
+
+      await task.cleanupDiscordChannel({ data: { announcementId: 'c3' } } as any);
+
+      expect(mockDiscordBotService.deleteVoiceChannel).toHaveBeenCalledWith('chan42');
+      expect(mockAnnouncementRepository.updateDiscordChannelId).toHaveBeenCalledWith('c3', null);
+    });
+  });
 });
