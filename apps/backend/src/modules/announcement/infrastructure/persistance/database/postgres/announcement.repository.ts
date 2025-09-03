@@ -110,4 +110,13 @@ export class PrismaAnnouncementRepository implements IAnnouncementRepository {
       },
     });
   }
+
+  async updateDiscordChannelId(id: string, channelId: string | null): Promise<void> {
+    await this.prisma.announcement.update({
+      where: { id },
+      data: {
+        discordChannelId: channelId,
+      },
+    });
+  }
 }

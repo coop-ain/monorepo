@@ -25,11 +25,11 @@ import { DomainEventPublisher } from '../../shared/application/services/domain-e
 import { BullModule } from '@nestjs/bull';
 import { AnnouncementCreatedHandler } from './application/event-handlers/announcement-created.handler';
 import { SessionDateUpdatedHandler } from './application/event-handlers/session-date-updated.handler';
-import { SendAnnouncementReminderTask } from './application/scheduled-tasks/send-announcement-reminder-task';
-import { AnnouncementReminderQueueService } from './application/services/announcement-reminder-queue.service';
+import { AnnouncementTaskProcessor } from './application/scheduled-tasks/announcement-task-processor';
+import { AnnouncementTaskService } from './application/services/announcement-task.service';
+import { DiscordBotService } from './infrastructure/external/discord/discord-bot.service';
 import { AnnouncementGateway } from './infrastructure/websocket/announcement.gateway';
 import { GetJoinableAnnouncementCountUseCase } from './application/use-cases/get-joinable-announcement-count.use-case';
-import { DiscordBotService } from './infrastructure/external/discord/discord-bot.service';
 
 @Module({
   imports: [
@@ -38,7 +38,7 @@ import { DiscordBotService } from './infrastructure/external/discord/discord-bot
     UserModule,
     NotificationModule,
     CqrsModule,
-    BullModule.registerQueue({ name: 'reminders' }),
+    BullModule.registerQueue({ name: 'announcement-tasks' }),
   ],
   controllers: [AnnouncementController],
   providers: [
@@ -65,8 +65,8 @@ import { DiscordBotService } from './infrastructure/external/discord/discord-bot
     DomainEventPublisher,
     AnnouncementCreatedHandler,
     SessionDateUpdatedHandler,
-    AnnouncementReminderQueueService,
-    SendAnnouncementReminderTask,
+    AnnouncementTaskService,
+    AnnouncementTaskProcessor,
     GetJoinableAnnouncementCountUseCase,
     AnnouncementGateway,
     DiscordBotService,

@@ -1,12 +1,12 @@
 import { AnnouncementCreatedHandler } from '../../../../../../src/modules/announcement/application/event-handlers/announcement-created.handler';
-import { AnnouncementReminderQueueService } from '../../../../../../src/modules/announcement/application/services/announcement-reminder-queue.service';
+import { AnnouncementTaskService } from '../../../../../../src/modules/announcement/application/services/announcement-task.service';
 import { AnnouncementCreatedEvent } from '../../../../../../src/modules/announcement/domain/events/announcement-created.event';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Announcement } from '../../../../../../src/modules/announcement/domain/entities/announcement.entity';
 
 describe('AnnouncementCreatedHandler', () => {
   let handler: AnnouncementCreatedHandler;
-  let reminderService: jest.Mocked<AnnouncementReminderQueueService>;
+  let reminderService: jest.Mocked<AnnouncementTaskService>;
   let mockEventEmitter: Partial<EventEmitter2>;
 
   beforeEach(() => {

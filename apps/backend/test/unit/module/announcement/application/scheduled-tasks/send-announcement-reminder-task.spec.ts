@@ -7,7 +7,7 @@ jest.mock(
   })
 );
 import { WebPushService } from '../../../../../../src/modules/notification/infrastructure/services/web-push.service';
-import { SendAnnouncementReminderTask } from '../../../../../../src/modules/announcement/application/scheduled-tasks/send-announcement-reminder-task';
+import { AnnouncementTaskProcessor } from '../../../../../../src/modules/announcement/application/scheduled-tasks/announcement-task-processor';
 import {
   ANNOUNCEMENT_QUERY_HANDLER,
   IAnnouncementQueryHandler,
@@ -15,7 +15,7 @@ import {
 import { Test, TestingModule } from '@nestjs/testing';
 
 describe('SendAnnouncementReminderTask', () => {
-  let task: SendAnnouncementReminderTask;
+  let task: AnnouncementTaskProcessor;
   let mockWebPushService: jest.Mocked<WebPushService>;
   let mockQueryHandler: Partial<jest.Mocked<IAnnouncementQueryHandler>>;
 
@@ -28,13 +28,13 @@ describe('SendAnnouncementReminderTask', () => {
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        SendAnnouncementReminderTask,
+        AnnouncementTaskProcessor,
         { provide: ANNOUNCEMENT_QUERY_HANDLER, useValue: mockQueryHandlerValue },
         WebPushService,
       ],
     }).compile();
 
-    task = module.get(SendAnnouncementReminderTask);
+    task = module.get(AnnouncementTaskProcessor);
     mockWebPushService = module.get(WebPushService);
     mockQueryHandler = module.get(ANNOUNCEMENT_QUERY_HANDLER);
   });

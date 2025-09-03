@@ -31,7 +31,8 @@ export class Announcement extends AggregateRoot {
     public readonly userId: string,
     public readonly gameId: string,
     public participantIds: string[] = [],
-    public readonly estimatedDuration?: number
+    public readonly estimatedDuration?: number,
+    public readonly discordChannelId?: string
   ) {
     super();
   }
@@ -54,7 +55,8 @@ export class Announcement extends AggregateRoot {
       data.userId,
       data.gameId,
       data.participants?.map(p => p.userId) || [],
-      data.estimatedDuration
+      data.estimatedDuration,
+      data.discordChannelId
     );
   }
 

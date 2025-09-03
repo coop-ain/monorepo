@@ -1,10 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { AnnouncementReminderQueueService } from '../../../../../../src/modules/announcement/application/services/announcement-reminder-queue.service';
+import { AnnouncementTaskService } from '../../../../../../src/modules/announcement/application/services/announcement-task.service';
 import { Job, Queue } from 'bull';
 import { getQueueToken } from '@nestjs/bull';
 
 describe('AnnouncementReminderQueueService', () => {
-  let service: AnnouncementReminderQueueService;
+  let service: AnnouncementTaskService;
   let mockQueue: jest.Mocked<Queue>;
 
   const now = Math.floor(Date.now() / 1000);
@@ -17,12 +17,12 @@ describe('AnnouncementReminderQueueService', () => {
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        AnnouncementReminderQueueService,
-        { provide: getQueueToken('reminders'), useValue: mockQueue },
+        AnnouncementTaskService,
+        { provide: getQueueToken('announcement-tasks'), useValue: mockQueue },
       ],
     }).compile();
 
-    service = module.get(AnnouncementReminderQueueService);
+    service = module.get(AnnouncementTaskService);
   });
 
   beforeEach(() => {

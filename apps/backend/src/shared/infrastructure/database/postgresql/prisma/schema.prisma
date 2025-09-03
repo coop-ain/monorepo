@@ -121,6 +121,9 @@ model Announcement {
   createdAt Int      @default(dbgenerated("extract(epoch from now())::int"))
   updatedAt Int      @default(dbgenerated("extract(epoch from now())::int"))
 
+  // Discord integration
+  discordChannelId String?
+
   // Relations
   game         Game                      @relation(fields: [gameId], references: [id])
   gameId       String

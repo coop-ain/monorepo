@@ -6,7 +6,7 @@ import { ConfigService } from '@nestjs/config';
 export class DiscordBotService implements OnModuleInit {
   private client: Client;
   private readonly logger = new Logger(DiscordBotService.name);
-  private guildId: string;
+  private readonly guildId: string;
 
   constructor(private readonly configService: ConfigService) {
     this.guildId = this.configService.get<string>('DISCORD_GUILD_ID');
@@ -22,7 +22,7 @@ export class DiscordBotService implements OnModuleInit {
       await this.client.login(discordBotToken);
       this.logger.log('🤖 Bot Discord connecté avec succès !');
     } catch (error) {
-      this.logger.error('❌ Erreur connexion bot Discord:', error);
+      this.logger.error('Erreur connexion bot Discord:', error);
     }
   }
 
@@ -38,7 +38,7 @@ export class DiscordBotService implements OnModuleInit {
       type: ChannelType.GuildVoice,
     });
 
-    this.logger.log(`🎤 Channel vocal créé: ${channel.name} (${channel.id})`);
+    this.logger.log(`Channel vocal créé: ${channel.name} (${channel.id})`);
     return channel;
   }
 
@@ -51,55 +51,70 @@ export class DiscordBotService implements OnModuleInit {
       const channel = await this.createVoiceChannel(name);
       const guild = channel.guild;
 
-      this.logger.log(`🔒 Configuration permissions pour channel ${channel.id}`);
-      this.logger.log(`👤 Owner: ${ownerId}`);
-      this.logger.log(`👥 Participants: [${participantIds.join(', ')}]`);
+      this.logger.log(`Configuration permissions pour channel ${channel.id}`);
+      this.logger.log(`Owner: ${ownerId}`);
+      this.logger.log(`Participants: [${participantIds.join(', ')}]`);
 
       // Test étape par étape
-      this.logger.log(`🔄 Application permission @everyone...`);
+      this.logger.log(`Application permission @everyone...`);
       await channel.permissionOverwrites.create(guild.roles.everyone, {
         Connect: false,
-        ViewChannel: true,
+        ViewChannel: false,
       });
-      this.logger.log(`❌ @everyone bloqué pour Connect`);
 
-      this.logger.log(`🔄 Application permission owner...`);
-      await channel.permissionOverwrites.create(ownerId, {
+      const owner = await guild.members.fetch(ownerId);
+      if (!owner) {
+        this.logger.warn(`Owner ${ownerId} not found in guild`);
+      }
+      this.logger.log(`Application permission owner...`);
+      await channel.permissionOverwrites.create(owner, {
+        ViewChannel: true,
         Connect: true,
         Speak: true,
-        ManageChannels: true,
         CreateInstantInvite: true,
-        ManageRoles: true,
-        MoveMembers: true,
       });
-      this.logger.log(`✅ Owner ${ownerId} autorisé avec permissions complètes`);
+      this.logger.log(`Owner ${ownerId} autorisé avec permissions complètes`);
 
-      this.logger.log(`🔄 Application permissions participants...`);
+      this.logger.log(`Application permissions participants...`);
       for (const userId of participantIds) {
         if (userId !== ownerId) {
-          await channel.permissionOverwrites.create(userId, {
-            Connect: true,
-            Speak: true,
-          });
-          this.logger.log(`✅ Participant ${userId} autorisé`);
+          const member = await guild.members.fetch(userId);
+          if (member) {
+            await channel.permissionOverwrites.create(member, {
+              ViewChannel: true,
+              Connect: true,
+              Speak: true,
+            });
+            this.logger.log(`Participant ${userId} autorisé`);
+          } else {
+            this.logger.warn(`Member ${userId} not found in guild`);
+          }
         }
       }
-
-      this.logger.log(`🎉 Toutes les permissions appliquées avec succès !`);
+      this.logger.log(`Toutes les permissions appliquées avec succès !`);
       return channel.id;
     } catch (error) {
-      this.logger.error(`💥 ERREUR lors de la création du channel:`, error);
+      this.logger.error(`ERREUR lors de la création du channel:`, error);
       throw error;
     }
   }
 
   async deleteVoiceChannel(channelId: string): Promise<void> {
-    const guild = this.client.guilds.cache.get(this.guildId);
-    const channel = guild?.channels.cache.get(channelId);
+    try {
+      const guild = this.client.guilds.cache.get(this.guildId);
+      const channel = guild?.channels.cache.get(channelId);
 
-    if (channel) {
-      await channel.delete();
-      this.logger.log(`🗑️ Channel supprimé: ${channelId}`);
+      if (channel) {
+        await channel.delete();
+        this.logger.log(`Channel supprimé: ${channelId}`);
+      }
+    } catch (error) {
+      this.logger.error(`ERREUR lors de la suppression du channel ${channelId}:`, error);
     }
+  }
+
+  createChannelName(announcementId: string, announcementTitle: string): string {
+    const truncatedId = announcementId.slice(0, 4);
+    return `[${truncatedId}] ${announcementTitle}`;
   }
 }

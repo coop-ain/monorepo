@@ -1,13 +1,14 @@
 import { ConfigService } from '@nestjs/config';
 import * as webpush from 'web-push';
 import { NotificationSubscriptionRepository } from '../persistance/database/postgres/notification-subscription.repository';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { NotificationSubscription } from '../../../../shared/infrastructure/database/postgresql/prisma/generated/prisma/client';
 import { NgswNotificationAdapter } from '../adapters/ngsw-notification.adapter';
 import { AppNotification } from '@shared/src';
 
 @Injectable()
 export class WebPushService {
+  private readonly logger = new Logger(WebPushService.name);
   constructor(
     private readonly notificationRepository: NotificationSubscriptionRepository,
     private readonly configService: ConfigService
@@ -51,6 +52,10 @@ export class WebPushService {
 
     const ngswPayload = NgswNotificationAdapter.toPayload(payload);
 
-    await webpush.sendNotification(pushSubscription, JSON.stringify(ngswPayload));
+    try {
+      await webpush.sendNotification(pushSubscription, JSON.stringify(ngswPayload));
+    } catch (error) {
+      this.logger.error('Failed to send push notification:', error.message);
+    }
   }
 }

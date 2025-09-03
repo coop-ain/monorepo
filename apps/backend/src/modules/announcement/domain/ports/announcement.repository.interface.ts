@@ -16,4 +16,6 @@ export abstract class IAnnouncementRepository {
   abstract removeParticipant(userId: string, announcementId: string): Promise<void>;
 
   abstract hasActiveAnnouncementForGame(userId: string, gameId: string): Promise<boolean>;
+
+  abstract updateDiscordChannelId(id: string, channelId: string | null): Promise<void>;
 }
