@@ -79,7 +79,7 @@ export class AnnouncementTaskProcessor {
           recipientIds
         );
         this.logger.log(
-          `Successflly created ${channelId} channel on Discord for announcement ${announcementId}`
+          `Successflly created channel ${channelId} on Discord for announcement ${announcementId}`
         );
       } catch (error) {
         this.logger.error(

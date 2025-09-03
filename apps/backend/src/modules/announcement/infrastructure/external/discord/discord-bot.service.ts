@@ -61,9 +61,11 @@ export class DiscordBotService implements OnModuleInit {
         ViewChannel: false,
       });
 
-      const owner = await guild.members.fetch(ownerId);
+      const owner = await guild.members.fetch(ownerId).catch(() => null);
       if (!owner) {
-        this.logger.warn(`Owner ${ownerId} not found in guild`);
+        this.logger.warn(`Owner ${ownerId} not found in guild, deleting channel`);
+        await channel.delete('Owner not found in guild');
+        throw new Error(`Channel creation failed: Owner ${ownerId} not found in Discord server`);
       }
       this.logger.log(`Application permission owner...`);
       await channel.permissionOverwrites.create(owner, {
