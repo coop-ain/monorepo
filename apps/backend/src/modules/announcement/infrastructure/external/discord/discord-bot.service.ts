@@ -55,7 +55,6 @@ export class DiscordBotService implements OnModuleInit {
       this.logger.log(`Owner: ${ownerId}`);
       this.logger.log(`Participants: [${participantIds.join(', ')}]`);
 
-      // Test étape par étape
       this.logger.log(`Application permission @everyone...`);
       await channel.permissionOverwrites.create(guild.roles.everyone, {
         Connect: false,
