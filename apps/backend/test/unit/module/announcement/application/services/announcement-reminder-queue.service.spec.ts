@@ -3,7 +3,7 @@ import { AnnouncementTaskService } from '../../../../../../src/modules/announcem
 import { Job, Queue } from 'bull';
 import { getQueueToken } from '@nestjs/bull';
 
-describe('AnnouncementReminderQueueService', () => {
+describe('AnnouncementTaskService', () => {
   let service: AnnouncementTaskService;
   let mockQueue: jest.Mocked<Queue>;
 
@@ -42,12 +42,12 @@ describe('AnnouncementReminderQueueService', () => {
       expect(mockQueue.add).toHaveBeenCalledWith(
         'send-reminder',
         { announcementId: 'a1' },
-        expect.objectContaining({
+        {
           delay: 3600 * 1000, // 1h in ms
-          jobId: 'reminder-a1',
+          jobId: 'send-reminder-a1',
           removeOnComplete: 10,
           removeOnFail: 50,
-        })
+        }
       );
     });
 
@@ -66,7 +66,7 @@ describe('AnnouncementReminderQueueService', () => {
 
       await service.cancelReminder('a1');
 
-      expect(mockQueue.getJob).toHaveBeenCalledWith('reminder-a1');
+      expect(mockQueue.getJob).toHaveBeenCalledWith('send-reminder-a1');
       expect(mockJob.remove).toHaveBeenCalled();
     });
 
@@ -75,7 +75,7 @@ describe('AnnouncementReminderQueueService', () => {
 
       await service.cancelReminder('a2');
 
-      expect(mockQueue.getJob).toHaveBeenCalledWith('reminder-a2');
+      expect(mockQueue.getJob).toHaveBeenCalledWith('send-reminder-a2');
     });
   });
 
@@ -87,7 +87,7 @@ describe('AnnouncementReminderQueueService', () => {
       const sessionDate = now + 7200;
       await service.rescheduleReminder('a3', sessionDate);
 
-      expect(mockQueue.getJob).toHaveBeenCalledWith('reminder-a3');
+      expect(mockQueue.getJob).toHaveBeenCalledWith('send-reminder-a3');
       expect(mockJob.remove).toHaveBeenCalled();
       expect(mockQueue.add).toHaveBeenCalledWith(
         'send-reminder',

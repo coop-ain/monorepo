@@ -35,6 +35,8 @@ describe('AnnouncementStatusChangedHandler', () => {
     const mockReminderServiceValue: jest.Mocked<AnnouncementTaskService> = {
       scheduleReminder: jest.fn(),
       cancelReminder: jest.fn(),
+      cancelCreateDiscordChannel: jest.fn(),
+      cancelCleanupDiscordChannel: jest.fn(),
     } as any;
 
     const module: TestingModule = await Test.createTestingModule({

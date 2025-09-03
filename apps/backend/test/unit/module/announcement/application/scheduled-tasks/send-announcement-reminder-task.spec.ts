@@ -1,3 +1,16 @@
+import {
+  ANNOUNCEMENT_REPOSITORY,
+  IAnnouncementRepository,
+} from '../../../../../../src/modules/announcement/domain/ports/announcement.repository.interface';
+import { WebPushService } from '../../../../../../src/modules/notification/infrastructure/services/web-push.service';
+import { AnnouncementTaskProcessor } from '../../../../../../src/modules/announcement/application/scheduled-tasks/announcement-task-processor';
+import {
+  ANNOUNCEMENT_QUERY_HANDLER,
+  IAnnouncementQueryHandler,
+} from '../../../../../../src/modules/announcement/application/ports/announcement-query.handler';
+import { Test, TestingModule } from '@nestjs/testing';
+import { DiscordBotService } from '../../../../../../src/modules/announcement/infrastructure/external/discord/discord-bot.service';
+
 jest.mock(
   '../../../../../../src/modules/notification/infrastructure/services/web-push.service',
   () => ({
@@ -6,18 +19,13 @@ jest.mock(
     })),
   })
 );
-import { WebPushService } from '../../../../../../src/modules/notification/infrastructure/services/web-push.service';
-import { AnnouncementTaskProcessor } from '../../../../../../src/modules/announcement/application/scheduled-tasks/announcement-task-processor';
-import {
-  ANNOUNCEMENT_QUERY_HANDLER,
-  IAnnouncementQueryHandler,
-} from '../../../../../../src/modules/announcement/application/ports/announcement-query.handler';
-import { Test, TestingModule } from '@nestjs/testing';
 
-describe('SendAnnouncementReminderTask', () => {
+describe('AnnouncementTaskProcessor', () => {
   let task: AnnouncementTaskProcessor;
   let mockWebPushService: jest.Mocked<WebPushService>;
+  let mockDiscordBotService: Partial<DiscordBotService>;
   let mockQueryHandler: Partial<jest.Mocked<IAnnouncementQueryHandler>>;
+  let mockAnnouncementRepository: Partial<IAnnouncementRepository>;
 
   const now = Math.floor(Date.now() / 1000);
 
@@ -26,16 +34,31 @@ describe('SendAnnouncementReminderTask', () => {
       findAnnouncementWithDetails: jest.fn(),
     };
 
+    mockAnnouncementRepository = {
+      updateDiscordChannelId: jest.fn(),
+    };
+    mockDiscordBotService = {
+      createChannelName: jest.fn(),
+      createVoiceChannelWithParticipants: jest.fn(),
+      deleteVoiceChannel: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AnnouncementTaskProcessor,
         { provide: ANNOUNCEMENT_QUERY_HANDLER, useValue: mockQueryHandlerValue },
         WebPushService,
+        { provide: DiscordBotService, useValue: mockDiscordBotService },
+        {
+          provide: ANNOUNCEMENT_REPOSITORY,
+          useValue: mockAnnouncementRepository,
+        },
       ],
     }).compile();
 
     task = module.get(AnnouncementTaskProcessor);
     mockWebPushService = module.get(WebPushService);
+    mockDiscordBotService = module.get(DiscordBotService) as jest.Mocked<DiscordBotService>;
     mockQueryHandler = module.get(ANNOUNCEMENT_QUERY_HANDLER);
   });
 

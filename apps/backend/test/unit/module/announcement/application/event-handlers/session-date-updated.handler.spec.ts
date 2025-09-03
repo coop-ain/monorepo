@@ -30,6 +30,8 @@ describe('SessionDateUpdatedHandler', () => {
       rescheduleReminder: jest.fn(),
       scheduleReminder: jest.fn(),
       cancelReminder: jest.fn(),
+      rescheduleCreateDiscordChannel: jest.fn(),
+      rescheduleCleanupDiscordChannel: jest.fn(),
     } as any;
 
     const mockQueryHandlerValue: Partial<jest.Mocked<IAnnouncementQueryHandler>> = {

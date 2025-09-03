@@ -96,6 +96,7 @@ describe('GetAnnouncementDetailsUseCase', () => {
       addParticipant: jest.fn(),
       removeParticipant: jest.fn(),
       hasActiveAnnouncementForGame: jest.fn(),
+      updateDiscordChannelId: jest.fn(),
     };
 
     const mockQueryHandlerValue: Partial<jest.Mocked<IAnnouncementQueryHandler>> = {
