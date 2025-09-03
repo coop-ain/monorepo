@@ -37,6 +37,7 @@ export default {
     '!<rootDir>/src/**/auth/infrastructure/guards/*.guard.ts',
     '!<rootDir>/src/**/prisma/**.ts',
     '!<rootDir>/src/**/tasks/**/*',
+    '!<rootDir>/src/**/application/models/**/*',
   ],
   moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1',
