@@ -3,7 +3,7 @@ import { Sidebar } from './sidebar';
 import { TranslateModule } from '@ngx-translate/core';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { AuthStore } from '@frontend/src/app/features/authentication/stores/auth.store';
 
 describe('Sidebar', () => {
@@ -24,6 +24,7 @@ describe('Sidebar', () => {
         provideRouter([]),
         provideHttpClient(),
         MessageService,
+        ConfirmationService,
         { provide: AuthStore, useValue: mockAuthStore },
         { provide: MessageService, useValue: mockMessageService },
       ],

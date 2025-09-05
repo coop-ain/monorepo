@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { LanguageService } from './language.service';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { BreakpointObserver } from '@angular/cdk/layout';
@@ -12,6 +12,7 @@ export class UtilsService {
   private readonly router = inject(Router);
   private readonly languageService = inject(LanguageService);
   private readonly breakpointObserver = inject(BreakpointObserver);
+  private readonly confirmationService = inject(ConfirmationService);
 
   public isMobile = toSignal(
     this.breakpointObserver.observe('(max-width: 1023px)').pipe(map(state => state.matches)),
@@ -65,17 +66,20 @@ export class UtilsService {
       life: 3000,
     });
   }
-  public showConfirmToast(message: string, confirmCallback: (result: boolean) => void): void {
-    this.toast.add({
-      key: 'confirm',
-      severity: 'warn',
-      summary: this.translate('dev.confirm'),
-      detail: message,
-      sticky: true,
-      closable: false,
-      data: {
-        confirmCallback: confirmCallback,
-      },
+  public showConfirmDialog(message: string, header?: string, icon?: string): Promise<boolean> {
+    return new Promise(resolve => {
+      this.confirmationService.confirm({
+        key: 'confirm',
+        message: message,
+        header: header || this.translate('dev.confirm'),
+        icon: icon || 'pi pi-exclamation-triangle',
+        acceptLabel: this.translate('app.toast.confirm.yes'),
+        rejectLabel: this.translate('app.toast.confirm.no'),
+        acceptButtonStyleClass: 'p-button-primary',
+        rejectButtonStyleClass: 'p-button-secondary',
+        accept: () => resolve(true),
+        reject: () => resolve(false),
+      });
     });
   }
 }

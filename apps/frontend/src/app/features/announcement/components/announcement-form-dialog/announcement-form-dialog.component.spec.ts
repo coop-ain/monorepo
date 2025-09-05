@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnouncementFormDialogComponent } from './announcement-form-dialog.component';
 import { provideHttpClient } from '@angular/common/http';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { TranslateModule } from '@ngx-translate/core';
 import { IGame } from '@shared/src';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -23,6 +23,7 @@ describe('CreateAnnouncementDialog', () => {
       providers: [
         provideHttpClient(),
         MessageService,
+        ConfirmationService,
         provideNoopAnimations(),
         { provide: SwPush, useValue: {} },
       ],

@@ -45,7 +45,7 @@ describe('AnnouncementDetail', () => {
 
     utils = {
       translate: jest.fn((key, params) => `${key} ${JSON.stringify(params)}`),
-      showConfirmToast: jest.fn(),
+      showConfirmDialog: jest.fn(),
       showErrorToast: jest.fn(),
       showSuccessToast: jest.fn(),
       showInfoToast: jest.fn(),
@@ -190,15 +190,39 @@ describe('AnnouncementDetail', () => {
   });
 
   describe('onLeave', () => {
-    it('should call leaveAnnouncement if canLeave', () => {
-      (component as any).announcement = jest.fn(() => ({ id: '123', canLeave: true }));
-      (component as any).onLeave();
-      expect(store.leaveAnnouncement).toHaveBeenCalledWith('123');
-    });
-
     it('should not call leaveAnnouncement if cannot leave', () => {
       (component as any).announcement = jest.fn(() => ({ id: '123', canLeave: false }));
       (component as any).onLeave();
+      expect(store.leaveAnnouncement).not.toHaveBeenCalled();
+      expect(utils.showConfirmDialog).not.toHaveBeenCalled();
+    });
+
+    it('should call showConfirmDialog if canLeave', () => {
+      (component as any).announcement = jest.fn(() => ({ id: '123', canLeave: true }));
+      utils.showConfirmDialog.mockResolvedValue(false); // Simulate user canceling
+
+      (component as any).onLeave();
+
+      expect(utils.showConfirmDialog).toHaveBeenCalledWith(
+        expect.stringContaining('leave') // ou le message exact si tu le connais
+      );
+    });
+
+    it('should call leaveAnnouncement if user confirms', async () => {
+      (component as any).announcement = jest.fn(() => ({ id: '123', canLeave: true }));
+      utils.showConfirmDialog.mockResolvedValue(true); // User confirms
+
+      await (component as any).onLeave();
+
+      expect(store.leaveAnnouncement).toHaveBeenCalledWith('123');
+    });
+
+    it('should not call leaveAnnouncement if user cancels', async () => {
+      (component as any).announcement = jest.fn(() => ({ id: '123', canLeave: true }));
+      utils.showConfirmDialog.mockResolvedValue(false); // User cancels
+
+      await (component as any).onLeave();
+
       expect(store.leaveAnnouncement).not.toHaveBeenCalled();
     });
   });
@@ -225,19 +249,35 @@ describe('AnnouncementDetail', () => {
       (component as any).announcement = jest.fn(() => ({ id: '123', canCancel: false }));
       (component as any).onCancel();
       expect(store.cancelAnnouncement).not.toHaveBeenCalled();
+      expect(utils.showConfirmDialog).not.toHaveBeenCalled();
     });
 
-    it('should cancel if confirm toast returns true', () => {
+    it('should call showConfirmDialog if canCancel', () => {
       (component as any).announcement = jest.fn(() => ({ id: '123', canCancel: true }));
-      utils.showConfirmToast.mockImplementation((_msg, cb) => cb(true));
+      utils.showConfirmDialog.mockResolvedValue(false);
+
       (component as any).onCancel();
+
+      expect(utils.showConfirmDialog).toHaveBeenCalledWith(
+        expect.stringContaining('cancel') // ou le message exact
+      );
+    });
+
+    it('should call cancelAnnouncement if user confirms', async () => {
+      (component as any).announcement = jest.fn(() => ({ id: '123', canCancel: true }));
+      utils.showConfirmDialog.mockResolvedValue(true); // User confirms
+
+      await (component as any).onCancel();
+
       expect(store.cancelAnnouncement).toHaveBeenCalledWith('123');
     });
 
-    it('should not cancel if confirm toast returns false', () => {
+    it('should not call cancelAnnouncement if user cancels', async () => {
       (component as any).announcement = jest.fn(() => ({ id: '123', canCancel: true }));
-      utils.showConfirmToast.mockImplementation((_msg, cb) => cb(false));
-      (component as any).onCancel();
+      utils.showConfirmDialog.mockResolvedValue(false); // User cancels
+
+      await (component as any).onCancel();
+
       expect(store.cancelAnnouncement).not.toHaveBeenCalled();
     });
   });

@@ -17,7 +17,7 @@ import { credentialsInterceptor } from './core/interceptors/credentials.intercep
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { providePrimeNG } from 'primeng/config';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import CoopainPreset from '../styles/theme.preset';
 import { provideServiceWorker } from '@angular/service-worker';
@@ -31,6 +31,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withInterceptors([credentialsInterceptor, authInterceptor])),
     provideAnimationsAsync(),
     MessageService,
+    ConfirmationService,
     provideAnimations(),
     providePrimeNG({
       theme: {

@@ -186,7 +186,8 @@
     },
     "leave": {
       "toast": {
-        "success": "You left the announcement !"
+        "success": "You left the announcement !",
+        "confirm": "Are you sure you want to abandon your teammates ?"
       }
     },
     "cancel": {

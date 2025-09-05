@@ -4,6 +4,7 @@ import { UtilsService } from '../../../../core/services/utils.service';
 import { AnnouncementStatus, AnnouncementTag, IAnnouncementFilters } from '@shared/src';
 import { signal } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
+import { ConfirmationService } from 'primeng/api';
 
 describe('AnnouncementFilters', () => {
   let component: AnnouncementFilters;
@@ -27,7 +28,7 @@ describe('AnnouncementFilters', () => {
 
     await TestBed.configureTestingModule({
       imports: [AnnouncementFilters, TranslateModule.forRoot()],
-      providers: [{ provide: UtilsService, useValue: mockUtilsService }],
+      providers: [{ provide: UtilsService, useValue: mockUtilsService }, ConfirmationService],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AnnouncementFilters);
