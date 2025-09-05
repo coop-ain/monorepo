@@ -42,7 +42,6 @@ describe('Game', () => {
       isAuthenticated: () => isAuthSig(),
     };
     paramMap$ = new BehaviorSubject(convertToParamMap({}));
-
     utils = {
       scrollToTop: jest.fn(),
       isMobile: jest.fn(),
@@ -70,6 +69,8 @@ describe('Game', () => {
 
     fixture = TestBed.createComponent(Game);
     component = fixture.componentInstance;
+    component.selectedAnnouncementId = signal<string | null>(null);
+    component.detailDialogVisible = signal<boolean>(false);
     fixture.detectChanges();
   });
 
@@ -153,8 +154,19 @@ describe('Game', () => {
   it('should open dialog when announcement query param is present', () => {
     queryParamMap$.next(convertToParamMap({ announcement: 'test-announcement-id' }));
     fixture.detectChanges();
-
     expect(component.selectedAnnouncementId()).toBe('test-announcement-id');
+    expect(component.detailDialogVisible()).toBe(true);
+  });
+  it('should do nothing if announcementId is empty', () => {
+    component.onAnnouncementClick('');
+    expect(component.selectedAnnouncementId()).toBeNull();
+    expect(component.detailDialogVisible()).toBe(false);
+  });
+
+  it('should set selectedAnnouncementId and show detail dialog', () => {
+    const id = '123';
+    component.onAnnouncementClick(id);
+    expect(component.selectedAnnouncementId()).toBe(id);
     expect(component.detailDialogVisible()).toBe(true);
   });
 });
