@@ -110,7 +110,7 @@ describe('AnnouncementDetail', () => {
 
     it('should show error toast and hide when error becomes truthy', () => {
       const errSig = signal<string | null>(null);
-      (store.detailsError as jest.Mock).mockImplementation(() => errSig());
+      (store.detailsError as unknown as jest.Mock).mockImplementation(() => errSig());
 
       const fixture = TestBed.createComponent(AnnouncementDetail);
 
@@ -417,7 +417,10 @@ describe('AnnouncementDetail', () => {
       });
 
       it('should handle router url without query params', async () => {
-        router.url = '/other/path';
+        Object.defineProperty(router, 'url', {
+          get: () => '/other/path',
+          configurable: true,
+        });
 
         await component.shareAnnouncement();
 
