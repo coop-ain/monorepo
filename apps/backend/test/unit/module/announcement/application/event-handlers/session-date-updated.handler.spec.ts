@@ -58,6 +58,7 @@ describe('SessionDateUpdatedHandler', () => {
     mockQueryHandler.findAnnouncementWithDetails.mockResolvedValue({
       participants: [{ id: 'p1' }, { id: 'p2' }],
       announcement: { title: 'Session X' },
+      game: { igdbId: 1234 },
     } as any);
 
     const event = new SessionDateUpdatedEvent('a1', 1234567890, 1234567999);
@@ -120,6 +121,7 @@ describe('SessionDateUpdatedHandler', () => {
     mockQueryHandler.findAnnouncementWithDetails.mockResolvedValue({
       participants: [{ id: 'p1' }],
       announcement: { title: 'Session X' },
+      game: { igdbId: 1234 },
     } as any);
     mockWebPushService.sendToUsers.mockRejectedValue(new Error('Push failed'));
 

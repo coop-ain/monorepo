@@ -59,6 +59,7 @@ describe('ParticipantLeftHandler', () => {
       owner: { id: 'owner1' },
       participants: [{ id: 'p1' }, { id: 'p2' }],
       announcement: { title: 'My Session' },
+      game: { igdbId: 1234 },
     } as any);
     mockUserRepository.findById.mockResolvedValue({ id: 'p2', displayName: 'Bob' } as any);
 
@@ -130,6 +131,7 @@ describe('ParticipantLeftHandler', () => {
       owner: { id: 'owner1' },
       participants: [],
       announcement: { title: 'My Session' },
+      game: { igdbId: 1234 },
     } as any);
     mockUserRepository.findById.mockResolvedValue({ id: 'p2', displayName: 'Bob' } as any);
     mockWebPushService.sendToUsers.mockRejectedValue(new Error('Push failed'));

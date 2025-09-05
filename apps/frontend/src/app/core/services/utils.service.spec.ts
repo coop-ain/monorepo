@@ -125,7 +125,7 @@ describe('UtilsService', () => {
     it('should add error toast with correct configuration', () => {
       languageService.translateText.mockReturnValue('Error');
 
-      service.showStickyErrorToast('Test error message');
+      service.showErrorToast('Test error message', true);
 
       expect(messageService.add).toHaveBeenCalledWith({
         severity: 'error',

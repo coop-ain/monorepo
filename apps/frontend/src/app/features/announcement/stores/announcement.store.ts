@@ -125,10 +125,11 @@ export class AnnouncementStore {
       if (state.error) {
         const error = state.error as HttpErrorResponse;
         console.error('An Error creating announcement:', error.error.message);
-        this.utils.showStickyErrorToast(
+        this.utils.showErrorToast(
           this.utils.translate('app.toast.error', {
             error: error.error.message,
-          })
+          }),
+          true
         );
       }
       if (state.success) {
@@ -152,7 +153,7 @@ export class AnnouncementStore {
           const errorMsg = this.utils.translate('app.toast.error', {
             error: error.error.message,
           });
-          this.utils.showStickyErrorToast(errorMsg);
+          this.utils.showErrorToast(errorMsg, true);
           return throwError(() => new Error(errorMsg));
         })
       );
@@ -172,7 +173,7 @@ export class AnnouncementStore {
           const errorMsg = this.utils.translate('app.toast.error', {
             error: error.error.message,
           });
-          this.utils.showStickyErrorToast(errorMsg);
+          this.utils.showErrorToast(errorMsg, true);
           return throwError(() => new Error(errorMsg));
         })
       );
@@ -192,7 +193,7 @@ export class AnnouncementStore {
           const errorMsg = this.utils.translate('app.toast.error', {
             error: error.error.message,
           });
-          this.utils.showStickyErrorToast(errorMsg);
+          this.utils.showErrorToast(errorMsg, true);
           return throwError(() => new Error(errorMsg));
         })
       );
@@ -227,7 +228,7 @@ export class AnnouncementStore {
           const errorMsg = this.utils.translate('app.toast.error', {
             error: error.error?.message || error.message,
           });
-          this.utils.showStickyErrorToast(errorMsg);
+          this.utils.showErrorToast(errorMsg, true);
           return of(undefined);
         })
       );

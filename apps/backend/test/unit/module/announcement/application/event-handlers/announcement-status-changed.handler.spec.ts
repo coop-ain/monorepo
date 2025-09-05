@@ -64,6 +64,7 @@ describe('AnnouncementStatusChangedHandler', () => {
       owner: { id: 'owner1' },
       participants: [{ id: 'p1' }, { id: 'p2' }],
       announcement: { title: 'Full Session' },
+      game: { igdbId: 1234 },
     } as any);
 
     const event = new AnnouncementStatusChangedEvent(
@@ -180,6 +181,7 @@ describe('AnnouncementStatusChangedHandler', () => {
       owner: { id: 'owner1' },
       participants: [],
       announcement: { title: 'Full Session' },
+      game: { igdbId: 1234 },
     } as any);
     mockWebPushService.sendToUsers.mockRejectedValue(new Error('Push failed'));
 

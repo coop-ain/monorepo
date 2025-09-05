@@ -35,6 +35,7 @@ const USER_PUBLIC_SELECT = {
 
 const GAME_EXTRA_LIGHT_SELECT = {
   id: true,
+  igdbId: true,
   name: true,
   coverUrl: true,
 } as const;

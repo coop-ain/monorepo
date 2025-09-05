@@ -41,12 +41,20 @@ export class UtilsService {
       life: 3000,
     });
   }
-  public showStickyErrorToast(errorMsg: string): void {
+  public showErrorToast(errorMsg: string, sticky = false): void {
     this.toast.add({
       severity: 'error',
       summary: this.translate('dev.error'),
       detail: errorMsg,
-      sticky: true,
+      sticky: sticky,
+    });
+  }
+  public showInfoToast(message: string): void {
+    this.toast.add({
+      severity: 'info',
+      summary: this.translate('dev.info'),
+      detail: message,
+      life: 3000,
     });
   }
   public showSuccessToast(message: string): void {

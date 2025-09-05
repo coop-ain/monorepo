@@ -85,6 +85,7 @@ describe('PostAnnouncementUseCase', () => {
     },
     game: {
       id: mockGameId,
+      igdbId: 1,
       name: 'Test Game',
       coverUrl: 'https://example.com/cover.jpg',
     },

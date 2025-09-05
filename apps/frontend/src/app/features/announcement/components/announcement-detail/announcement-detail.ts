@@ -11,6 +11,8 @@ import { AnnouncementStore } from '../../stores/announcement.store';
 import { DateFormatPipe } from '../../../../core/pipes/date-format.pipe';
 import { AvatarGroup } from 'primeng/avatargroup';
 import { Avatar } from 'primeng/avatar';
+import { Router } from '@angular/router';
+import { Fieldset } from 'primeng/fieldset';
 
 @Component({
   selector: 'app-announcement-detail',
@@ -25,6 +27,7 @@ import { Avatar } from 'primeng/avatar';
     DateFormatPipe,
     AvatarGroup,
     Avatar,
+    Fieldset,
   ],
   templateUrl: './announcement-detail.html',
   styleUrl: './announcement-detail.scss',
@@ -33,19 +36,20 @@ export class AnnouncementDetail implements OnDestroy {
   public announcementId = input.required<string>();
   public visible = input<boolean>(false);
 
-  public visibleChange = output<boolean>();
+  public showAnnouncementDetails = output<boolean>();
   public nbDisplayedPlayers = 5;
-  public readonly announcement = computed(() => this.announcementWithRelations()?.announcement);
-  public readonly owner = computed(() => this.announcementWithRelations()?.owner);
-  public readonly participants = computed(() => this.announcementWithRelations()?.participants);
-  public readonly game = computed(() => this.announcementWithRelations()?.game);
   private readonly utils = inject(UtilsService);
   private readonly announcementStore = inject(AnnouncementStore);
   public readonly isLoading = computed(() => this.announcementStore.isLoadingDetails());
   public readonly announcementWithRelations = computed(() =>
     this.announcementStore.announcementDetails()
   );
+  public readonly announcement = computed(() => this.announcementWithRelations()?.announcement);
+  public readonly owner = computed(() => this.announcementWithRelations()?.owner);
+  public readonly participants = computed(() => this.announcementWithRelations()?.participants);
+  public readonly game = computed(() => this.announcementWithRelations()?.game);
   public readonly error = computed(() => this.announcementStore.detailsError());
+  private readonly router = inject(Router);
 
   public constructor() {
     effect(() => {
@@ -56,10 +60,18 @@ export class AnnouncementDetail implements OnDestroy {
         this.loadAnnouncementDetails(id);
       }
     });
+    effect(() => {
+      const error = this.error();
+      if (error) {
+        const errorMessage = this.utils.translate('announcement.detail.notFound');
+        this.utils.showErrorToast(errorMessage);
+        this.onHide();
+      }
+    });
   }
 
   public onHide(): void {
-    this.visibleChange.emit(false);
+    this.showAnnouncementDetails.emit(false);
   }
 
   public onJoin(): void {
@@ -166,6 +178,13 @@ export class AnnouncementDetail implements OnDestroy {
     });
   }
 
+  public async shareAnnouncement() {
+    const url = `${window.location.origin}${this.router.url.split('?')[0]}?announcement=${this.announcementId()}`;
+    await navigator.clipboard.writeText(url);
+    const message = this.utils.translate('common.copySuccess');
+    this.utils.showInfoToast(message);
+  }
+
   public canJoin(): boolean {
     const announcement = this.announcement();
     if (!announcement) return false;
@@ -191,6 +210,7 @@ export class AnnouncementDetail implements OnDestroy {
   }
 
   public getDetailAriaLabel(): string {
+    if (this.error()) return '';
     const owner = this.owner();
     const game = this.game();
     if (!owner || !game) return '';

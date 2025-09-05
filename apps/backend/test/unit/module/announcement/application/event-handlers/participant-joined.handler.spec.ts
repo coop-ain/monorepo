@@ -55,6 +55,7 @@ describe('ParticipantJoinedHandler', () => {
         { id: 'p2', displayName: 'Bob' },
       ],
       announcement: { title: 'Cool Game' },
+      game: { igdbId: 1234 },
     } as any);
 
     const event = new ParticipantJoinedEvent('a1', 'p2', {} as any);
@@ -86,6 +87,7 @@ describe('ParticipantJoinedHandler', () => {
       owner: { id: 'owner1', displayName: 'Owner' },
       participants: [{ id: 'p1', displayName: 'Alice' }],
       announcement: { title: 'Cool Game' },
+      game: { igdbId: 1234 },
     } as any);
 
     const event = new ParticipantJoinedEvent('a3', 'p999', {} as any);
@@ -113,6 +115,7 @@ describe('ParticipantJoinedHandler', () => {
       owner: { id: 'owner1', displayName: 'Owner' },
       participants: [{ id: 'p1', displayName: 'Alice' }],
       announcement: { title: 'Cool Game' },
+      game: { igdbId: 1234 },
     } as any);
     mockWebPushService.sendToUsers.mockRejectedValue(new Error('Push failed'));
 

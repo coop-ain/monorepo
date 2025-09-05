@@ -20,7 +20,7 @@
     <ul class="announcement-list" data-testid="announcement-list">
       @for (announcement of announcements().data; track announcement.id) {
         <li>
-          <app-announcement-card [announcement]="announcement" />
+          <app-announcement-card [announcement]="announcement" (clickDetail)="clickDetail.emit($event)" />
         </li>
       }
     </ul>

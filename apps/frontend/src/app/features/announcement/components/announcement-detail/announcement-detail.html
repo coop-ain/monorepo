@@ -3,15 +3,28 @@
   (onHide)="onHide()"
   (visibleChange)="onHide()"
   [modal]="true"
+  [focusOnShow]="true"
+  [focusTrap]="true"
   [closable]="true"
   [draggable]="false"
   [resizable]="false"
   [breakpoints]="{ '960px': '80vw', '640px': '95vw' }"
   [style]="{ width: '90vw', maxWidth: '600px' }"
-  [header]="'announcement.detail.title' | translate"
   class="announcement-detail-dialog"
   data-testid="announcement-detail-dialog"
   [attr.aria-label]="getDetailAriaLabel()">
+  <ng-template #header>
+    <div class="flex justify-between items-center w-full">
+      <h3 class="announcement-header-title">{{ 'announcement.detail.title' | translate }}</h3>
+      <p-button
+        icon="pi pi-share-alt"
+        severity="secondary"
+        [text]="true"
+        size="small"
+        (click)="shareAnnouncement()"
+        (keydown.enter)="shareAnnouncement()" />
+    </div>
+  </ng-template>
   @if (isLoading()) {
     <div class="loading-state">
       <p-progressSpinner strokeWidth="4" [style]="{ width: '50px', height: '50px' }"></p-progressSpinner>
@@ -24,41 +37,31 @@
     </div>
   } @else if (announcementWithRelations()) {
     <div class="announcement-detail-content">
-      <!-- Header avatar et info utilisateur -->
+      <!-- Header title + status -->
       <header class="detail-header">
-        <div class="user-section">
-          <div class="flex flex-col items-center">
-            <img
-              [src]="owner()?.avatarUrl || '/assets/default-avatar.png'"
-              [alt]="getAvatarAlt()"
-              class="user-avatar" />
+        <h1 class="announcement-title">
+          {{ announcement()?.title }}
+          <div class="session-status">
+            <div class="status-indicator" [class]="getStatusClass()">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span class="status-text">{{ getStatusText() }}</span>
+            </div>
           </div>
-          <div class="user-info">
-            <h4 class="username">{{ owner()?.displayName }}</h4>
-          </div>
-        </div>
-        <div class="session-status">
-          <div class="status-indicator" [class]="getStatusClass()">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span class="status-text">{{ getStatusText() }}</span>
-          </div>
-        </div>
+        </h1>
       </header>
 
-      <p-divider></p-divider>
-
-      <!-- Titre de l'annonce -->
-      <section class="announcement-section">
-        <h2 class="announcement-title">{{ announcement()?.title }}</h2>
-      </section>
-
-      <!-- Description si disponible -->
-      @if (announcement()?.description) {
-        <section class="description-section">
-          <h3 class="section-title">{{ 'announcement.detail.description' | translate }}</h3>
-          <p class="description-text">{{ announcement()?.description }}</p>
-        </section>
-      }
+      <!-- Description -->
+      <p-fieldset>
+        <ng-template #header>
+          <div class="flex items-center gap-2 px-2">
+            <p-avatar [image]="owner()?.avatarUrl || '/assets/default-avatar.png'" shape="circle" />
+            <span class="font-bold">{{ owner()?.displayName }}</span>
+          </div>
+        </ng-template>
+        <p class="m-0 description-text">
+          {{ announcement()?.description }}
+        </p>
+      </p-fieldset>
 
       <!-- Informations de session -->
       <section class="session-info">

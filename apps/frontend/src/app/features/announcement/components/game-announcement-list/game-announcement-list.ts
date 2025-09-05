@@ -1,4 +1,12 @@
-import { Component, computed, inject, input, OnChanges, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  OnChanges,
+  output,
+  SimpleChanges,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AnnouncementCard } from '../announcement-card/announcement-card';
 import { AnnouncementStore } from '../../stores/announcement.store';
@@ -22,6 +30,7 @@ export class GameAnnouncementList implements OnChanges {
   public isLoading = computed(() =>
     this.announcementStore.searchGameAnnouncementResource.isLoading()
   );
+  public clickDetail = output<string>();
 
   public ngOnChanges(changes: SimpleChanges): void {
     if (changes['filters']) {

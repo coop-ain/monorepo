@@ -41,7 +41,7 @@ export class SessionDateUpdatedHandler implements IEventHandler<SessionDateUpdat
     const notification = {
       title: 'Session reprogrammée',
       body: `"${announcement.announcement.title}" a été reprogrammée - vérifiez la nouvelle date`,
-      targetUrl: '/',
+      targetUrl: `/fr/games/${announcement.game.igdbId}?announcement=${announcement.announcement.id}`,
     };
 
     this.logger.log(

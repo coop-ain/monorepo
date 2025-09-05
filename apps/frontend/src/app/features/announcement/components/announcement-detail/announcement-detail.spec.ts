@@ -103,14 +103,6 @@ describe('AnnouncementDetail', () => {
     });
   });
 
-  describe('onHide', () => {
-    it('should emit visibleChange false', () => {
-      component.visibleChange = { emit: jest.fn() } as any;
-      (component as any).onHide();
-      expect(component.visibleChange.emit).toHaveBeenCalledWith(false);
-    });
-  });
-
   describe('onJoin', () => {
     it('should call joinAnnouncement if canJoin', () => {
       (component as any).onJoin();

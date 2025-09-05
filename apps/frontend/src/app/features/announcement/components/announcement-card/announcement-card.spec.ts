@@ -82,17 +82,6 @@ describe('AnnouncementCard', () => {
     expect(result).toBeGreaterThan(0);
   });
 
-  it('should toggle detail visibility', () => {
-    expect(component.showDetail()).toBe(false);
-    component.openDetail();
-    expect(component.showDetail()).toBe(true);
-  });
-
-  it('should handle detail visibility change', () => {
-    component.onDetailVisibleChange(true);
-    expect(component.showDetail()).toBe(true);
-  });
-
   it('should get date time attribute', () => {
     const result = component.getDateTimeAttribute();
     expect(result).toBe(new Date(mockAnnouncement.sessionDate * 1000).toISOString());

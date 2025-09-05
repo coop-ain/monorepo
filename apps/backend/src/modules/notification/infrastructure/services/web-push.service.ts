@@ -22,6 +22,11 @@ export class WebPushService {
   async sendToUsers(userIds: string[], payload: AppNotification): Promise<void> {
     const allSubscriptions = await this.getAllSubscriptionsForUsers(userIds);
 
+    if (allSubscriptions.length === 0) {
+      console.log('No subscriptions found for users:', userIds);
+      return;
+    }
+
     const promises = allSubscriptions.map(subscription =>
       this.sendToSubscription(subscription, payload).catch(console.error)
     );

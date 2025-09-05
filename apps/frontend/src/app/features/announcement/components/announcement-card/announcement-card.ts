@@ -1,4 +1,4 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IAnnouncementLight } from '@shared/src/lib/interfaces/announcement/announcement-light.interface';
 import { Tag } from '../tag/tag';
@@ -6,23 +6,19 @@ import { AnnouncementTag } from '@shared/src';
 import { TooltipModule } from 'primeng/tooltip';
 import { getTagI18nKey } from '../../constants/tag.config';
 import { UtilsService } from '../../../../core/services/utils.service';
-import { AnnouncementDetail } from '../announcement-detail/announcement-detail';
 import { DateFormatPipe } from '../../../../core/pipes/date-format.pipe';
 
 @Component({
   selector: 'app-announcement-card',
-  imports: [CommonModule, Tag, TooltipModule, AnnouncementDetail, DateFormatPipe],
+  imports: [CommonModule, Tag, TooltipModule, DateFormatPipe],
   templateUrl: './announcement-card.html',
   styleUrl: './announcement-card.scss',
 })
 export class AnnouncementCard {
   public announcement = input.required<IAnnouncementLight>();
-  public join = output<string>();
-  public viewProfile = output<string>();
+  public clickDetail = output<string>();
 
   private readonly utils = inject(UtilsService);
-
-  public showDetail = signal(false);
 
   public getStatusClass(): string {
     const status = this.announcement().status;
@@ -156,10 +152,6 @@ export class AnnouncementCard {
   }
 
   public openDetail(): void {
-    this.showDetail.set(true);
-  }
-
-  public onDetailVisibleChange(visible: boolean): void {
-    this.showDetail.set(visible);
+    this.clickDetail.emit(this.announcement().id);
   }
 }

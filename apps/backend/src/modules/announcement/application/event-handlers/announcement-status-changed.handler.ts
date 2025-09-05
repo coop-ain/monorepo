@@ -47,7 +47,7 @@ export class AnnouncementStatusChangedHandler
       const notification = {
         title: 'Groupe au complet !',
         body: `Le groupe "${fullAnnouncement.announcement.title}" est maintenant complet`,
-        targetUrl: '/',
+        targetUrl: `/fr/games/${fullAnnouncement.game.igdbId}?announcement=${announcementId}`,
       };
 
       this.logger.log(

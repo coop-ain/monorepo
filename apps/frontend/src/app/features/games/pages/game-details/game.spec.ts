@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Game } from './game';
-import { ActivatedRoute, convertToParamMap, RouterModule } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, Router, RouterModule } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { TranslateModule } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
@@ -16,11 +16,17 @@ describe('Game', () => {
   let mockGameStore: any;
   let authStore: any;
   let paramMap$: Subject<any>;
+  let queryParamMap$: Subject<any>;
   let utils: jest.Mocked<UtilsService>;
   const gameValueSig = signal<any>({});
   const isAuthSig = signal<any>({});
 
   beforeEach(async () => {
+    queryParamMap$ = new BehaviorSubject(convertToParamMap({}));
+
+    const mockRouter = {
+      navigate: jest.fn().mockResolvedValue(true),
+    };
     mockGameStore = {
       gameResource: {
         value: () => gameValueSig(),
@@ -48,10 +54,17 @@ describe('Game', () => {
       providers: [
         provideHttpClient(),
         MessageService,
-        { provide: ActivatedRoute, useValue: { paramMap: paramMap$.asObservable() } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            paramMap: paramMap$.asObservable(),
+            queryParamMap: queryParamMap$.asObservable(),
+          },
+        },
         { provide: GameStore, useValue: mockGameStore },
         { provide: UtilsService, useValue: utils },
         { provide: AuthStore, useValue: authStore },
+        { provide: Router, useValue: mockRouter },
       ],
     }).compileComponents();
 
@@ -136,5 +149,12 @@ describe('Game', () => {
     expect(component.editMode()).toBe(true);
     expect(component.announcementToEdit()).toStrictEqual({ chihi: 'ro' });
     expect(component.createAnnouncementVisible).toBe(true);
+  });
+  it('should open dialog when announcement query param is present', () => {
+    queryParamMap$.next(convertToParamMap({ announcement: 'test-announcement-id' }));
+    fixture.detectChanges();
+
+    expect(component.selectedAnnouncementId()).toBe('test-announcement-id');
+    expect(component.detailDialogVisible()).toBe(true);
   });
 });

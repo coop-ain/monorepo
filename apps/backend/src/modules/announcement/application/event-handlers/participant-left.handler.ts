@@ -40,7 +40,7 @@ export class ParticipantLeftHandler implements IEventHandler<ParticipantLeftEven
       const notification = {
         title: "Un coéquipier s'en est allé",
         body: `${leftUser.displayName} a quitté "${fullAnnouncement.announcement.title}"`,
-        targetUrl: '/',
+        targetUrl: `/fr/games/${fullAnnouncement.game.igdbId}?announcement=${fullAnnouncement.announcement.id}`,
       };
 
       this.logger.log(`Sending leave notification to ${recipientIds.length} users`);
