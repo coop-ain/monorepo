@@ -134,6 +134,18 @@ describe('UtilsService', () => {
         sticky: true,
       });
     });
+    it('should add error non sticky by default', () => {
+      languageService.translateText.mockReturnValue('Error');
+
+      service.showErrorToast('Test error message');
+
+      expect(messageService.add).toHaveBeenCalledWith({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Test error message',
+        sticky: false,
+      });
+    });
   });
 
   describe('showSuccessToast', () => {
