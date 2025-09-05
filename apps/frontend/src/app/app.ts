@@ -1,14 +1,14 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Toast } from 'primeng/toast';
-import { Button } from 'primeng/button';
 import { MessageService } from 'primeng/api';
 import { UtilsService } from './core/services/utils.service';
 import { UserOnlineWebsocketService } from './core/services/websocket/user-online-websocket.service';
 import { SwPush, SwUpdate } from '@angular/service-worker';
+import { ConfirmDialog } from 'primeng/confirmdialog';
 
 @Component({
-  imports: [Toast, Button, RouterOutlet],
+  imports: [Toast, RouterOutlet, ConfirmDialog],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -27,13 +27,6 @@ export class App implements OnInit, OnDestroy {
 
   public ngOnDestroy(): void {
     this.userOnlineService.disconnect();
-  }
-
-  public onToastAction(message: any, response: boolean): void {
-    if (message.data?.confirmCallback) {
-      message.data.confirmCallback(response);
-    }
-    this.toast.clear('confirm');
   }
 
   private setupPWA(): void {

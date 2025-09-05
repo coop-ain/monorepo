@@ -3,7 +3,7 @@ import { Layout } from './layout';
 import { TranslateModule } from '@ngx-translate/core';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { SwPush } from '@angular/service-worker';
 
 describe('Layout', () => {
@@ -17,6 +17,7 @@ describe('Layout', () => {
         provideRouter([]),
         provideHttpClient(),
         MessageService,
+        ConfirmationService,
         { provide: SwPush, useValue: {} },
       ],
     }).compileComponents();

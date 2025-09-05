@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { MessageService } from 'primeng/api';
+import { Confirmation, ConfirmationService, MessageService } from 'primeng/api';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { of } from 'rxjs';
 import { UtilsService, waitForRequestCompletion } from './utils.service';
@@ -10,12 +10,16 @@ describe('UtilsService', () => {
   let service: UtilsService;
   let router: jest.Mocked<Router>;
   let messageService: jest.Mocked<MessageService>;
+  let confirmationService: jest.Mocked<ConfirmationService>;
   let languageService: jest.Mocked<LanguageService>;
   let breakpointObserver: jest.Mocked<BreakpointObserver>;
 
   beforeEach(() => {
     const routerMock = { navigate: jest.fn() };
     const messageServiceMock = { add: jest.fn() };
+    const confirmationServiceMock = {
+      confirm: jest.fn(),
+    } as unknown as jest.Mocked<ConfirmationService>;
     const languageServiceMock = {
       buildRoute: jest.fn().mockReturnValue(['/games/123']),
       translateText: jest.fn().mockReturnValue('translated text'),
@@ -29,6 +33,7 @@ describe('UtilsService', () => {
         UtilsService,
         { provide: Router, useValue: routerMock },
         { provide: MessageService, useValue: messageServiceMock },
+        { provide: ConfirmationService, useValue: confirmationServiceMock },
         { provide: LanguageService, useValue: languageServiceMock },
         { provide: BreakpointObserver, useValue: breakpointObserverMock },
       ],
@@ -37,6 +42,7 @@ describe('UtilsService', () => {
     service = TestBed.inject(UtilsService);
     router = TestBed.inject(Router) as jest.Mocked<Router>;
     messageService = TestBed.inject(MessageService) as jest.Mocked<MessageService>;
+    confirmationService = TestBed.inject(ConfirmationService) as jest.Mocked<ConfirmationService>;
     languageService = TestBed.inject(LanguageService) as jest.Mocked<LanguageService>;
     breakpointObserver = TestBed.inject(BreakpointObserver) as jest.Mocked<BreakpointObserver>;
   });
@@ -178,23 +184,87 @@ describe('UtilsService', () => {
     });
   });
 
-  describe('showConfirmToast', () => {
-    it('should add confirm toast with correct configuration and callback', () => {
-      const mockCallback = jest.fn();
+  describe('showConfirmDialog', () => {
+    it('should call confirmationService.confirm with correct configuration', () => {
+      languageService.translateText
+        .mockReturnValueOnce('Confirm')
+        .mockReturnValueOnce('Yes')
+        .mockReturnValueOnce('No');
+
+      service.showConfirmDialog('Test confirm message');
+
+      expect(confirmationService.confirm).toHaveBeenCalledWith({
+        key: 'confirm',
+        message: 'Test confirm message',
+        header: 'Confirm',
+        icon: 'pi pi-exclamation-triangle',
+        acceptLabel: 'Yes',
+        rejectLabel: 'No',
+        acceptButtonStyleClass: 'p-button-primary',
+        rejectButtonStyleClass: 'p-button-secondary',
+        accept: expect.any(Function),
+        reject: expect.any(Function),
+      });
+    });
+
+    it('should resolve Promise with true when accept is called', async () => {
       languageService.translateText.mockReturnValue('Confirm');
 
-      service.showConfirmToast('Test confirm message', mockCallback);
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
+      let acceptCallback: Function | undefined;
 
-      expect(messageService.add).toHaveBeenCalledWith({
+      confirmationService.confirm.mockImplementation((config: Confirmation) => {
+        acceptCallback = config.accept;
+        return confirmationService;
+      });
+
+      const promise = service.showConfirmDialog('Test message');
+
+      if (acceptCallback) {
+        (acceptCallback as () => void)();
+      }
+
+      const result = await promise;
+      expect(result).toBe(true);
+    });
+
+    it('should resolve Promise with false when reject is called', async () => {
+      languageService.translateText.mockReturnValue('Confirm');
+
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
+      let rejectCallback: Function | undefined;
+
+      confirmationService.confirm.mockImplementation((config: Confirmation) => {
+        rejectCallback = config.reject;
+        return confirmationService;
+      });
+
+      const promise = service.showConfirmDialog('Test message');
+
+      if (rejectCallback) {
+        (rejectCallback as () => void)();
+      }
+
+      const result = await promise;
+      expect(result).toBe(false);
+    });
+
+    it('should use custom header and icon when provided', () => {
+      languageService.translateText.mockReturnValueOnce('Yes').mockReturnValueOnce('No');
+
+      service.showConfirmDialog('Test message', 'Custom Header', 'pi pi-warning');
+
+      expect(confirmationService.confirm).toHaveBeenCalledWith({
         key: 'confirm',
-        severity: 'warn',
-        summary: 'Confirm',
-        detail: 'Test confirm message',
-        sticky: true,
-        closable: false,
-        data: {
-          confirmCallback: mockCallback,
-        },
+        message: 'Test message',
+        header: 'Custom Header',
+        icon: 'pi pi-warning',
+        acceptLabel: 'Yes',
+        rejectLabel: 'No',
+        acceptButtonStyleClass: 'p-button-primary',
+        rejectButtonStyleClass: 'p-button-secondary',
+        accept: expect.any(Function),
+        reject: expect.any(Function),
       });
     });
   });

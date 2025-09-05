@@ -6,34 +6,5 @@
   [showTransformOptions]="'translateX(100%)'"
   [hideTransitionOptions]="'150ms'"
   [hideTransformOptions]="'translateX(100%)'" />
-<p-toast
-  key="confirm"
-  position="center"
-  role="alert"
-  [preventOpenDuplicates]="true"
-  [showTransitionOptions]="'250ms'"
-  [showTransformOptions]="'translateX(100%)'"
-  [hideTransitionOptions]="'150ms'"
-  [hideTransformOptions]="'translateX(100%)'">
-  <ng-template let-message #message>
-    <div class="flex flex-col items-start flex-auto">
-      <div class="font-medium text-lg my-4">{{ message.summary }}</div>
-      <p>{{ message.detail }}</p>
-      <div class="flex flex-row gap-2 mt-4">
-        <p-button
-          severity="secondary"
-          size="small"
-          [label]="utils.translate('app.toast.confirm.yes')"
-          (onClick)="onToastAction(message, true)"
-          data-testid="confirm-yes-btn" />
-        <p-button
-          severity="primary"
-          size="small"
-          [label]="utils.translate('app.toast.confirm.no')"
-          (onClick)="onToastAction(message, false)"
-          data-testid="confirm-no-btn" />
-      </div>
-    </div>
-  </ng-template>
-</p-toast>
+<p-confirmDialog key="confirm" [draggable]="false" [closable]="false"> </p-confirmDialog>
 <router-outlet></router-outlet>

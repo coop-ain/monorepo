@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnouncementCard } from './announcement-card';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { TranslateModule } from '@ngx-translate/core';
 import { IAnnouncementLight } from '@shared/src/lib/interfaces/announcement/announcement-light.interface';
 import { AnnouncementStatus, AnnouncementTag } from '@shared/src';
@@ -36,6 +36,7 @@ describe('AnnouncementCard', () => {
       imports: [AnnouncementCard, TranslateModule.forRoot()],
       providers: [
         MessageService,
+        ConfirmationService,
         provideHttpClient(),
         { provide: UtilsService, useValue: utilsServiceMock },
       ],

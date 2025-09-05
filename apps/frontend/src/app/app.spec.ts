@@ -1,22 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { TranslateModule } from '@ngx-translate/core';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { SwPush, SwUpdate } from '@angular/service-worker';
 import { UserOnlineWebsocketService } from '@frontend/src/app/core/services/websocket/user-online-websocket.service';
 
 describe('App', () => {
   let fixture: ComponentFixture<App>;
   let component: App;
-  let messageService: jest.Mocked<MessageService>;
 
   beforeEach(async () => {
-    const messageServiceMock = { clear: jest.fn(), add: jest.fn() };
-
     await TestBed.configureTestingModule({
       imports: [App, TranslateModule.forRoot()],
       providers: [
-        { provide: MessageService, useValue: messageServiceMock },
+        ConfirmationService,
+        MessageService,
         {
           provide: UserOnlineWebsocketService,
           useValue: { connect: jest.fn(), disconnect: jest.fn() },
@@ -45,48 +43,7 @@ describe('App', () => {
 
     fixture = TestBed.createComponent(App);
     component = fixture.componentInstance;
-    messageService = TestBed.inject(MessageService) as jest.Mocked<MessageService>;
   });
-
-  // =======================
-  // Tests onToastAction
-  // =======================
-  describe('onToastAction', () => {
-    it('should call confirmCallback with response when callback exists', () => {
-      const mockCallback = jest.fn();
-      const message = { data: { confirmCallback: mockCallback } };
-      component.onToastAction(message, true);
-      expect(mockCallback).toHaveBeenCalledWith(true);
-      expect(messageService.clear).toHaveBeenCalledWith('confirm');
-    });
-
-    it('should call confirmCallback with false response', () => {
-      const mockCallback = jest.fn();
-      const message = { data: { confirmCallback: mockCallback } };
-      component.onToastAction(message, false);
-      expect(mockCallback).toHaveBeenCalledWith(false);
-      expect(messageService.clear).toHaveBeenCalledWith('confirm');
-    });
-
-    it('should not throw error when no confirmCallback exists', () => {
-      const message = { data: {} };
-      expect(() => component.onToastAction(message, true)).not.toThrow();
-      expect(messageService.clear).toHaveBeenCalledWith('confirm');
-    });
-
-    it('should not throw error when no data exists', () => {
-      const message = {};
-      expect(() => component.onToastAction(message, true)).not.toThrow();
-      expect(messageService.clear).toHaveBeenCalledWith('confirm');
-    });
-
-    it('should always clear confirm toast', () => {
-      const message = { data: { confirmCallback: jest.fn() } };
-      component.onToastAction(message, true);
-      expect(messageService.clear).toHaveBeenCalledWith('confirm');
-    });
-  });
-
   // =======================
   // PWA & lifecycle
   // =======================

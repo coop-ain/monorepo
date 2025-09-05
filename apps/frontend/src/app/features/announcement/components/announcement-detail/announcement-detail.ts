@@ -82,10 +82,14 @@ export class AnnouncementDetail implements OnDestroy {
     }
   }
 
-  public onLeave(): void {
+  public async onLeave(): Promise<void> {
     const announcement = this.announcement();
     if (!announcement) return;
     if (announcement.id && announcement.canLeave) {
+      const confirmed = await this.utils.showConfirmDialog(
+        this.utils.translate('announcement.leave.toast.confirm')
+      );
+      if (!confirmed) return;
       this.announcementStore.leaveAnnouncement(announcement.id).subscribe();
     }
   }
@@ -97,17 +101,15 @@ export class AnnouncementDetail implements OnDestroy {
       this.onHide();
     }
   }
-  public onCancel(): void {
+  public async onCancel(): Promise<void> {
     const announcement = this.announcement();
     if (!announcement) return;
     if (announcement.id && announcement.canCancel) {
-      this.utils.showConfirmToast(
-        this.utils.translate('announcement.cancel.toast.confirm'),
-        (result: boolean) => {
-          if (!result) return;
-          this.announcementStore.cancelAnnouncement(announcement.id).subscribe();
-        }
+      const confirmed = await this.utils.showConfirmDialog(
+        this.utils.translate('announcement.cancel.toast.confirm')
       );
+      if (!confirmed) return;
+      this.announcementStore.cancelAnnouncement(announcement.id).subscribe();
     }
   }
 
