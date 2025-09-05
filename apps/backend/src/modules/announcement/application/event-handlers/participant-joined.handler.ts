@@ -36,7 +36,7 @@ export class ParticipantJoinedHandler implements IEventHandler<ParticipantJoined
       const notification = {
         title: 'Nouveau coéquipier !',
         body: `${newParticipant?.displayName} a rejoint "${fullAnnouncement.announcement.title}"`,
-        targetUrl: `/fr/games/${fullAnnouncement.game.id}?announcement=${fullAnnouncement.announcement.id}`,
+        targetUrl: `/fr/games/${fullAnnouncement.game.igdbId}?announcement=${fullAnnouncement.announcement.id}`,
       };
 
       this.logger.log(`Sending join notification to ${recipientIds.length} users`);

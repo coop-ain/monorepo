@@ -317,6 +317,7 @@
       "ago": "il y a",
       "in": "dans"
     },
-    "copySuccess": "Lien copié dans le presse-papier !"
+    "copySuccess": "Lien copié dans le presse-papier !",
+    "copyError": "La copie dans le presse-papier a échoué"
   }
 }

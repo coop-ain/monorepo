@@ -412,7 +412,6 @@ describe('AnnouncementDetail', () => {
 
         expect(navigator.clipboard.writeText).toHaveBeenCalledWith(expectedUrl);
         expect(utils.translate).toHaveBeenCalledWith('common.copySuccess');
-        expect(utils.translate).toHaveBeenCalledWith('common.copySuccess');
         expect(utils.showInfoToast).toHaveBeenCalledWith('common.copySuccess undefined');
       });
 
@@ -428,12 +427,13 @@ describe('AnnouncementDetail', () => {
         expect(navigator.clipboard.writeText).toHaveBeenCalledWith(expectedUrl);
       });
 
-      it('should propagate error if clipboard fails', async () => {
+      it('should show error message if clipboard copy fail', async () => {
         (navigator.clipboard.writeText as jest.Mock).mockRejectedValueOnce(
           new Error('Clipboard error')
         );
-
-        await expect(component.shareAnnouncement()).rejects.toThrow('Clipboard error');
+        await component.shareAnnouncement();
+        expect(utils.translate).toHaveBeenCalledWith('common.copyError');
+        expect(utils.showErrorToast).toHaveBeenCalledWith('common.copyError undefined');
       });
     });
   });

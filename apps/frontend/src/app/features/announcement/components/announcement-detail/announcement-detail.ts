@@ -38,16 +38,16 @@ export class AnnouncementDetail implements OnDestroy {
 
   public showAnnouncementDetails = output<boolean>();
   public nbDisplayedPlayers = 5;
+  public readonly announcement = computed(() => this.announcementWithRelations()?.announcement);
+  public readonly owner = computed(() => this.announcementWithRelations()?.owner);
+  public readonly participants = computed(() => this.announcementWithRelations()?.participants);
+  public readonly game = computed(() => this.announcementWithRelations()?.game);
   private readonly utils = inject(UtilsService);
   private readonly announcementStore = inject(AnnouncementStore);
   public readonly isLoading = computed(() => this.announcementStore.isLoadingDetails());
   public readonly announcementWithRelations = computed(() =>
     this.announcementStore.announcementDetails()
   );
-  public readonly announcement = computed(() => this.announcementWithRelations()?.announcement);
-  public readonly owner = computed(() => this.announcementWithRelations()?.owner);
-  public readonly participants = computed(() => this.announcementWithRelations()?.participants);
-  public readonly game = computed(() => this.announcementWithRelations()?.game);
   public readonly error = computed(() => this.announcementStore.detailsError());
   private readonly router = inject(Router);
 
@@ -180,9 +180,15 @@ export class AnnouncementDetail implements OnDestroy {
 
   public async shareAnnouncement() {
     const url = `${window.location.origin}${this.router.url.split('?')[0]}?announcement=${this.announcementId()}`;
-    await navigator.clipboard.writeText(url);
-    const message = this.utils.translate('common.copySuccess');
-    this.utils.showInfoToast(message);
+    try {
+      await navigator.clipboard.writeText(url);
+      const message = this.utils.translate('common.copySuccess');
+      this.utils.showInfoToast(message);
+    } catch (error) {
+      console.error('Error copying to clipboard:', error);
+      const errorMessage = this.utils.translate('common.copyError');
+      this.utils.showErrorToast(errorMessage);
+    }
   }
 
   public canJoin(): boolean {

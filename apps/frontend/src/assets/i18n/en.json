@@ -317,6 +317,7 @@
       "ago": "ago",
       "in": "in"
     },
-    "copySuccess": "Link copied to clipboard!"
+    "copySuccess": "Link copied to clipboard!",
+    "copyError": "clipboard copy failed"
   }
 }
