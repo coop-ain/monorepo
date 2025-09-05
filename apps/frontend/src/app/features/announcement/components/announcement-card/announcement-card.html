@@ -78,11 +78,4 @@
       </div>
     </footer>
   </article>
-
-  <!-- Dialog de détail -->
-  <app-announcement-detail
-    [announcementId]="announcement().id"
-    [visible]="showDetail()"
-    (visibleChange)="onDetailVisibleChange($event)">
-  </app-announcement-detail>
 }

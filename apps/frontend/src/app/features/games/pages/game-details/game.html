@@ -36,7 +36,10 @@
 
     <!-- Annonces -->
     <div class="announcements-container">
-      <app-game-announcement-list [gameId]="game()!.id" [filters]="currentFilters()" />
+      <app-game-announcement-list
+        [gameId]="game()!.id"
+        [filters]="currentFilters()"
+        (clickDetail)="onAnnouncementClick($event)" />
       <p-button
         [label]="'announcement.createButton' | translate"
         [raised]="true"
@@ -51,5 +54,9 @@
         [editMode]="editMode()"
         [existingAnnouncement]="announcementToEdit()" />
     </div>
+    <app-announcement-detail
+      [announcementId]="selectedAnnouncementId()!"
+      [visible]="detailDialogVisible()"
+      (showAnnouncementDetails)="detailDialogVisible.set(false)" />
   </div>
 }

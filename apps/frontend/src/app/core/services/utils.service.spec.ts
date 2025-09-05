@@ -121,17 +121,29 @@ describe('UtilsService', () => {
     });
   });
 
-  describe('showStickyErrorToast', () => {
+  describe('showErrorToast', () => {
     it('should add error toast with correct configuration', () => {
       languageService.translateText.mockReturnValue('Error');
 
-      service.showStickyErrorToast('Test error message');
+      service.showErrorToast('Test error message', true);
 
       expect(messageService.add).toHaveBeenCalledWith({
         severity: 'error',
         summary: 'Error',
         detail: 'Test error message',
         sticky: true,
+      });
+    });
+    it('should add error non sticky by default', () => {
+      languageService.translateText.mockReturnValue('Error');
+
+      service.showErrorToast('Test error message');
+
+      expect(messageService.add).toHaveBeenCalledWith({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Test error message',
+        sticky: false,
       });
     });
   });
@@ -146,6 +158,21 @@ describe('UtilsService', () => {
         severity: 'success',
         summary: 'Success',
         detail: 'Test success message',
+        life: 3000,
+      });
+    });
+  });
+
+  describe('showInfoToast', () => {
+    it('should add info toast with correct configuration', () => {
+      languageService.translateText.mockReturnValue('Info');
+
+      service.showInfoToast('Test info message');
+
+      expect(messageService.add).toHaveBeenCalledWith({
+        severity: 'info',
+        summary: 'Info',
+        detail: 'Test info message',
         life: 3000,
       });
     });

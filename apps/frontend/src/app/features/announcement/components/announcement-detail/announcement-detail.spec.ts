@@ -3,11 +3,15 @@ import { TranslateModule } from '@ngx-translate/core';
 import { AnnouncementDetail } from './announcement-detail';
 import { AnnouncementStore } from '../../stores/announcement.store';
 import { UtilsService } from '../../../../core/services/utils.service';
+import { Router } from '@angular/router';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { signal } from '@angular/core';
 
 describe('AnnouncementDetail', () => {
   let component: AnnouncementDetail;
   let store: jest.Mocked<AnnouncementStore>;
   let utils: jest.Mocked<UtilsService>;
+  let router: jest.Mocked<Router>;
 
   const baseAnnouncement = {
     id: '123',
@@ -22,6 +26,11 @@ describe('AnnouncementDetail', () => {
   };
 
   beforeEach(() => {
+    router = { url: '/some/path?foo=bar' } as any;
+    const announcementIdMock = Object.assign(
+      jest.fn(() => 'abc123'),
+      { set: jest.fn() }
+    );
     store = {
       isLoadingDetails: jest.fn(() => false),
       announcementDetails: jest.fn(() => null),
@@ -30,34 +39,98 @@ describe('AnnouncementDetail', () => {
       leaveAnnouncement: jest.fn(() => ({ subscribe: jest.fn() })) as any,
       triggerEditAnnouncement: jest.fn(),
       cancelAnnouncement: jest.fn(() => ({ subscribe: jest.fn() })) as any,
-      announcementId: Object.assign(
-        jest.fn(() => null),
-        { set: jest.fn() }
-      ),
+      announcementId: announcementIdMock,
       loadAnnouncementDetails: jest.fn(),
     } as unknown as jest.Mocked<AnnouncementStore>;
 
     utils = {
       translate: jest.fn((key, params) => `${key} ${JSON.stringify(params)}`),
       showConfirmToast: jest.fn(),
-      showStickyErrorToast: jest.fn(),
+      showErrorToast: jest.fn(),
       showSuccessToast: jest.fn(),
+      showInfoToast: jest.fn(),
     } as unknown as jest.Mocked<UtilsService>;
+
+    // Mock Clipboard
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: jest.fn().mockResolvedValue(undefined),
+      },
+      configurable: true,
+    });
 
     TestBed.configureTestingModule({
       imports: [TranslateModule.forRoot()],
       providers: [
         { provide: AnnouncementStore, useValue: store },
         { provide: UtilsService, useValue: utils },
+        { provide: Router, useValue: router },
+        provideNoopAnimations(),
       ],
     });
-
-    component = TestBed.createComponent(AnnouncementDetail).componentInstance;
+    const fixture = TestBed.createComponent(AnnouncementDetail);
+    component = fixture.componentInstance;
+    (component as any).announcementId = announcementIdMock;
     (component as any).announcement = jest.fn(() => ({ ...baseAnnouncement }));
     (component as any).announcementWithRelations = jest.fn(() => ({
       ...baseAnnouncement,
       extra: 'data',
     }));
+  });
+
+  describe('constructor effects', () => {
+    it('should call loadAnnouncementDetails when id and visible are truthy', () => {
+      const fixture = TestBed.createComponent(AnnouncementDetail);
+
+      // on set les inputs requis AVANT le premier detectChanges()
+      fixture.componentRef.setInput('announcementId', 'abc123');
+      fixture.componentRef.setInput('visible', true);
+
+      const instance = fixture.componentInstance;
+      const spy = jest.spyOn(instance as any, 'loadAnnouncementDetails');
+
+      fixture.detectChanges(); // maintenant l’effet s’exécute
+
+      expect(spy).toHaveBeenCalledWith('abc123');
+    });
+
+    it('should NOT call loadAnnouncementDetails when id is falsy', () => {
+      const fixture = TestBed.createComponent(AnnouncementDetail);
+
+      fixture.componentRef.setInput('announcementId', null as any);
+      fixture.componentRef.setInput('visible', true);
+
+      const instance = fixture.componentInstance;
+      const spy = jest.spyOn(instance as any, 'loadAnnouncementDetails');
+
+      fixture.detectChanges();
+
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should show error toast and hide when error becomes truthy', () => {
+      const errSig = signal<string | null>(null);
+      (store.detailsError as unknown as jest.Mock).mockImplementation(() => errSig());
+
+      const fixture = TestBed.createComponent(AnnouncementDetail);
+
+      // donner un id valide pour ne pas trigger NG0950
+      fixture.componentRef.setInput('announcementId', 'abc123');
+      fixture.componentRef.setInput('visible', true);
+
+      const instance = fixture.componentInstance;
+      const onHideSpy = jest.spyOn(instance as any, 'onHide');
+
+      fixture.detectChanges(); // premier run sans erreur
+
+      // simule une erreur
+      errSig.set('boom');
+      fixture.detectChanges();
+
+      expect(utils.translate).toHaveBeenCalledWith('announcement.detail.notFound');
+      expect(utils.showErrorToast).toHaveBeenCalledWith('announcement.detail.notFound undefined');
+      expect(onHideSpy).toHaveBeenCalled();
+    });
   });
 
   describe('getProgressPercentage', () => {
@@ -100,14 +173,6 @@ describe('AnnouncementDetail', () => {
     it('should return status-lowercase for any status', () => {
       (component as any).announcement = jest.fn(() => ({ status: 'CLOSED' }));
       expect((component as any).getStatusClass()).toBe('status-closed');
-    });
-  });
-
-  describe('onHide', () => {
-    it('should emit visibleChange false', () => {
-      component.visibleChange = { emit: jest.fn() } as any;
-      (component as any).onHide();
-      expect(component.visibleChange.emit).toHaveBeenCalledWith(false);
     });
   });
 
@@ -337,6 +402,38 @@ describe('AnnouncementDetail', () => {
       it('should return empty string if owner missing', () => {
         (component as any).owner = jest.fn(() => null);
         expect((component as any).getAvatarAlt()).toBe('');
+      });
+    });
+    describe('shareAnnouncement', () => {
+      it('should copy URL to clipboard and show toast', async () => {
+        await component.shareAnnouncement();
+
+        const expectedUrl = `${window.location.origin}/some/path?announcement=abc123`;
+
+        expect(navigator.clipboard.writeText).toHaveBeenCalledWith(expectedUrl);
+        expect(utils.translate).toHaveBeenCalledWith('common.copySuccess');
+        expect(utils.showInfoToast).toHaveBeenCalledWith('common.copySuccess undefined');
+      });
+
+      it('should handle router url without query params', async () => {
+        Object.defineProperty(router, 'url', {
+          get: () => '/other/path',
+          configurable: true,
+        });
+
+        await component.shareAnnouncement();
+
+        const expectedUrl = `${window.location.origin}/other/path?announcement=abc123`;
+        expect(navigator.clipboard.writeText).toHaveBeenCalledWith(expectedUrl);
+      });
+
+      it('should show error message if clipboard copy fail', async () => {
+        (navigator.clipboard.writeText as jest.Mock).mockRejectedValueOnce(
+          new Error('Clipboard error')
+        );
+        await component.shareAnnouncement();
+        expect(utils.translate).toHaveBeenCalledWith('common.copyError');
+        expect(utils.showErrorToast).toHaveBeenCalledWith('common.copyError undefined');
       });
     });
   });

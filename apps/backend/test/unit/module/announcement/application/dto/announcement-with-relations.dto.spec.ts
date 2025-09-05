@@ -41,6 +41,7 @@ describe('AnnouncementWithRelationsDto', () => {
 
     mockGame = {
       id: 'game1',
+      igdbId: 1,
       name: 'Test Game',
       coverUrl: 'https://test.com/cover.jpg',
     };

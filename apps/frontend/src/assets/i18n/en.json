@@ -267,7 +267,8 @@
       "aria": {
         "detail": "Detailed view of announcement by {{username}} for {{game}}",
         "viewProfile": "View {{username}}'s profile"
-      }
+      },
+      "notFound": "This session no longer exists or has been removed"
     },
     "list": {
       "title": {
@@ -315,6 +316,8 @@
       "days": "days",
       "ago": "ago",
       "in": "in"
-    }
+    },
+    "copySuccess": "Link copied to clipboard!",
+    "copyError": "clipboard copy failed"
   }
 }

@@ -9,6 +9,9 @@ export class GameExtraLightDto implements DtoFor<IGameExtraLight> {
   id: string;
 
   @ApiProperty()
+  igdbId: number;
+
+  @ApiProperty()
   name: string;
 
   @ApiProperty()
@@ -17,6 +20,7 @@ export class GameExtraLightDto implements DtoFor<IGameExtraLight> {
   static fromEntity(game: Game): GameExtraLightDto {
     return {
       id: game.id,
+      igdbId: game.igdbId,
       name: game.name,
       coverUrl: game.coverUrl,
     };
@@ -25,6 +29,7 @@ export class GameExtraLightDto implements DtoFor<IGameExtraLight> {
   static fromPrisma(game: PrismaGameExtraLight): GameExtraLightDto {
     return {
       id: game.id,
+      igdbId: game.igdbId,
       name: game.name,
       coverUrl: game.coverUrl,
     };
