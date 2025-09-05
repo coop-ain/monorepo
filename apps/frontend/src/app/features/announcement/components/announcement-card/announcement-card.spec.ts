@@ -44,6 +44,7 @@ describe('AnnouncementCard', () => {
     fixture = TestBed.createComponent(AnnouncementCard);
     fixture.componentRef.setInput('announcement', mockAnnouncement);
     component = fixture.componentInstance;
+    component.clickDetail = { emit: jest.fn() } as any;
     utilsService = TestBed.inject(UtilsService) as jest.Mocked<UtilsService>;
     fixture.detectChanges();
   });
@@ -85,5 +86,9 @@ describe('AnnouncementCard', () => {
   it('should get date time attribute', () => {
     const result = component.getDateTimeAttribute();
     expect(result).toBe(new Date(mockAnnouncement.sessionDate * 1000).toISOString());
+  });
+  it('should emit the announcement id when openDetail is called', () => {
+    component.openDetail();
+    expect(component.clickDetail.emit).toHaveBeenCalledWith('announcementId');
   });
 });
