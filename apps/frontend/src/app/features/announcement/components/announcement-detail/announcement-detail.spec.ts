@@ -40,7 +40,7 @@ describe('AnnouncementDetail', () => {
     utils = {
       translate: jest.fn((key, params) => `${key} ${JSON.stringify(params)}`),
       showConfirmToast: jest.fn(),
-      showStickyErrorToast: jest.fn(),
+      showErrorToast: jest.fn(),
       showSuccessToast: jest.fn(),
     } as unknown as jest.Mocked<UtilsService>;
 

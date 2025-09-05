@@ -2,7 +2,7 @@ import { AnnouncementStore } from './announcement.store';
 import { TestBed } from '@angular/core/testing';
 import { EnvironmentInjector, runInInjectionContext } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { UtilsService } from '../../../core/services/utils.service';
 import { AnnouncementStatus, AnnouncementTag, IAnnouncementWithRelations } from '@shared/src';
 import { CreateAnnouncement } from '@shared/src/lib/interfaces/announcement/create-announcement.interface';
@@ -36,7 +36,7 @@ describe('AnnouncementStore', () => {
   beforeEach(async () => {
     const utilsServiceMock = {
       translate: jest.fn().mockReturnValue('translated text'),
-      showStickyErrorToast: jest.fn(),
+      showErrorToast: jest.fn(),
       showSuccessToast: jest.fn(),
     };
 
@@ -252,7 +252,7 @@ describe('AnnouncementStore', () => {
         next: () => fail('Should have failed'),
         error: error => {
           expect(error).toBeDefined();
-          expect(utilsService.showStickyErrorToast).toHaveBeenCalled();
+          expect(utilsService.showErrorToast).toHaveBeenCalled();
         },
       });
 
