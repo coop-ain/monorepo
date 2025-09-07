@@ -1,0 +1,119 @@
+.cookies-container {
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  background: var(--bg-color);
+}
+
+.cookies-content {
+  max-width: 800px;
+  margin: 0 auto;
+  color: var(--text-color);
+  line-height: 1.6;
+
+  h1 {
+    color: var(--primary-color);
+    font-size: 2.5rem;
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+
+  h2 {
+    color: var(--primary-color);
+    font-size: 1.5rem;
+    margin: 2rem 0 1rem 0;
+    border-bottom: 2px solid var(--primary-color);
+    padding-bottom: 0.5rem;
+  }
+
+  h3 {
+    color: var(--text-color);
+    font-size: 1.2rem;
+    margin: 1.5rem 0 0.75rem 0;
+  }
+
+  section {
+    margin-bottom: 2rem;
+  }
+
+  p {
+    margin-bottom: 1rem;
+  }
+
+  .cookie-item {
+    background: var(--card-bg-color);
+    padding: 1.5rem;
+    border-radius: 8px;
+    margin: 1rem 0;
+    border-left: 4px solid var(--primary-color);
+
+    h3 {
+      margin-top: 0;
+      color: var(--primary-color);
+    }
+  }
+
+  .warning-box {
+    background: var(--surface-100);
+    border: 1px solid var(--primary-color);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1rem 0;
+    border-left: 4px solid var(--primary-color);
+
+    p {
+      margin-bottom: 0.5rem;
+      color: var(--text-color);
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    strong {
+      color: var(--primary-color);
+    }
+  }
+
+  .last-updated {
+    margin-top: 3rem;
+    font-style: italic;
+    color: var(--text-secondary-color);
+    text-align: center;
+    font-size: 0.9rem;
+    border-top: 1px solid var(--border-color);
+    padding-top: 2rem;
+  }
+
+  a {
+    color: var(--primary-color);
+    text-decoration: underline;
+
+    &:hover {
+      text-decoration: none;
+    }
+  }
+
+  strong {
+    color: var(--primary-color);
+  }
+}
+
+@media (max-width: 768px) {
+  .cookies-container {
+    padding: 1rem 0.5rem;
+  }
+
+  .cookies-content {
+    h1 {
+      font-size: 2rem;
+    }
+
+    h2 {
+      font-size: 1.3rem;
+    }
+
+    .cookie-item {
+      padding: 1rem;
+    }
+  }
+}

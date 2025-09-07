@@ -10,8 +10,8 @@ export class User {
     public readonly discriminator: string | null,
     public readonly avatar: string | null,
     public readonly email: string | null,
-    public readonly description: string,
-    public readonly isStreamer: boolean,
+    public description: string,
+    public isStreamer: boolean,
     public readonly createdAt: number,
     public readonly updatedAt: number
   ) {}

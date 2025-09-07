@@ -1,0 +1,74 @@
+<div class="contact-container">
+  <div class="contact-content">
+    <h1>{{ 'contact.title' | translate }}</h1>
+
+    <section>
+      <h2>{{ 'contact.general.title' | translate }}</h2>
+      <p>{{ 'contact.general.description' | translate }}</p>
+    </section>
+
+    <section class="contact-methods">
+      <div class="contact-method">
+        <h3>{{ 'contact.email.title' | translate }}</h3>
+        <p>{{ 'contact.email.description' | translate }}</p>
+        <p-button
+          [label]="'contact.email.button' | translate"
+          icon="pi pi-envelope"
+          styleClass="contact-btn email-btn"
+          (click)="openEmail()"
+          (keydown.enter)="openEmail()"
+          (keydown.space)="openEmail()"
+          size="small">
+        </p-button>
+        <p class="contact-email">hilaire.sirika&#64;hotmail.com</p>
+      </div>
+
+      <div class="contact-method">
+        <h3>{{ 'contact.discord.title' | translate }}</h3>
+        <p>{{ 'contact.discord.description' | translate }}</p>
+        <p-button
+          [label]="'contact.discord.button' | translate"
+          icon="pi pi-discord"
+          styleClass="contact-btn discord-btn"
+          (click)="openDiscord()"
+          (keydown.enter)="openDiscord()"
+          (keydown.space)="openDiscord()"
+          size="small">
+        </p-button>
+      </div>
+    </section>
+
+    <section>
+      <h2>{{ 'contact.gdpr.title' | translate }}</h2>
+      <p>{{ 'contact.gdpr.description' | translate }}</p>
+
+      <div class="gdpr-info">
+        <h3>{{ 'contact.gdpr.rights.title' | translate }}</h3>
+        <ul>
+          <li>{{ 'contact.gdpr.rights.access' | translate }}</li>
+          <li>{{ 'contact.gdpr.rights.rectification' | translate }}</li>
+          <li>{{ 'contact.gdpr.rights.erasure' | translate }}</li>
+          <li>{{ 'contact.gdpr.rights.portability' | translate }}</li>
+        </ul>
+        <p>
+          <strong>{{ 'contact.gdpr.responseTime' | translate }}</strong>
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <h2>{{ 'contact.responsable.title' | translate }}</h2>
+      <div class="responsible-info">
+        <p>
+          <strong>{{ 'contact.responsable.name' | translate }}</strong> Hilaire Sirika
+        </p>
+        <p>
+          <strong>{{ 'contact.responsable.email' | translate }}</strong> hilaire.sirika&#64;hotmail.com
+        </p>
+        <p>
+          <strong>{{ 'contact.responsable.location' | translate }}</strong> Bordeaux, France
+        </p>
+      </div>
+    </section>
+  </div>
+</div>

@@ -89,7 +89,7 @@ model User {
 //  USER - GAME -> LIBRARY
 //=================================
 model UserLibrary {
-  user   User   @relation(fields: [userId], references: [id])
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId String
 
   game   Game   @relation(fields: [gameId], references: [id])
@@ -124,7 +124,7 @@ model Announcement {
   // Relations
   game         Game                      @relation(fields: [gameId], references: [id])
   gameId       String
-  owner        User                      @relation("PostedAnnouncements", fields: [userId], references: [id])
+  owner        User                      @relation("PostedAnnouncements", fields: [userId], references: [id], onDelete: Cascade)
   userId       String
   participants AnnouncementParticipant[]
 
@@ -135,7 +135,7 @@ model Announcement {
 //  USER - ANNOUNCEMENTS -> PARTICIPANTS
 //=======================================
 model AnnouncementParticipant {
-  user   User   @relation(fields: [userId], references: [id])
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId String
 
   announcement   Announcement @relation(fields: [announcementId], references: [id])

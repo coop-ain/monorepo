@@ -51,6 +51,34 @@ export class AuthStore {
     );
   }
 
+  public updateProfile(profileData: { description: string; isStreamer: boolean }): Promise<IUser> {
+    return firstValueFrom(
+      this.http.patch<IUser>(`${env.apiUrl}/users/@me`, profileData).pipe(
+        tap(updatedUser => {
+          this.userResource.set(updatedUser);
+        }),
+        catchError(error => {
+          throw error;
+        })
+      )
+    );
+  }
+
+  public deleteAccount(): Promise<void> {
+    return firstValueFrom(
+      this.http.delete(`${env.apiUrl}/users/@me`).pipe(
+        catchError(error => {
+          throw error;
+        }),
+        finalize(() => {
+          this.userResource.set(null);
+          this.websocketService.forceReconnect();
+        }),
+        map(() => void 0)
+      )
+    );
+  }
+
   public async handleUnauthorized(): Promise<void> {
     return this.attemptRefresh();
   }

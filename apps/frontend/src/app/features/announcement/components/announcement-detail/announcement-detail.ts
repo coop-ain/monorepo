@@ -71,6 +71,7 @@ export class AnnouncementDetail implements OnDestroy {
   }
 
   public onHide(): void {
+    this.announcementStore['announcementId'].set(null);
     this.showAnnouncementDetails.emit(false);
   }
 

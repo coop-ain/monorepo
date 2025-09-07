@@ -2,10 +2,18 @@
   <div class="footer-main">
     <div class="footer-content">
       <div class="footer-links">
-        <a href="/mentions-legales" class="footer-link">{{ 'footer.legalNotices' | translate }}</a>
-        <a href="/politique-confidentialite" class="footer-link">{{ 'footer.privacy' | translate }}</a>
-        <a href="/cookies" class="footer-link">{{ 'footer.cookies' | translate }}</a>
-        <a href="/contact" class="footer-link">{{ 'footer.contact' | translate }}</a>
+        <a [routerLink]="languageService.buildRoute(['legal-notices'])" class="footer-link">{{
+          'footer.legalNotices' | translate
+        }}</a>
+        <a [routerLink]="languageService.buildRoute(['privacy-policy'])" class="footer-link">{{
+          'footer.privacy' | translate
+        }}</a>
+        <a [routerLink]="languageService.buildRoute(['cookies'])" class="footer-link">{{
+          'footer.cookies' | translate
+        }}</a>
+        <a [routerLink]="languageService.buildRoute(['contact'])" class="footer-link">{{
+          'footer.contact' | translate
+        }}</a>
       </div>
 
       <div class="footer-actions">

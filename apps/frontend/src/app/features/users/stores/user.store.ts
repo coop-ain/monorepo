@@ -101,52 +101,37 @@ export class UserStore {
   public constructor() {
     effect(() => {
       const serverLibrary = this.libraryResource.value();
-      if (serverLibrary && serverLibrary.data.length > 0 && this._library().data.length === 0) {
+      if (serverLibrary) {
         this._library.set(serverLibrary);
       }
     });
   }
 
   public async addGameToLibrary(gameToAdd: IGameLight): Promise<boolean> {
-    const current = this._library();
-    this._library.set({
-      ...current,
-      data: [...current.data, gameToAdd],
-      total: current.total + 1,
-    });
-
     this.gameIdToAdd.set(gameToAdd.id);
     this.addGameToLibraryResource.reload();
 
     try {
       await waitForRequestCompletion(() => this.addGameToLibraryResource);
+      this.libraryResource.reload();
+      return true;
     } catch (err) {
       console.error('Error adding game to library:', err);
-      this._library.set(current);
       return false;
     }
-    return true;
   }
 
   public async removeGameFromLibrary(gameId: string): Promise<boolean> {
-    const current = this._library();
-
-    this._library.set({
-      ...current,
-      data: current.data.filter(game => game.id !== gameId),
-      total: current.total - 1,
-    });
-
     this.gameIdToRemove.set(gameId);
     this.removeGameFromLibraryResource.reload();
 
     try {
       await waitForRequestCompletion(() => this.removeGameFromLibraryResource);
+      this.libraryResource.reload();
+      return true;
     } catch (err) {
       console.error('Error removing game from library:', err);
-      this._library.set(current);
       return false;
     }
-    return true;
   }
 }

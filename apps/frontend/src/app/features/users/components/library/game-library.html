@@ -3,31 +3,27 @@
     <i class="pi pi-book text-white" aria-hidden="true"></i>
     {{ 'library.title' | translate }}
   </span>
-
-  @if (isLoading()) {
-    <div class="p-3 text-sm text-gray-400">{{ 'common.loading' | translate }}</div>
-  } @else {
-    <div>
-      @if (bookmarks().data && bookmarks().data.length > 0) {
-        @for (bookmark of bookmarks().data; track bookmark.igdbId) {
-          @let badgeData = getBadgeData(bookmark.id)!();
-          <button
-            [attr.aria-label]="'library.goToGameAria' | translate: { name: bookmark.name }"
-            (click)="utils.goToGameDetail(bookmark.igdbId)"
-            (keydown.enter)="utils.goToGameDetail(bookmark.igdbId)"
-            class="game-item flex items-center p-2 mb-1 rounded-lg cursor-pointer transition w-full">
-            <span class="truncate">{{ bookmark.name }}</span>
-            @if (badgeData.value > 0) {
-              @let badgeValue = badgeData.value > 99 ? '99+' : badgeData.value;
-              <p-badge [value]="badgeValue" [pTooltip]="badgeData.title" tooltipPosition="top" />
-            }
-          </button>
-        }
-      } @else if (bookmarks().data && bookmarks().data.length === 0) {
-        <div class="p-3 text-sm text-gray-400 italic">
-          <p>{{ 'library.noGames' | translate }}</p>
-        </div>
+  <div>
+    @let bookmarksToShow = isLoading() ? previousBookmarks?.data : bookmarks().data;
+    @if (bookmarksToShow && bookmarksToShow.length > 0) {
+      @for (bookmark of bookmarksToShow; track bookmark.igdbId) {
+        @let badgeData = getBadgeData(bookmark.id)!();
+        <button
+          [attr.aria-label]="'library.goToGameAria' | translate: { name: bookmark.name }"
+          (click)="utils.goToGameDetail(bookmark.igdbId)"
+          (keydown.enter)="utils.goToGameDetail(bookmark.igdbId)"
+          class="game-item flex items-center p-2 mb-1 rounded-lg cursor-pointer transition w-full">
+          <span class="truncate">{{ bookmark.name }}</span>
+          @if (badgeData.value > 0) {
+            @let badgeValue = badgeData.value > 99 ? '99+' : badgeData.value;
+            <p-badge [value]="badgeValue" [pTooltip]="badgeData.title" tooltipPosition="top" />
+          }
+        </button>
       }
-    </div>
-  }
+    } @else if (bookmarksToShow && bookmarksToShow.length === 0) {
+      <div class="p-3 text-sm text-gray-400 italic">
+        <p>{{ 'library.noGames' | translate }}</p>
+      </div>
+    }
+  </div>
 </div>

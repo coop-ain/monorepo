@@ -21,6 +21,28 @@ export const routes: Routes = [
         loadComponent: () => import('./features/games/pages/game-details/game').then(c => c.Game),
       },
       {
+        path: 'profile',
+        loadComponent: () => import('./features/users/pages/profile/profile').then(c => c.Profile),
+      },
+      {
+        path: 'legal-notices',
+        loadComponent: () =>
+          import('./features/legal/pages/legal-notices/legal-notices').then(c => c.LegalNotices),
+      },
+      {
+        path: 'privacy-policy',
+        loadComponent: () =>
+          import('./features/legal/pages/privacy-policy/privacy-policy').then(c => c.PrivacyPolicy),
+      },
+      {
+        path: 'cookies',
+        loadComponent: () => import('./features/legal/pages/cookies/cookies').then(c => c.Cookies),
+      },
+      {
+        path: 'contact',
+        loadComponent: () => import('./features/legal/pages/contact/contact').then(c => c.Contact),
+      },
+      {
         path: '**',
         redirectTo: 'home',
       },

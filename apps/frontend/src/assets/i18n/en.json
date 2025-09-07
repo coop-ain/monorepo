@@ -321,5 +321,359 @@
     },
     "copySuccess": "Link copied to clipboard!",
     "copyError": "clipboard copy failed"
+  },
+  "profile": {
+    "info": {
+      "title": "Profile Information",
+      "discordId": "Discord ID",
+      "email": "Email",
+      "username": "Username",
+      "globalName": "Display Name"
+    },
+    "edit": {
+      "edit": "Edit",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saveSuccess": "Profile updated successfully!",
+      "saveError": "Error saving profile",
+      "isStreamer": "I am a streamer",
+      "streamerYes": "Yes",
+      "streamerNo": "No",
+      "description": "Description",
+      "noDescription": "No description",
+      "descriptionTooLong": "Description cannot exceed 500 characters"
+    },
+    "actions": {
+      "title": "Account Actions",
+      "exportData": "Download My Data"
+    },
+    "danger": {
+      "title": "Danger Zone",
+      "exportData": {
+        "success": "Data export successful!",
+        "error": "Error exporting data"
+      },
+      "deleteAccount": {
+        "title": "Delete Account",
+        "description": "This action is irreversible. All your data will be permanently deleted.",
+        "button": "Delete My Account",
+        "confirmTitle": "Confirm Deletion",
+        "confirmMessage": "Are you sure you want to permanently delete your account? This action cannot be undone.",
+        "success": "Your account has been successfully deleted",
+        "error": "Error deleting account"
+      }
+    }
+  },
+  "legal": {
+    "notices": {
+      "title": "Legal Notices",
+      "publisher": {
+        "title": "Site Publisher",
+        "siteName": "Site name:",
+        "description": "Description:",
+        "descriptionText": "Platform connecting gamers for multiplayer video game sessions",
+        "contact": "Contact:"
+      },
+      "hosting": {
+        "title": "Hosting",
+        "text": "This site is hosted on secure cloud services with data protection measures compliant with GDPR."
+      },
+      "data": {
+        "title": "Personal Data Protection",
+        "controller": "COOP'AIN is responsible for processing your personal data.",
+        "purpose": "We collect and process your data solely to provide you with our player matchmaking services.",
+        "collected": {
+          "title": "Data collected:",
+          "discord": "Discord profile information (username, avatar, email if public)",
+          "profile": "Customizable profile information (description, gaming preferences)",
+          "gaming": "Data related to your gaming activities (library, announcements created, participations)",
+          "technical": "Technical data necessary for service operation (connection logs, preferences)"
+        },
+        "rights": {
+          "title": "Your rights:",
+          "text": "In accordance with GDPR, you have the following rights:",
+          "access": "Right of access: view your personal data",
+          "rectification": "Right of rectification: correct your information",
+          "erasure": "Right to erasure: delete your account and data",
+          "portability": "Right to data portability: export your data (button available in your profile)"
+        }
+      },
+      "cookies": {
+        "title": "Use of Cookies",
+        "text": "We use cookies and similar technologies to:",
+        "authentication": "Maintain your login session",
+        "preferences": "Save your preferences (language, theme)",
+        "analytics": "Improve our services (anonymized data)"
+      },
+      "thirdParty": {
+        "title": "Third-party Services",
+        "discord": "Authentication and profile data retrieval",
+        "igdb": "Video game database for game information"
+      },
+      "liability": {
+        "title": "Limitation of Liability",
+        "text": "COOP'AIN strives to provide accurate information but cannot guarantee the completeness or accuracy of content. Users are responsible for their interactions with other players."
+      },
+      "modifications": {
+        "title": "Modifications",
+        "text": "These legal notices may be modified at any time. Users will be informed of significant changes."
+      },
+      "contact": {
+        "title": "Contact",
+        "text": "For any questions regarding your personal data or these legal notices:"
+      },
+      "lastUpdated": "Last updated:",
+      "updateDate": "September 7, 2025"
+    },
+    "policy": {
+      "title": "Privacy Policy",
+      "introduction": {
+        "title": "Introduction",
+        "text1": "COOP'AIN is committed to protecting your privacy and personal data. This privacy policy explains how we collect, use, store and protect your information.",
+        "text2": "By using our platform, you agree to the practices described in this policy."
+      },
+      "controller": {
+        "title": "Data Controller",
+        "company": "Company:",
+        "contact": "Contact:",
+        "gdprText": "COOP'AIN acts as data controller of your personal data within the meaning of the General Data Protection Regulation (GDPR)."
+      },
+      "dataCollected": {
+        "title": "Data Collected",
+        "account": {
+          "title": "Account Information",
+          "discordId": "Unique Discord identifier",
+          "username": "Discord username and display name",
+          "email": "Email address (if made public by Discord)",
+          "avatar": "Discord avatar and profile picture",
+          "profile": "Custom description and gaming preferences"
+        },
+        "usage": {
+          "title": "Usage Data",
+          "library": "Games added to your personal library",
+          "announcements": "Game announcements created and their details",
+          "participations": "Participations in other players' sessions",
+          "interactions": "Interactions with the platform and other users"
+        },
+        "technical": {
+          "title": "Technical Data",
+          "logs": "Connection and service usage logs",
+          "preferences": "User preferences (language, theme)",
+          "analytics": "Anonymized analytics data to improve the service"
+        }
+      },
+      "legalBasis": {
+        "title": "Legal Basis for Processing",
+        "contract": {
+          "title": "Contract performance:",
+          "text": "We process your data to provide you with our player matchmaking services."
+        },
+        "consent": {
+          "title": "Consent:",
+          "text": "For certain optional features like usage analytics."
+        },
+        "interest": {
+          "title": "Legitimate interest:",
+          "text": "For security, fraud prevention and improvement of our services."
+        }
+      },
+      "purposes": {
+        "title": "Processing Purposes",
+        "authentication": "Authentication and account management",
+        "matchmaking": "Connecting with other players",
+        "communication": "Communication between users via the platform",
+        "improvement": "Service improvement and personalization",
+        "security": "Platform security and abuse prevention",
+        "legal": "Compliance with legal obligations"
+      },
+      "sharing": {
+        "title": "Data Sharing",
+        "noSale": "We never sell your personal data to third parties.",
+        "thirdParties": {
+          "title": "Third-party Services",
+          "discord": "For authentication and profile information retrieval",
+          "igdb": "For game data enrichment (no personal data shared)",
+          "hosting": {
+            "title": "Hosting providers:",
+            "text": "Our secure technical partners compliant with GDPR"
+          }
+        },
+        "publicInfo": {
+          "title": "Public Information",
+          "text": "Some information is visible to other users:",
+          "username": "Username and avatar",
+          "avatar": "Profile picture",
+          "announcements": "Game announcements you create",
+          "library": "Games in your library (if you choose to make them public)"
+        }
+      },
+      "retention": {
+        "title": "Data Retention",
+        "account": {
+          "title": "Account data:",
+          "text": "Retained as long as your account is active"
+        },
+        "logs": {
+          "title": "Technical logs:",
+          "text": "Kept maximum 12 months for security"
+        },
+        "deleted": {
+          "title": "After deletion:",
+          "text": "All your data is deleted within 30 days (except legal obligations)"
+        }
+      },
+      "rights": {
+        "title": "Your Rights",
+        "intro": "Under GDPR, you have the following rights:",
+        "access": {
+          "title": "Right of access:",
+          "text": "View all your personal data"
+        },
+        "rectification": {
+          "title": "Right of rectification:",
+          "text": "Correct or update your information"
+        },
+        "erasure": {
+          "title": "Right to erasure:",
+          "text": "Delete your account and all your data (button available in your profile)"
+        },
+        "portability": {
+          "title": "Right to data portability:",
+          "text": "Download your data in a structured format (button available in your profile)"
+        },
+        "restriction": {
+          "title": "Right to restriction:",
+          "text": "Limit processing of your data in certain cases"
+        },
+        "objection": {
+          "title": "Right to object:",
+          "text": "Object to processing for legitimate reasons"
+        },
+        "complaint": {
+          "title": "Right to complaint:",
+          "text": "File a complaint with your local data protection authority"
+        }
+      },
+      "cookies": {
+        "title": "Cookies and Similar Technologies",
+        "intro": "We use cookies to improve your experience:",
+        "essential": {
+          "title": "Essential cookies (required)",
+          "auth": "Maintaining your login session",
+          "security": "Security and protection against attacks",
+          "preferences": "Saving your preferences (language, theme)"
+        },
+        "analytics": {
+          "title": "Analytics cookies (optional)",
+          "text": "We use anonymized data to understand platform usage and improve it."
+        },
+        "control": "You can disable non-essential cookies in your browser settings."
+      },
+      "security": {
+        "title": "Data Security",
+        "text": "We implement technical and organizational measures to protect your data:",
+        "encryption": "Data encryption in transit and at rest",
+        "access": "Strict access control to personal data",
+        "monitoring": "Continuous security monitoring",
+        "updates": "Regular security updates"
+      },
+      "minors": {
+        "title": "Protection of Minors",
+        "text": "Our service is intended for people aged 13 and over. If you are under 16, parental consent may be required depending on your country of residence."
+      },
+      "international": {
+        "title": "International Transfers",
+        "text": "Your data may be processed in EU countries or in countries offering adequate protection according to the European Commission."
+      },
+      "changes": {
+        "title": "Changes to This Policy",
+        "text": "We may update this privacy policy. Important changes will be notified to you by email or via the platform."
+      },
+      "contact": {
+        "title": "Contact",
+        "text": "For any questions regarding this privacy policy or your personal data:"
+      },
+      "lastUpdated": "Last updated:",
+      "updateDate": "September 7, 2025"
+    },
+    "cookies": {
+      "title": "Cookie Policy",
+      "introduction": {
+        "title": "What are cookies?",
+        "text": "Cookies are small text files stored on your device when you visit our site. They help us improve your experience on COOP'AIN."
+      },
+      "essential": {
+        "title": "Essential Cookies",
+        "description": "These cookies are essential for the platform to function. They cannot be disabled.",
+        "auth": {
+          "title": "Authentication",
+          "purpose": "Purpose:",
+          "description": "Maintain your Discord login session",
+          "duration": "Duration:",
+          "time": "Until logout or browser closure"
+        },
+        "preferences": {
+          "title": "User Preferences",
+          "purpose": "Purpose:",
+          "description": "Save your preferred language (English/French)",
+          "duration": "Duration:",
+          "time": "1 year"
+        }
+      },
+      "thirdParty": {
+        "title": "Third-party Cookies",
+        "discord": {
+          "description": "Discord places cookies during OAuth authentication. These cookies follow Discord's privacy policy.",
+          "policy": "Discord Policy:"
+        }
+      },
+      "control": {
+        "title": "Control Cookies",
+        "description": "You can disable cookies in your browser settings, but this may affect site functionality.",
+        "warning": "Important",
+        "warningText": "Disabling essential cookies will prevent you from logging into COOP'AIN."
+      },
+      "contact": {
+        "title": "Questions",
+        "text": "For any questions about our use of cookies:"
+      },
+      "lastUpdated": "Last updated:",
+      "updateDate": "September 7, 2025"
+    }
+  },
+  "contact": {
+    "title": "Contact",
+    "general": {
+      "title": "Get in Touch",
+      "description": "Need help or have questions about COOP'AIN? We're here to help! Contact us through one of the channels below."
+    },
+    "email": {
+      "title": "Email Support",
+      "description": "For general questions, feedback, or GDPR requests, send us an email.",
+      "button": "Send Email"
+    },
+    "discord": {
+      "title": "Discord Community",
+      "description": "Join our Discord server for community support, announcements, and to connect with other gamers.",
+      "button": "Join Discord"
+    },
+    "gdpr": {
+      "title": "GDPR Requests",
+      "description": "For requests related to your personal data (access, rectification, deletion, portability), contact us directly.",
+      "rights": {
+        "title": "Your Rights:",
+        "access": "Access your personal data",
+        "rectification": "Correct your information",
+        "erasure": "Delete your account and data",
+        "portability": "Export your data in structured format"
+      },
+      "responseTime": "We respond to all GDPR requests within 30 days maximum."
+    },
+    "responsable": {
+      "title": "Data Controller",
+      "name": "Name:",
+      "email": "Email:",
+      "location": "Location:"
+    }
   }
 }
