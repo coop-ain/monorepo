@@ -24,15 +24,12 @@ import {
 describe('ParticipantLeftHandler', () => {
   let handler: ParticipantLeftHandler;
   let mockWebPushService: jest.Mocked<WebPushService>;
-  let mockQueryHandler: jest.Mocked<IAnnouncementQueryHandler>;
+  let mockQueryHandler: Partial<jest.Mocked<IAnnouncementQueryHandler>>;
   let mockUserRepository: jest.Mocked<IUserRepository>;
 
   beforeEach(async () => {
-    const mockQueryHandlerValue: jest.Mocked<IAnnouncementQueryHandler> = {
+    const mockQueryHandlerValue: Partial<jest.Mocked<IAnnouncementQueryHandler>> = {
       findAnnouncementWithDetails: jest.fn(),
-      findGameAnnouncements: jest.fn(),
-      findUserJoinedAnnouncements: jest.fn(),
-      findUserPostedAnnouncements: jest.fn(),
     };
 
     const mockUserRepoValue: jest.Mocked<IUserRepository> = {

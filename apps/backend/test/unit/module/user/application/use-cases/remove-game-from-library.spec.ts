@@ -4,11 +4,13 @@ import { IGameRepository } from '../../../../../../src/modules/game/domain/ports
 import { IUserRepository } from '../../../../../../src/modules/user/domain/ports/user.repository.interface';
 import { UserException } from '../../../../../../src/modules/user/domain/exceptions/user.exceptions';
 import { GameException } from '../../../../../../src/modules/game/domain/exceptions/game.exceptions';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 describe('RemoveGameFromLibraryUseCase', () => {
   let useCase: RemoveGameFromLibraryUseCase;
   let mockGameRepo: Partial<IGameRepository>;
   let mockUserRepo: Partial<IUserRepository>;
+  let mockEventEmitter: Partial<EventEmitter2>;
 
   beforeEach(() => {
     mockGameRepo = {
@@ -21,9 +23,14 @@ describe('RemoveGameFromLibraryUseCase', () => {
       findById: jest.fn(),
     };
 
+    mockEventEmitter = {
+      emit: jest.fn(),
+    };
+
     useCase = new RemoveGameFromLibraryUseCase(
       mockGameRepo as IGameRepository,
-      mockUserRepo as IUserRepository
+      mockUserRepo as IUserRepository,
+      mockEventEmitter as EventEmitter2
     );
   });
 

@@ -6,6 +6,7 @@ import {
 import { GameException } from '../../../game/domain/exceptions/game.exceptions';
 import { IUserRepository, USER_REPOSITORY } from '../../domain/ports/user.repository.interface';
 import { UserException } from '../../domain/exceptions/user.exceptions';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class AddGameToLibraryUseCase {
@@ -13,7 +14,8 @@ export class AddGameToLibraryUseCase {
     @Inject(GAME_REPOSITORY)
     private readonly gameRepository: IGameRepository,
     @Inject(USER_REPOSITORY)
-    private readonly userRepository: IUserRepository
+    private readonly userRepository: IUserRepository,
+    private readonly eventEmitter: EventEmitter2
   ) {}
 
   async execute(userId: string, gameId: string): Promise<void> {
@@ -39,5 +41,6 @@ export class AddGameToLibraryUseCase {
     if (alreadyExists) return;
 
     await this.gameRepository.addGameToLibrary(userId, gameId);
+    this.eventEmitter.emit('user.library.game_added', { userId, gameId });
   }
 }

@@ -17,7 +17,7 @@ import { DomainEventPublisher } from '../../../../../../src/shared/application/s
 describe('CancelAnnouncementUseCase', () => {
   let useCase: CancelAnnouncementUseCase;
   let mockRepository: jest.Mocked<IAnnouncementRepository>;
-  let mockQueryHandler: jest.Mocked<IAnnouncementQueryHandler>;
+  let mockQueryHandler: Partial<jest.Mocked<IAnnouncementQueryHandler>>;
   let mockDomainEventPublisher: jest.Mocked<DomainEventPublisher>;
 
   const mockUserId = 'user123';
@@ -85,11 +85,8 @@ describe('CancelAnnouncementUseCase', () => {
       hasActiveAnnouncementForGame: jest.fn(),
     };
 
-    const mockQueryHandlerValue: jest.Mocked<IAnnouncementQueryHandler> = {
+    const mockQueryHandlerValue: Partial<jest.Mocked<IAnnouncementQueryHandler>> = {
       findAnnouncementWithDetails: jest.fn(),
-      findGameAnnouncements: jest.fn(),
-      findUserJoinedAnnouncements: jest.fn(),
-      findUserPostedAnnouncements: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({

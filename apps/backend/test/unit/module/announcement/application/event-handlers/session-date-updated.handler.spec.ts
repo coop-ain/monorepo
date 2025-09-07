@@ -23,7 +23,7 @@ describe('SessionDateUpdatedHandler', () => {
   let handler: SessionDateUpdatedHandler;
   let mockReminderService: jest.Mocked<AnnouncementReminderQueueService>;
   let mockWebPushService: jest.Mocked<WebPushService>;
-  let mockQueryHandler: jest.Mocked<IAnnouncementQueryHandler>;
+  let mockQueryHandler: Partial<jest.Mocked<IAnnouncementQueryHandler>>;
 
   beforeEach(async () => {
     const mockReminderServiceValue: jest.Mocked<AnnouncementReminderQueueService> = {
@@ -32,11 +32,8 @@ describe('SessionDateUpdatedHandler', () => {
       cancelReminder: jest.fn(),
     } as any;
 
-    const mockQueryHandlerValue: jest.Mocked<IAnnouncementQueryHandler> = {
+    const mockQueryHandlerValue: Partial<jest.Mocked<IAnnouncementQueryHandler>> = {
       findAnnouncementWithDetails: jest.fn(),
-      findGameAnnouncements: jest.fn(),
-      findUserJoinedAnnouncements: jest.fn(),
-      findUserPostedAnnouncements: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({

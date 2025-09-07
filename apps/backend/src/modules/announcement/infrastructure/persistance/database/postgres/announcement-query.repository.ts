@@ -106,6 +106,18 @@ export class PrismaAnnouncementQueryRepository implements IAnnouncementQueryHand
     return this.findAnnouncementsByCondition(filters, { gameId });
   }
 
+  async countJoinableAnnouncements(gameId: string): Promise<number> {
+    return this.prisma.announcement.count({
+      where: {
+        gameId,
+        status: AnnouncementStatus.OPEN,
+        sessionDate: {
+          gt: Math.floor(Date.now() / 1000),
+        },
+      },
+    });
+  }
+
   private async findAnnouncementsByCondition(
     baseFilters: AnnouncementFiltersDto,
     additionalWhere: AnnouncementWhereInput,

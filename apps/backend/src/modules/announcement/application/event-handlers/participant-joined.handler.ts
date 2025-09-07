@@ -22,24 +22,22 @@ export class ParticipantJoinedHandler implements IEventHandler<ParticipantJoined
       `Participant ${event.participantId} joined announcement ${event.announcementId}`
     );
 
-    const fullAnnouncement = await this.queryHandler.findAnnouncementWithDetails(
-      event.announcementId
-    );
+    const announcement = await this.queryHandler.findAnnouncementWithDetails(event.announcementId);
 
-    if (fullAnnouncement) {
-      const newParticipant = fullAnnouncement.participants.find(p => p.id === event.participantId);
+    if (announcement) {
+      const newParticipant = announcement.participants.find(p => p.id === event.participantId);
       const recipientIds = [
-        fullAnnouncement.owner.id,
-        ...fullAnnouncement.participants.map(p => p.id),
+        announcement.owner.id,
+        ...announcement.participants.map(p => p.id),
       ].filter(id => id !== event.participantId);
 
       const notification = {
         title: 'Nouveau coéquipier !',
-        body: `${newParticipant?.displayName} a rejoint "${fullAnnouncement.announcement.title}"`,
-        targetUrl: `/fr/games/${fullAnnouncement.game.igdbId}?announcement=${fullAnnouncement.announcement.id}`,
+        body: `${newParticipant?.displayName} a rejoint "${announcement.announcement.title}"`,
+        targetUrl: `/fr/games/${announcement.game.igdbId}?announcement=${announcement.announcement.id}`,
       };
 
-      this.logger.log(`Sending join notification to ${recipientIds.length} users`);
+      this.logger.log(`Sending join push notification to ${recipientIds.length} users`);
       await this.webPushService.sendToUsers(recipientIds, notification);
     }
   }
