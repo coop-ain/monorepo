@@ -25,12 +25,7 @@ export class GameLibrary {
   private readonly badgeDataCache = new Map<string, Signal<{ value: number; title: string }>>();
 
   public constructor() {
-    effect(() => {
-      const bookmarks = this.bookmarks();
-      if (bookmarks.data.length > 0) {
-        this.libraryWs.initializeWithBookmarks(bookmarks.data);
-      }
-    });
+    effect(() => this.initializeBookmarks());
   }
 
   public getBadgeData(gameId: string) {
@@ -49,5 +44,12 @@ export class GameLibrary {
     }
 
     return this.badgeDataCache.get(gameId);
+  }
+
+  protected initializeBookmarks() {
+    const bookmarks = this.bookmarks();
+    if (bookmarks.data.length > 0) {
+      this.libraryWs.initializeWithBookmarks(bookmarks.data);
+    }
   }
 }
