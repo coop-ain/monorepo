@@ -3,6 +3,7 @@ import { HandleUserConnectionUseCase } from '../../../../../../src/modules/auth/
 import { WsAuthService } from '../../../../../../src/shared/infrastructure/websocket/services/ws-auth.service';
 import { Test, TestingModule } from '@nestjs/testing';
 import { IOnlineUsersCount } from '../../../../../../../../shared/src/lib/domain/modules/auth/online-users-count.interface';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 describe('AuthGateway', () => {
   let gateway: AuthGateway;
@@ -33,6 +34,7 @@ describe('AuthGateway', () => {
         AuthGateway,
         { provide: HandleUserConnectionUseCase, useValue: mockHandleUserConnectionUseCase },
         { provide: WsAuthService, useValue: mockWsAuthService },
+        { provide: EventEmitter2, useValue: { emit: jest.fn() } },
       ],
     }).compile();
 
@@ -69,7 +71,7 @@ describe('AuthGateway', () => {
 
   describe('handleDisconnect', () => {
     it('should call handleUserConnectionUseCase on disconnect', async () => {
-      const client = createMockClient() as any;
+      const client = createMockClient({ sub: 'user-123' }, true) as any;
 
       await gateway.handleDisconnect(client);
 

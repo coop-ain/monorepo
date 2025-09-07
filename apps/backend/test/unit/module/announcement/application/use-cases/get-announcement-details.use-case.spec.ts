@@ -16,7 +16,7 @@ import { AnnouncementStatus, AnnouncementTag } from '../../../../../../../../sha
 describe('GetAnnouncementDetailsUseCase', () => {
   let useCase: GetAnnouncementDetailsUseCase;
   let mockRepository: jest.Mocked<IAnnouncementRepository>;
-  let mockQueryHandler: jest.Mocked<IAnnouncementQueryHandler>;
+  let mockQueryHandler: Partial<jest.Mocked<IAnnouncementQueryHandler>>;
 
   const mockAnnouncementId = 'announcement123';
   const mockUserId = 'user456';
@@ -98,11 +98,8 @@ describe('GetAnnouncementDetailsUseCase', () => {
       hasActiveAnnouncementForGame: jest.fn(),
     };
 
-    const mockQueryHandlerValue: jest.Mocked<IAnnouncementQueryHandler> = {
+    const mockQueryHandlerValue: Partial<jest.Mocked<IAnnouncementQueryHandler>> = {
       findAnnouncementWithDetails: jest.fn(),
-      findGameAnnouncements: jest.fn(),
-      findUserJoinedAnnouncements: jest.fn(),
-      findUserPostedAnnouncements: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({

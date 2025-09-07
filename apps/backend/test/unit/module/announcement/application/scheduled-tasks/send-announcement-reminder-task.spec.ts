@@ -17,16 +17,13 @@ import { Test, TestingModule } from '@nestjs/testing';
 describe('SendAnnouncementReminderTask', () => {
   let task: SendAnnouncementReminderTask;
   let mockWebPushService: jest.Mocked<WebPushService>;
-  let mockQueryHandler: jest.Mocked<IAnnouncementQueryHandler>;
+  let mockQueryHandler: Partial<jest.Mocked<IAnnouncementQueryHandler>>;
 
   const now = Math.floor(Date.now() / 1000);
 
   beforeEach(async () => {
-    const mockQueryHandlerValue: jest.Mocked<IAnnouncementQueryHandler> = {
+    const mockQueryHandlerValue: Partial<jest.Mocked<IAnnouncementQueryHandler>> = {
       findAnnouncementWithDetails: jest.fn(),
-      findGameAnnouncements: jest.fn(),
-      findUserJoinedAnnouncements: jest.fn(),
-      findUserPostedAnnouncements: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({

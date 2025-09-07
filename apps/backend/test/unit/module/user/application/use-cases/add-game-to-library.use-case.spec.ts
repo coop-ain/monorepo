@@ -13,6 +13,7 @@ import { Game } from '../../../../../../src/modules/game/domain/entities/game.en
 import { UserException } from '../../../../../../src/modules/user/domain/exceptions/user.exceptions';
 import { GameException } from '../../../../../../src/modules/game/domain/exceptions/game.exceptions';
 import { BadRequestException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 describe('AddGameToLibraryUseCase', () => {
   let useCase: AddGameToLibraryUseCase;
@@ -70,6 +71,7 @@ describe('AddGameToLibraryUseCase', () => {
         AddGameToLibraryUseCase,
         { provide: USER_REPOSITORY, useValue: mockUserRepository },
         { provide: GAME_REPOSITORY, useValue: mockGameRepository },
+        { provide: EventEmitter2, useValue: { emit: jest.fn() } },
       ],
     }).compile();
 

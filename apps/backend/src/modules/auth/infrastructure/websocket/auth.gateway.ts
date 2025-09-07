@@ -28,12 +28,10 @@ export class AuthGateway implements OnGatewayConnection, OnGatewayDisconnect, On
     private readonly wsAuthService: WsAuthService,
     private readonly eventEmitter: EventEmitter2
   ) {
-    console.log('🔌 AuthGateway constructor called');
     this.logger.log('AuthGateway initialized');
   }
 
   afterInit(_server: Server): void {
-    console.log('🚀 WebSocket server initialized on namespace /auth');
     this.logger.log('WebSocket server ready');
   }
 

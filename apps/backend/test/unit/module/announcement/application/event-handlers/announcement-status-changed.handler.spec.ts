@@ -1,13 +1,4 @@
-jest.mock(
-  '../../../../../../src/modules/notification/infrastructure/services/web-push.service',
-  () => {
-    return {
-      WebPushService: jest.fn().mockImplementation(() => ({
-        sendToUsers: jest.fn().mockResolvedValue(undefined),
-      })),
-    };
-  }
-);
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { AnnouncementStatusChangedEvent } from '../../../../../../src/modules/announcement/domain/events/announcement-status-changed.event';
 import { AnnouncementStatus } from '../../../../../../../../shared/src';
@@ -19,18 +10,26 @@ import {
 import { AnnouncementStatusChangedHandler } from '../../../../../../src/modules/announcement/application/event-handlers/announcement-status-changed.handler';
 import { AnnouncementReminderQueueService } from '../../../../../../src/modules/announcement/application/services/announcement-reminder-queue.service';
 
+jest.mock(
+  '../../../../../../src/modules/notification/infrastructure/services/web-push.service',
+  () => {
+    return {
+      WebPushService: jest.fn().mockImplementation(() => ({
+        sendToUsers: jest.fn().mockResolvedValue(undefined),
+      })),
+    };
+  }
+);
+
 describe('AnnouncementStatusChangedHandler', () => {
   let handler: AnnouncementStatusChangedHandler;
   let mockWebPushService: jest.Mocked<WebPushService>;
-  let mockQueryHandler: jest.Mocked<IAnnouncementQueryHandler>;
+  let mockQueryHandler: Partial<jest.Mocked<IAnnouncementQueryHandler>>;
   let mockReminderService: jest.Mocked<AnnouncementReminderQueueService>;
 
   beforeEach(async () => {
-    const mockQueryHandlerValue: jest.Mocked<IAnnouncementQueryHandler> = {
+    const mockQueryHandlerValue: Partial<jest.Mocked<IAnnouncementQueryHandler>> = {
       findAnnouncementWithDetails: jest.fn(),
-      findGameAnnouncements: jest.fn(),
-      findUserJoinedAnnouncements: jest.fn(),
-      findUserPostedAnnouncements: jest.fn(),
     };
 
     const mockReminderServiceValue: jest.Mocked<AnnouncementReminderQueueService> = {
@@ -50,6 +49,7 @@ describe('AnnouncementStatusChangedHandler', () => {
           useValue: mockReminderServiceValue,
         },
         WebPushService,
+        { provide: EventEmitter2, useValue: { emit: jest.fn() } },
       ],
     }).compile();
 
