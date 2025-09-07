@@ -10,7 +10,7 @@
     <div>
       @if (bookmarks().data && bookmarks().data.length > 0) {
         @for (bookmark of bookmarks().data; track bookmark.igdbId) {
-          @let badgeData = getBadgeData(bookmark.id)();
+          @let badgeData = getBadgeData(bookmark.id)!();
           <button
             [attr.aria-label]="'library.goToGameAria' | translate: { name: bookmark.name }"
             (click)="utils.goToGameDetail(bookmark.igdbId)"

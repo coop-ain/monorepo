@@ -24,7 +24,7 @@ describe('RemoveGameFromLibraryUseCase', () => {
     };
 
     mockEventEmitter = {
-      emit: jest.fn(), // 👈 au minimum
+      emit: jest.fn(),
     };
 
     useCase = new RemoveGameFromLibraryUseCase(

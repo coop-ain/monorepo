@@ -29,10 +29,12 @@ describe('DateFormatPipe', () => {
   });
 
   it('should return "Dans Xmin" for dates less than 1 hour in the future', () => {
+    const fixedNow = 1700000000000;
+    jest.spyOn(Date, 'now').mockReturnValue(fixedNow);
+
     utilsService.translate.mockReturnValue('Dans 30min');
 
-    // Date dans 30 minutes
-    const futureDate = Math.floor((Date.now() + 30 * 60 * 1000) / 1000);
+    const futureDate = Math.floor((fixedNow + 30 * 60 * 1000) / 1000);
 
     const result = pipe.transform(futureDate);
 
@@ -40,13 +42,18 @@ describe('DateFormatPipe', () => {
       minutes: expect.any(String),
     });
     expect(result).toBe('Dans 30min');
+
+    jest.restoreAllMocks();
   });
 
   it('should return time only for today dates', () => {
+    const fixedNow = new Date();
+    fixedNow.setHours(15, 35, 0, 0);
+    jest.spyOn(Date, 'now').mockReturnValue(fixedNow.getTime());
+
     utilsService.translate.mockReturnValue("Aujourd'hui à 15:30");
 
-    //aujourd'hui à 15:30
-    const today = new Date();
+    const today = new Date(fixedNow);
     today.setHours(15, 30, 0, 0);
     const todayTimestamp = Math.floor(today.getTime() / 1000);
 
@@ -56,6 +63,8 @@ describe('DateFormatPipe', () => {
       time: expect.any(String),
     });
     expect(result).toBe("Aujourd'hui à 15:30");
+
+    jest.restoreAllMocks();
   });
 
   it('should return date and time for other dates', () => {

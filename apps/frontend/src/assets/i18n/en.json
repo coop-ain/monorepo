@@ -84,7 +84,7 @@
       "aria": "Remove {{ name }} from library",
       "text": "Remove from library"
     },
-    "joinableAnnoucementBadge": "{{count}} open announcement(s)",
+    "joinableAnnouncementBadge": "{{count}} open announcement(s)",
     "goToGameAria": "Show details of {{ name }}",
     "noGames": "You don't have any games in your library yet"
   },

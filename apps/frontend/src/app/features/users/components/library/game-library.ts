@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UserStore } from '../../stores/user.store';
@@ -22,6 +22,8 @@ export class GameLibrary {
   public isLoading = computed(() => this.userStore.isLibraryLoading());
   private readonly libraryWs = inject(LibraryWebsocketService);
 
+  private readonly badgeDataCache = new Map<string, Signal<{ value: number; title: string }>>();
+
   public constructor() {
     effect(() => {
       const bookmarks = this.bookmarks();
@@ -32,14 +34,20 @@ export class GameLibrary {
   }
 
   public getBadgeData(gameId: string) {
-    return computed(() => {
-      const count = this.libraryWs.getJoinableCount(gameId);
-      return {
-        value: count,
-        title: this.utils.translate('library.joinableAnnoucementBadge', {
-          count: count.toString(),
-        }),
-      };
-    });
+    if (!this.badgeDataCache.has(gameId)) {
+      const badgeSignal = computed(() => {
+        const count = this.libraryWs.getJoinableCount(gameId);
+        return {
+          value: count,
+          title: this.utils.translate('library.joinableAnnouncementBadge', {
+            count: count.toString(),
+          }),
+        };
+      });
+
+      this.badgeDataCache.set(gameId, badgeSignal);
+    }
+
+    return this.badgeDataCache.get(gameId);
   }
 }

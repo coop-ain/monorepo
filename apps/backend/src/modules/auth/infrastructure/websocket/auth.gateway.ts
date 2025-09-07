@@ -62,10 +62,12 @@ export class AuthGateway implements OnGatewayConnection, OnGatewayDisconnect, On
       client.isAuthenticated ? '🔴 Player disconnected' : '🔴 Visitor disconnected'
     );
     await this.handleUserConnectionUseCase.execute();
-    this.eventEmitter.emit('user.disconnected', {
-      userId: client.user.sub,
-      socketId: client.id,
-    });
+    if (client.isAuthenticated && client.user) {
+      this.eventEmitter.emit('user.disconnected', {
+        userId: client.user.sub,
+        socketId: client.id,
+      });
+    }
   }
 
   @OnEvent('auth.user.count.updated')
