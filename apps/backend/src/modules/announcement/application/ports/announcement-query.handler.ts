@@ -26,4 +26,6 @@ export abstract class IAnnouncementQueryHandler {
     userId: string,
     filters: AnnouncementFiltersDto
   ): Promise<PaginationResponseDto<AnnouncementLightDto>>;
+
+  abstract countJoinableAnnouncements(gameId: string): Promise<number>;
 }

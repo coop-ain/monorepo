@@ -80,10 +80,6 @@ export class Announcement extends AggregateRoot {
     };
   }
 
-  emitCreatedEvent(): void {
-    this.addDomainEvent(new AnnouncementCreatedEvent(this.id, this.sessionDate));
-  }
-
   static areWantedPlayersFull(nbPlayers: number, nbWantedPlayer: number): boolean {
     return nbPlayers === nbWantedPlayer;
   }
@@ -153,6 +149,10 @@ export class Announcement extends AggregateRoot {
       return false;
     }
     return true;
+  }
+
+  emitCreatedEvent(): void {
+    this.addDomainEvent(new AnnouncementCreatedEvent(this));
   }
 
   validateCanBeCancelled(callerId: string): boolean {

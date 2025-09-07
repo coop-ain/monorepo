@@ -27,6 +27,8 @@ import { AnnouncementCreatedHandler } from './application/event-handlers/announc
 import { SessionDateUpdatedHandler } from './application/event-handlers/session-date-updated.handler';
 import { SendAnnouncementReminderTask } from './application/scheduled-tasks/send-announcement-reminder-task';
 import { AnnouncementReminderQueueService } from './application/services/announcement-reminder-queue.service';
+import { AnnouncementGateway } from './infrastructure/websocket/announcement.gateway';
+import { GetJoinableAnnouncementCountUseCase } from './application/use-cases/get-joinable-announcement-count.use-case';
 
 @Module({
   imports: [
@@ -64,6 +66,8 @@ import { AnnouncementReminderQueueService } from './application/services/announc
     SessionDateUpdatedHandler,
     AnnouncementReminderQueueService,
     SendAnnouncementReminderTask,
+    GetJoinableAnnouncementCountUseCase,
+    AnnouncementGateway,
   ],
   exports: [ANNOUNCEMENT_REPOSITORY, ANNOUNCEMENT_QUERY_HANDLER],
 })

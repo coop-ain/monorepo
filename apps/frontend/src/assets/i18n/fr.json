@@ -84,6 +84,7 @@
       "aria": "Retirer {{ name }} de la bibliothèque",
       "text": "Retirer de la bibliothèque"
     },
+    "joinableAnnoucementBadge": "{{count}} annonce(s) ouverte(s)",
     "goToGameAria": "Voir les détails de {{ name }}",
     "noGames": "Vous n'avez encore ajouté aucun jeu"
   },

@@ -8,6 +8,7 @@ import {
 } from '../ports/announcement-query.handler';
 import { AnnouncementStatus } from '@shared/src';
 import { AnnouncementReminderQueueService } from '../services/announcement-reminder-queue.service';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @EventsHandler(AnnouncementStatusChangedEvent)
 export class AnnouncementStatusChangedHandler
@@ -17,6 +18,7 @@ export class AnnouncementStatusChangedHandler
 
   constructor(
     private readonly webPushService: WebPushService,
+    private readonly eventEmitter: EventEmitter2,
     @Inject(ANNOUNCEMENT_QUERY_HANDLER)
     private readonly queryHandler: IAnnouncementQueryHandler,
     private readonly reminderService: AnnouncementReminderQueueService
@@ -33,6 +35,10 @@ export class AnnouncementStatusChangedHandler
       await this.sendParticipantsCancelNotification(event.announcementId);
       await this.reminderService.cancelReminder(event.announcementId);
     }
+    //Websocket
+    this.eventEmitter.emit('announcement.joinable_count_changed', {
+      gameId: event.announcement.gameId,
+    });
   }
 
   private async sendGroupCompleteNotification(announcementId: string): Promise<void> {
