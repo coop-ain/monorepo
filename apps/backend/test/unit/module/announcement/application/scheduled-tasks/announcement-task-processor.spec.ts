@@ -32,6 +32,7 @@ describe('AnnouncementTaskProcessor', () => {
   beforeEach(async () => {
     const mockQueryHandlerValue: Partial<jest.Mocked<IAnnouncementQueryHandler>> = {
       findAnnouncementWithDetails: jest.fn(),
+      findAnnouncementForDiscordChannel: jest.fn(),
     };
 
     mockAnnouncementRepository = {
