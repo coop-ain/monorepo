@@ -13,5 +13,11 @@ export function createWebSocket(
 
   const finalConfig = { ...defaultConfig, ...options };
 
-  return io(`${env.wsUrl}${namespace}`, finalConfig);
+  let namespacePath = '';
+  if (namespace !== '') {
+    namespacePath = namespace.startsWith('/') ? namespace : `/${namespace}`;
+  }
+  const finalUrl = `${env.wsUrl}${namespacePath}`;
+
+  return io(finalUrl, finalConfig);
 }
