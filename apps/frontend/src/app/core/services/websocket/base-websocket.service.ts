@@ -5,17 +5,9 @@ import { createWebSocket } from './websocket.factory';
 @Injectable()
 export abstract class BaseWebSocketService {
   protected socket: Socket;
-  private static sharedSocket: Socket | null = null;
 
   protected constructor(namespace: string) {
-    if (namespace === '' && BaseWebSocketService.sharedSocket) {
-      this.socket = BaseWebSocketService.sharedSocket;
-    } else {
-      this.socket = createWebSocket(namespace);
-      if (namespace === '') {
-        BaseWebSocketService.sharedSocket = this.socket;
-      }
-    }
+    this.socket = createWebSocket(namespace);
   }
 
   public connect() {
