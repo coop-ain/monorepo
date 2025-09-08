@@ -148,4 +148,28 @@ describe('Profile', () => {
       expect(utilsMock.showErrorToast).toHaveBeenCalled();
     });
   });
+  describe('toggleEditMode', () => {
+    it('should enable edit mode when initially false', () => {
+      component.isEditMode.set(false);
+      const patchSpy = jest.spyOn(component.profileForm, 'patchValue');
+
+      component.toggleEditMode();
+
+      expect(component.isEditMode()).toBe(true);
+      expect(patchSpy).not.toHaveBeenCalled();
+    });
+
+    it('should reset form and disable edit mode when initially true', () => {
+      component.isEditMode.set(true);
+      const patchSpy = jest.spyOn(component.profileForm, 'patchValue');
+
+      component.toggleEditMode();
+
+      expect(component.isEditMode()).toBe(false);
+      expect(patchSpy).toHaveBeenCalledWith({
+        description: 'desc',
+        isStreamer: true,
+      });
+    });
+  });
 });
