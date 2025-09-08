@@ -6,8 +6,8 @@ import { Logger } from '@nestjs/common';
 
 @WebSocketGateway()
 export class UserGateway {
-  private readonly logger = new Logger(UserGateway.name);
   @WebSocketServer() server: Server;
+  private readonly logger = new Logger(UserGateway.name);
   private readonly userSockets = new Map<string, Set<string>>();
 
   constructor(private readonly getMyLibraryUseCase: GetMyLibraryUseCase) {}

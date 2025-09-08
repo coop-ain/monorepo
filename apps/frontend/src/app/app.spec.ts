@@ -3,7 +3,7 @@ import { App } from './app';
 import { TranslateModule } from '@ngx-translate/core';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { SwPush, SwUpdate } from '@angular/service-worker';
-import { UserOnlineWebsocketService } from '@frontend/src/app/core/services/websocket/user-online-websocket.service';
+import { WebSocketService } from '@frontend/src/app/core/services/websocket/websocket.service';
 
 describe('App', () => {
   let fixture: ComponentFixture<App>;
@@ -16,7 +16,7 @@ describe('App', () => {
         ConfirmationService,
         MessageService,
         {
-          provide: UserOnlineWebsocketService,
+          provide: WebSocketService,
           useValue: { connect: jest.fn(), disconnect: jest.fn() },
         },
         {
@@ -48,26 +48,24 @@ describe('App', () => {
   // PWA & lifecycle
   // =======================
   describe('PWA & lifecycle', () => {
-    let userOnlineService: jest.Mocked<UserOnlineWebsocketService>;
+    let websocketService: jest.Mocked<WebSocketService>;
     let swUpdate: jest.Mocked<SwUpdate>;
     let swPush: jest.Mocked<SwPush>;
 
     beforeEach(() => {
-      userOnlineService = TestBed.inject(
-        UserOnlineWebsocketService
-      ) as jest.Mocked<UserOnlineWebsocketService>;
+      websocketService = TestBed.inject(WebSocketService) as jest.Mocked<WebSocketService>;
       swUpdate = TestBed.inject(SwUpdate) as jest.Mocked<SwUpdate>;
       swPush = TestBed.inject(SwPush) as jest.Mocked<SwPush>;
     });
 
     it('should call connect on init', () => {
       component.ngOnInit();
-      expect(userOnlineService.connect).toHaveBeenCalled();
+      expect(websocketService.connect).toHaveBeenCalled();
     });
 
     it('should call disconnect on destroy', () => {
       component.ngOnDestroy();
-      expect(userOnlineService.disconnect).toHaveBeenCalled();
+      expect(websocketService.disconnect).toHaveBeenCalled();
     });
 
     it('should subscribe to SwUpdate.versionUpdates when enabled', () => {
