@@ -11,11 +11,11 @@ import { ButtonModule } from 'primeng/button';
   styleUrl: './contact.scss',
 })
 export class Contact {
-  openDiscord() {
+  public openDiscord() {
     window.open('https://discord.gg/coopain', '_blank');
   }
 
-  openEmail() {
+  public openEmail() {
     window.location.href = "mailto:hilaire.sirika@hotmail.com?subject=COOP'AIN - Contact";
   }
 }

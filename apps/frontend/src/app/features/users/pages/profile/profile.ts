@@ -59,7 +59,7 @@ export class Profile {
     };
   });
 
-  constructor() {
+  public constructor() {
     this.profileForm = this.fb.group({
       description: ['', [Validators.maxLength(500)]],
       isStreamer: [false],
