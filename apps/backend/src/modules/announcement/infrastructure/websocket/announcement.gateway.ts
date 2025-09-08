@@ -6,6 +6,7 @@ import { OnEvent } from '@nestjs/event-emitter';
 import { GetJoinableAnnouncementCountUseCase } from '../../application/use-cases/get-joinable-announcement-count.use-case';
 
 @WebSocketGateway({
+  namespace: '/game-library',
   transports: ['websocket', 'polling'],
   cors: corsConfig,
 })
