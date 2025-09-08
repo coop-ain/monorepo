@@ -14,4 +14,6 @@ export interface IUserRepository {
   update(id: string, userData: User): Promise<User>;
 
   delete(id: string): Promise<void>;
+
+  exportUserData(userId: string): Promise<object>;
 }

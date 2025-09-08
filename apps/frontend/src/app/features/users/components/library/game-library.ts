@@ -7,6 +7,7 @@ import { UtilsService } from '../../../../core/services/utils.service';
 import { LibraryWebsocketService } from '../../services/websocket/library-websocket.service';
 import { Badge } from 'primeng/badge';
 import { Tooltip } from 'primeng/tooltip';
+import { IGameLight, IPaginationResponse } from '@shared/src';
 
 @Component({
   selector: 'app-game-library',
@@ -15,6 +16,7 @@ import { Tooltip } from 'primeng/tooltip';
   styleUrl: './game-library.scss',
 })
 export class GameLibrary {
+  public previousBookmarks: IPaginationResponse<IGameLight> | undefined = undefined;
   protected readonly languageService = inject(LanguageService);
   protected readonly utils = inject(UtilsService);
   private readonly userStore = inject(UserStore);
@@ -26,6 +28,11 @@ export class GameLibrary {
 
   public constructor() {
     effect(() => this.initializeBookmarks());
+    effect(() => {
+      if (!this.isLoading) {
+        this.previousBookmarks = this.bookmarks();
+      }
+    });
   }
 
   public getBadgeData(gameId: string) {

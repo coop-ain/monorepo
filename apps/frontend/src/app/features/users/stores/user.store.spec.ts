@@ -55,18 +55,27 @@ describe('UserStore', () => {
   });
 
   describe('addGameToLibrary', () => {
-    it('should add a game successfully', async () => {
-      (store.addGameToLibraryResource as any).isLoading = () => false;
-      (store.addGameToLibraryResource as any).error = () => null;
+    it('should add a game successfully (server-driven)', async () => {
+      mockResource(store.addGameToLibraryResource);
 
-      jest.spyOn(store.addGameToLibraryResource, 'reload').mockImplementation(() => true);
+      jest.spyOn(store.libraryResource, 'reload').mockImplementation(() => {
+        store['_library'].set({
+          total: 1,
+          data: [sampleGame],
+          page: 1,
+          limit: 50,
+          offset: 0,
+          totalPages: 1,
+          hasMore: false,
+        });
+        return true;
+      });
 
-      const initialTotal = store.library().total;
       const result = await store.addGameToLibrary(sampleGame);
 
       expect(result).toBe(true);
       expect(store.library().data).toContainEqual(sampleGame);
-      expect(store.library().total).toBe(initialTotal + 1);
+      expect(store.library().total).toBe(1);
     });
 
     it('should rollback if add fails', async () => {
@@ -100,15 +109,37 @@ describe('UserStore', () => {
       });
     });
 
-    it('should remove a game successfully', async () => {
+    it('should remove a game successfully (server-driven)', async () => {
       mockResource(store.removeGameFromLibraryResource);
 
-      const initialTotal = store.library().total;
+      store['_library'].set({
+        total: 1,
+        data: [sampleGame],
+        page: 1,
+        limit: 50,
+        offset: 0,
+        totalPages: 1,
+        hasMore: false,
+      });
+
+      jest.spyOn(store.libraryResource, 'reload').mockImplementation(() => {
+        store['_library'].set({
+          total: 0,
+          data: [],
+          page: 1,
+          limit: 50,
+          offset: 0,
+          totalPages: 0,
+          hasMore: false,
+        });
+        return true;
+      });
+
       const result = await store.removeGameFromLibrary(sampleGame.id);
 
       expect(result).toBe(true);
       expect(store.library().data.find(g => g.id === sampleGame.id)).toBeUndefined();
-      expect(store.library().total).toBe(initialTotal - 1);
+      expect(store.library().total).toBe(0);
       expect(
         utilsServiceMock.waitForRequestCompletion.mock.calls.length +
           (utilsModule.waitForRequestCompletion as jest.Mock).mock.calls.length

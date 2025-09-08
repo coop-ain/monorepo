@@ -41,6 +41,7 @@ describe('AnnouncementDetail', () => {
       cancelAnnouncement: jest.fn(() => ({ subscribe: jest.fn() })) as any,
       announcementId: announcementIdMock,
       loadAnnouncementDetails: jest.fn(),
+      clearAnnouncementId: jest.fn(),
     } as unknown as jest.Mocked<AnnouncementStore>;
 
     utils = {

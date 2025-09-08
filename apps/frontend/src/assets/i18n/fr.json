@@ -321,5 +321,359 @@
     },
     "copySuccess": "Lien copié dans le presse-papier !",
     "copyError": "La copie dans le presse-papier a échoué"
+  },
+  "profile": {
+    "info": {
+      "title": "Informations du profil",
+      "discordId": "ID Discord",
+      "email": "Email",
+      "username": "Nom d'utilisateur",
+      "globalName": "Nom d'affichage"
+    },
+    "edit": {
+      "edit": "Modifier",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "saveSuccess": "Profil mis à jour avec succès !",
+      "saveError": "Erreur lors de la sauvegarde du profil",
+      "isStreamer": "Je suis un streamer",
+      "streamerYes": "Oui",
+      "streamerNo": "Non",
+      "description": "Description",
+      "noDescription": "Aucune description",
+      "descriptionTooLong": "La description ne peut pas dépasser 500 caractères"
+    },
+    "actions": {
+      "title": "Actions du compte",
+      "exportData": "Télécharger mes données"
+    },
+    "danger": {
+      "title": "Zone de danger",
+      "exportData": {
+        "success": "Export des données réussi !",
+        "error": "Erreur lors de l'export des données"
+      },
+      "deleteAccount": {
+        "title": "Supprimer le compte",
+        "description": "Cette action est irréversible. Toutes vos données seront définitivement supprimées.",
+        "button": "Supprimer mon compte",
+        "confirmTitle": "Confirmer la suppression",
+        "confirmMessage": "Êtes-vous sûr de vouloir supprimer définitivement votre compte ? Cette action ne peut pas être annulée.",
+        "success": "Votre compte a été supprimé avec succès",
+        "error": "Erreur lors de la suppression du compte"
+      }
+    }
+  },
+  "legal": {
+    "notices": {
+      "title": "Mentions légales",
+      "publisher": {
+        "title": "Éditeur du site",
+        "siteName": "Nom du site :",
+        "description": "Description :",
+        "descriptionText": "Plateforme de mise en relation de joueurs pour sessions de jeux vidéo multijoueurs",
+        "contact": "Contact :"
+      },
+      "hosting": {
+        "title": "Hébergement",
+        "text": "Ce site est hébergé sur des services cloud sécurisés avec des mesures de protection des données conformes au RGPD."
+      },
+      "data": {
+        "title": "Protection des données personnelles",
+        "controller": "COOP'AIN est responsable du traitement de vos données personnelles.",
+        "purpose": "Nous collectons et traitons vos données uniquement dans le but de vous fournir nos services de mise en relation entre joueurs.",
+        "collected": {
+          "title": "Données collectées :",
+          "discord": "Informations de profil Discord (nom d'utilisateur, avatar, email si public)",
+          "profile": "Informations de profil personnalisables (description, préférences de jeu)",
+          "gaming": "Données liées à vos activités de jeu (bibliothèque, annonces créées, participations)",
+          "technical": "Données techniques nécessaires au fonctionnement du service (logs de connexion, préférences)"
+        },
+        "rights": {
+          "title": "Vos droits :",
+          "text": "Conformément au RGPD, vous disposez des droits suivants :",
+          "access": "Droit d'accès : consulter vos données personnelles",
+          "rectification": "Droit de rectification : corriger vos informations",
+          "erasure": "Droit à l'effacement : supprimer votre compte et vos données",
+          "portability": "Droit à la portabilité : exporter vos données (bouton disponible dans votre profil)"
+        }
+      },
+      "cookies": {
+        "title": "Utilisation des cookies",
+        "text": "Nous utilisons des cookies et technologies similaires pour :",
+        "authentication": "Maintenir votre session de connexion",
+        "preferences": "Sauvegarder vos préférences (langue, thème)",
+        "analytics": "Améliorer nos services (données anonymisées)"
+      },
+      "thirdParty": {
+        "title": "Services tiers",
+        "discord": "Authentification et récupération des données de profil",
+        "igdb": "Base de données de jeux vidéo pour les informations des jeux"
+      },
+      "liability": {
+        "title": "Limitation de responsabilité",
+        "text": "COOP'AIN s'efforce de fournir des informations exactes mais ne peut garantir l'exhaustivité ou l'exactitude du contenu. Les utilisateurs sont responsables de leurs interactions avec d'autres joueurs."
+      },
+      "modifications": {
+        "title": "Modifications",
+        "text": "Ces mentions légales peuvent être modifiées à tout moment. Les utilisateurs seront informés des changements significatifs."
+      },
+      "contact": {
+        "title": "Contact",
+        "text": "Pour toute question concernant vos données personnelles ou ces mentions légales :"
+      },
+      "lastUpdated": "Dernière mise à jour :",
+      "updateDate": "7 septembre 2025"
+    },
+    "policy": {
+      "title": "Politique de confidentialité",
+      "introduction": {
+        "title": "Introduction",
+        "text1": "COOP'AIN s'engage à protéger votre vie privée et vos données personnelles. Cette politique de confidentialité explique comment nous collectons, utilisons, stockons et protégeons vos informations.",
+        "text2": "En utilisant notre plateforme, vous acceptez les pratiques décrites dans cette politique."
+      },
+      "controller": {
+        "title": "Responsable du traitement",
+        "company": "Entreprise :",
+        "contact": "Contact :",
+        "gdprText": "COOP'AIN agit en tant que responsable du traitement de vos données personnelles au sens du Règlement Général sur la Protection des Données (RGPD)."
+      },
+      "dataCollected": {
+        "title": "Données collectées",
+        "account": {
+          "title": "Informations de compte",
+          "discordId": "Identifiant Discord unique",
+          "username": "Nom d'utilisateur et nom d'affichage Discord",
+          "email": "Adresse email (si rendue publique par Discord)",
+          "avatar": "Avatar et image de profil Discord",
+          "profile": "Description personnalisée et préférences de jeu"
+        },
+        "usage": {
+          "title": "Données d'utilisation",
+          "library": "Jeux ajoutés à votre bibliothèque personnelle",
+          "announcements": "Annonces de jeu créées et leurs détails",
+          "participations": "Participations aux sessions d'autres joueurs",
+          "interactions": "Interactions avec la plateforme et autres utilisateurs"
+        },
+        "technical": {
+          "title": "Données techniques",
+          "logs": "Logs de connexion et d'utilisation du service",
+          "preferences": "Préférences utilisateur (langue, thème)",
+          "analytics": "Données d'analyse anonymisées pour améliorer le service"
+        }
+      },
+      "legalBasis": {
+        "title": "Base légale du traitement",
+        "contract": {
+          "title": "Exécution du contrat :",
+          "text": "Nous traitons vos données pour vous fournir nos services de mise en relation entre joueurs."
+        },
+        "consent": {
+          "title": "Consentement :",
+          "text": "Pour certaines fonctionnalités optionnelles comme les analyses d'usage."
+        },
+        "interest": {
+          "title": "Intérêt légitime :",
+          "text": "Pour la sécurité, la prévention de la fraude et l'amélioration de nos services."
+        }
+      },
+      "purposes": {
+        "title": "Finalités du traitement",
+        "authentication": "Authentification et gestion de votre compte",
+        "matchmaking": "Mise en relation avec d'autres joueurs",
+        "communication": "Communication entre utilisateurs via la plateforme",
+        "improvement": "Amélioration et personnalisation de nos services",
+        "security": "Sécurité de la plateforme et prévention des abus",
+        "legal": "Respect de nos obligations légales"
+      },
+      "sharing": {
+        "title": "Partage des données",
+        "noSale": "Nous ne vendons jamais vos données personnelles à des tiers.",
+        "thirdParties": {
+          "title": "Services tiers",
+          "discord": "Pour l'authentification et la récupération des informations de profil",
+          "igdb": "Pour l'enrichissement des données de jeux (aucune donnée personnelle partagée)",
+          "hosting": {
+            "title": "Fournisseurs d'hébergement :",
+            "text": "Nos partenaires techniques sécurisés conformes au RGPD"
+          }
+        },
+        "publicInfo": {
+          "title": "Informations publiques",
+          "text": "Certaines informations sont visibles par d'autres utilisateurs :",
+          "username": "Nom d'utilisateur et avatar",
+          "avatar": "Image de profil",
+          "announcements": "Annonces de jeu que vous créez",
+          "library": "Jeux de votre bibliothèque (si vous choisissez de les rendre publics)"
+        }
+      },
+      "retention": {
+        "title": "Durée de conservation",
+        "account": {
+          "title": "Données de compte :",
+          "text": "Conservées tant que votre compte est actif"
+        },
+        "logs": {
+          "title": "Logs techniques :",
+          "text": "Conservés maximum 12 mois pour la sécurité"
+        },
+        "deleted": {
+          "title": "Après suppression :",
+          "text": "Toutes vos données sont supprimées sous 30 jours (sauf obligations légales)"
+        }
+      },
+      "rights": {
+        "title": "Vos droits",
+        "intro": "Conformément au RGPD, vous disposez des droits suivants :",
+        "access": {
+          "title": "Droit d'accès :",
+          "text": "Consulter toutes vos données personnelles"
+        },
+        "rectification": {
+          "title": "Droit de rectification :",
+          "text": "Corriger ou mettre à jour vos informations"
+        },
+        "erasure": {
+          "title": "Droit à l'effacement :",
+          "text": "Supprimer votre compte et toutes vos données (bouton disponible dans votre profil)"
+        },
+        "portability": {
+          "title": "Droit à la portabilité :",
+          "text": "Télécharger vos données dans un format structuré (bouton disponible dans votre profil)"
+        },
+        "restriction": {
+          "title": "Droit de limitation :",
+          "text": "Limiter le traitement de vos données dans certains cas"
+        },
+        "objection": {
+          "title": "Droit d'opposition :",
+          "text": "Vous opposer au traitement pour des raisons légitimes"
+        },
+        "complaint": {
+          "title": "Droit de réclamation :",
+          "text": "Déposer une plainte auprès de la CNIL ou de votre autorité de protection locale"
+        }
+      },
+      "cookies": {
+        "title": "Cookies et technologies similaires",
+        "intro": "Nous utilisons des cookies pour améliorer votre expérience :",
+        "essential": {
+          "title": "Cookies essentiels (obligatoires)",
+          "auth": "Maintien de votre session de connexion",
+          "security": "Sécurité et protection contre les attaques",
+          "preferences": "Sauvegarde de vos préférences (langue, thème)"
+        },
+        "analytics": {
+          "title": "Cookies d'analyse (optionnels)",
+          "text": "Nous utilisons des données anonymisées pour comprendre l'utilisation de notre plateforme et l'améliorer."
+        },
+        "control": "Vous pouvez désactiver les cookies non essentiels dans les paramètres de votre navigateur."
+      },
+      "security": {
+        "title": "Sécurité des données",
+        "text": "Nous mettons en place des mesures techniques et organisationnelles pour protéger vos données :",
+        "encryption": "Chiffrement des données en transit et au repos",
+        "access": "Contrôle d'accès strict aux données personnelles",
+        "monitoring": "Surveillance continue de la sécurité",
+        "updates": "Mises à jour régulières de sécurité"
+      },
+      "minors": {
+        "title": "Protection des mineurs",
+        "text": "Notre service s'adresse aux personnes âgées de 13 ans et plus. Si vous avez moins de 16 ans, l'accord parental peut être requis selon votre pays de résidence."
+      },
+      "international": {
+        "title": "Transferts internationaux",
+        "text": "Vos données peuvent être traitées dans des pays de l'UE ou dans des pays offrant un niveau de protection adéquat selon la Commission européenne."
+      },
+      "changes": {
+        "title": "Modifications de cette politique",
+        "text": "Nous pouvons mettre à jour cette politique de confidentialité. Les modifications importantes vous seront notifiées par email ou via la plateforme."
+      },
+      "contact": {
+        "title": "Contact",
+        "text": "Pour toute question concernant cette politique de confidentialité ou vos données personnelles :"
+      },
+      "lastUpdated": "Dernière mise à jour :",
+      "updateDate": "7 septembre 2025"
+    },
+    "cookies": {
+      "title": "Politique de cookies",
+      "introduction": {
+        "title": "Qu'est-ce que les cookies ?",
+        "text": "Les cookies sont de petits fichiers texte stockés sur votre appareil lorsque vous visitez notre site. Ils nous aident à améliorer votre expérience sur COOP'AIN."
+      },
+      "essential": {
+        "title": "Cookies essentiels",
+        "description": "Ces cookies sont indispensables au fonctionnement de la plateforme. Ils ne peuvent pas être désactivés.",
+        "auth": {
+          "title": "Authentification",
+          "purpose": "Finalité :",
+          "description": "Maintenir votre session de connexion via Discord",
+          "duration": "Durée :",
+          "time": "Jusqu'à déconnexion ou fermeture du navigateur"
+        },
+        "preferences": {
+          "title": "Préférences utilisateur",
+          "purpose": "Finalité :",
+          "description": "Sauvegarder votre langue préférée (français/anglais)",
+          "duration": "Durée :",
+          "time": "1 an"
+        }
+      },
+      "thirdParty": {
+        "title": "Cookies de services tiers",
+        "discord": {
+          "description": "Discord place des cookies lors de l'authentification OAuth. Ces cookies suivent la politique de confidentialité de Discord.",
+          "policy": "Politique de Discord :"
+        }
+      },
+      "control": {
+        "title": "Contrôler les cookies",
+        "description": "Vous pouvez désactiver les cookies dans les paramètres de votre navigateur, mais cela peut affecter le fonctionnement du site.",
+        "warning": "Important",
+        "warningText": "Désactiver les cookies essentiels empêchera votre connexion à COOP'AIN."
+      },
+      "contact": {
+        "title": "Questions",
+        "text": "Pour toute question sur notre utilisation des cookies :"
+      },
+      "lastUpdated": "Dernière mise à jour :",
+      "updateDate": "7 septembre 2025"
+    }
+  },
+  "contact": {
+    "title": "Contact",
+    "general": {
+      "title": "Nous contacter",
+      "description": "Besoin d'aide ou des questions sur COOP'AIN ? Nous sommes là pour vous aider ! Contactez-nous via l'un des canaux ci-dessous."
+    },
+    "email": {
+      "title": "Support par email",
+      "description": "Pour des questions générales, des commentaires ou des demandes RGPD, envoyez-nous un email.",
+      "button": "Envoyer un email"
+    },
+    "discord": {
+      "title": "Communauté Discord",
+      "description": "Rejoignez notre serveur Discord pour le support communautaire, les annonces et pour rencontrer d'autres joueurs.",
+      "button": "Rejoindre Discord"
+    },
+    "gdpr": {
+      "title": "Demandes RGPD",
+      "description": "Pour les demandes liées à vos données personnelles (accès, rectification, suppression, portabilité), contactez-nous directement.",
+      "rights": {
+        "title": "Vos droits :",
+        "access": "Accéder à vos données personnelles",
+        "rectification": "Corriger vos informations",
+        "erasure": "Supprimer votre compte et vos données",
+        "portability": "Exporter vos données dans un format structuré"
+      },
+      "responseTime": "Nous répondons à toutes les demandes RGPD dans un délai maximum de 30 jours."
+    },
+    "responsable": {
+      "title": "Responsable de traitement",
+      "name": "Nom :",
+      "email": "Email :",
+      "location": "Localisation :"
+    }
   }
 }

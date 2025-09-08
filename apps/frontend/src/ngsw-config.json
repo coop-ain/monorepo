@@ -5,11 +5,23 @@
     {
       "name": "manifest-only",
       "installMode": "prefetch",
+      "updateMode": "lazy",
       "resources": {
         "files": ["/manifest.webmanifest", "/favicon.ico"]
       }
     }
   ],
-  "dataGroups": [],
+  "dataGroups": [
+    {
+      "name": "api-freshness",
+      "urls": ["/**"],
+      "cacheConfig": {
+        "strategy": "freshness",
+        "maxSize": 0,
+        "maxAge": "0s",
+        "timeout": "5s"
+      }
+    }
+  ],
   "navigationUrls": ["/**", "!/**/*.*", "!/**/*__*"]
 }

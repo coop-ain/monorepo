@@ -1,0 +1,172 @@
+<div class="profile-container">
+  @if (user(); as currentUser) {
+    <!-- Profil Header -->
+    <div class="profile-header">
+      <div class="profile-header-content">
+        <div class="avatar-section">
+          <p-avatar [image]="currentUser.avatarUrl" size="xlarge" shape="circle" class="profile-avatar" />
+        </div>
+        <div class="user-info">
+          <h1 class="username" data-testid="profile-username">
+            {{ currentUser.displayName || currentUser.globalName }}
+          </h1>
+          @if (currentUser.username && currentUser.username !== currentUser.globalName) {
+            <span class="discord-username">&#64;{{ currentUser.username }}</span>
+          }
+        </div>
+      </div>
+    </div>
+    <p-divider />
+    <!-- Informations de profil -->
+    <div class="profile-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="pi pi-user" aria-hidden="true"></i>
+          {{ 'profile.info.title' | translate }}
+        </h2>
+        <p-button
+          [label]="isEditMode() ? ('profile.edit.cancel' | translate) : ('profile.edit.edit' | translate)"
+          [text]="true"
+          [icon]="isEditMode() ? 'pi pi-times' : 'pi pi-pencil'"
+          (click)="toggleEditMode()"
+          (keydown.enter)="toggleEditMode()"
+          (keydown.space)="toggleEditMode()"
+          data-testid="toggle-edit-btn" />
+      </div>
+
+      <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="profile-form">
+        <!-- Informations non-éditables -->
+        <div class="profile-info-grid">
+          <div class="info-item">
+            <span class="info-label">{{ 'profile.info.discordId' | translate }}</span>
+            <span class="info-value">{{ currentUser.discordId || currentUser.id }}</span>
+          </div>
+          @if (currentUser.email) {
+            <div class="info-item">
+              <span class="info-label">{{ 'profile.info.email' | translate }}</span>
+              <span class="info-value">{{ currentUser.email }}</span>
+            </div>
+          }
+          <div class="info-item">
+            <span class="info-label">{{ 'profile.info.username' | translate }}</span>
+            <span class="info-value">{{ currentUser.username }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">{{ 'profile.info.globalName' | translate }}</span>
+            <span class="info-value">{{ currentUser.globalName }}</span>
+          </div>
+        </div>
+
+        <!-- Champs éditables -->
+        <div class="editable-fields">
+          <div class="edit-field">
+            <span class="field-label">
+              <i class="pi pi-video" aria-hidden="true"></i>
+              {{ 'profile.edit.isStreamer' | translate }}
+            </span>
+            @if (isEditMode()) {
+              <p-toggleSwitch formControlName="isStreamer" data-testid="isStreamer-input" />
+            } @else {
+              <div class="field-display">
+                @if (currentUser.isStreamer) {
+                  {{ 'profile.edit.streamerYes' | translate }}
+                } @else {
+                  {{ 'profile.edit.streamerNo' | translate }}
+                }
+              </div>
+            }
+          </div>
+
+          <div class="edit-field description-field">
+            <span class="field-label">
+              <i class="pi pi-file-edit" aria-hidden="true"></i>
+              {{ 'profile.edit.description' | translate }}
+            </span>
+            @if (isEditMode()) {
+              <p-floatlabel>
+                <textarea
+                  pTextarea
+                  id="description"
+                  formControlName="description"
+                  [rows]="6"
+                  data-testid="description-input"
+                  class="w-full"></textarea>
+              </p-floatlabel>
+              @if (profileForm.get('description')?.errors?.['maxlength']) {
+                <small class="error-text">{{ 'profile.edit.descriptionTooLong' | translate }}</small>
+              }
+            } @else {
+              <div class="field-display">
+                @if (currentUser.description) {
+                  {{ currentUser.description }}
+                } @else {
+                  <em class="text-gray-400">{{ 'profile.edit.noDescription' | translate }}</em>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        @if (isEditMode()) {
+          <div class="edit-actions">
+            <p-button
+              type="submit"
+              [label]="'profile.edit.save' | translate"
+              [loading]="isSaving()"
+              [disabled]="profileForm.invalid"
+              icon="pi pi-save"
+              data-testid="save-profile-btn" />
+          </div>
+        }
+      </form>
+    </div>
+
+    <p-divider />
+
+    <!-- Actions utilisateur -->
+    <div class="profile-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="pi pi-cog" aria-hidden="true"></i>
+          {{ 'profile.actions.title' | translate }}
+        </h2>
+      </div>
+
+      <div class="profile-actions">
+        <p-button
+          [label]="'profile.actions.exportData' | translate"
+          icon="pi pi-download"
+          (click)="exportData()"
+          (keydown.enter)="exportData()"
+          data-testid="export-data-btn" />
+      </div>
+    </div>
+
+    <p-divider />
+
+    <!-- Zone de danger -->
+    <div class="profile-section danger-zone">
+      <div class="section-header">
+        <h2 class="section-title danger-title">
+          <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+          {{ 'profile.danger.title' | translate }}
+        </h2>
+      </div>
+
+      <div class="danger-content">
+        <div class="danger-description">
+          <h3>{{ 'profile.danger.deleteAccount.title' | translate }}</h3>
+          <p>{{ 'profile.danger.deleteAccount.description' | translate }}</p>
+        </div>
+        <p-button
+          [label]="'profile.danger.deleteAccount.button' | translate"
+          severity="danger"
+          [outlined]="true"
+          icon="pi pi-trash"
+          (click)="deleteAccount()"
+          (keydown.enter)="deleteAccount()"
+          data-testid="delete-account-btn" />
+      </div>
+    </div>
+  }
+</div>

@@ -1,7 +1,7 @@
 import { Component, computed, inject, Input } from '@angular/core';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { LanguageService } from '../../../core/services/language.service';
 import { DiscordAuthButton } from '../../../features/authentication/components/discord-auth-button/discord-auth-button';
 import { AuthStore } from '../../../features/authentication/stores/auth.store';
@@ -37,9 +37,17 @@ export class Sidebar {
   protected readonly toast = inject(MessageService);
   protected readonly languageService = inject(LanguageService);
   protected readonly utils = inject(UtilsService);
+  private readonly router = inject(Router);
   public profileItems = computed<MenuItem[]>(() => {
     this.languageService.currentLanguage();
     return [
+      {
+        label: this.utils.translate('nav.userMenu.profile'),
+        icon: 'pi pi-user',
+        command: () => {
+          void this.router.navigate(this.languageService.buildRoute(['profile']));
+        },
+      },
       {
         label: this.utils.translate('nav.userMenu.logout'),
         icon: 'pi pi-sign-out',

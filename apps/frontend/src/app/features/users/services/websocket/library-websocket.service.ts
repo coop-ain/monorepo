@@ -6,7 +6,7 @@ export class LibraryWebsocketService extends BaseWebSocketService {
   private readonly _joinableCounts = signal<Map<string, number>>(new Map());
 
   public constructor() {
-    super('');
+    super('game-library');
     this.connect();
     this.setupEventListeners();
   }

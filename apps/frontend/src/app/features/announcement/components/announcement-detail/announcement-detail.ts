@@ -71,6 +71,7 @@ export class AnnouncementDetail implements OnDestroy {
   }
 
   public onHide(): void {
+    this.announcementStore.clearAnnouncementId();
     this.showAnnouncementDetails.emit(false);
   }
 
@@ -243,7 +244,7 @@ export class AnnouncementDetail implements OnDestroy {
   }
 
   public ngOnDestroy(): void {
-    this.announcementStore['announcementId'].set(null);
+    this.announcementStore.clearAnnouncementId();
   }
 
   private loadAnnouncementDetails(id: string): void {
