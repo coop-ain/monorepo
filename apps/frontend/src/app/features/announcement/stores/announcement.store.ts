@@ -242,6 +242,10 @@ export class AnnouncementStore {
     this._editAnnouncementSignal.set(announcement);
   }
 
+  public clearAnnouncementId(): void {
+    this.announcementId.set(null);
+  }
+
   public clearEditAnnouncementSignal(): void {
     this._editAnnouncementSignal.set(null);
   }

@@ -12,7 +12,7 @@ import { ButtonModule } from 'primeng/button';
 })
 export class Contact {
   public openDiscord() {
-    window.open('https://discord.gg/coopain', '_blank');
+    window.open('https://discord.gg/coopain', '_blank', 'noopener,noreferrer');
   }
 
   public openEmail() {
