@@ -130,7 +130,7 @@ export class PrismaAnnouncementQueryRepository implements IAnnouncementQueryHand
     return this.findAnnouncementsByCondition(filters, { gameId });
   }
 
-    async findAnnouncementForDiscordChannel(id: string): Promise<DiscordChannelQueryModel | null> {
+  async findAnnouncementForDiscordChannel(id: string): Promise<DiscordChannelQueryModel | null> {
     const data = await this.prisma.announcement.findUnique({
       where: { id },
       include: DISCORD_CHANNEL_INCLUDE,

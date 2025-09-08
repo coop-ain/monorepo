@@ -30,7 +30,7 @@ export abstract class IAnnouncementQueryHandler {
 
   abstract countJoinableAnnouncements(gameId: string): Promise<number>;
 
-    abstract findAnnouncementForDiscordChannel(
+  abstract findAnnouncementForDiscordChannel(
     announcementId: string
   ): Promise<DiscordChannelQueryModel | null>;
 }
