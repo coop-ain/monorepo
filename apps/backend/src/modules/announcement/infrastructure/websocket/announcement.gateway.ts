@@ -1,15 +1,10 @@
 import { WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
-import { corsConfig } from '../../../../shared/infrastructure/config/cors.config';
 import { Server } from 'socket.io';
 import { Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { GetJoinableAnnouncementCountUseCase } from '../../application/use-cases/get-joinable-announcement-count.use-case';
 
-@WebSocketGateway({
-  namespace: '/game-library',
-  transports: ['websocket', 'polling'],
-  cors: corsConfig,
-})
+@WebSocketGateway()
 export class AnnouncementGateway {
   @WebSocketServer() server: Server;
   private readonly logger = new Logger(AnnouncementGateway.name);

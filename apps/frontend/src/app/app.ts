@@ -3,9 +3,9 @@ import { RouterOutlet } from '@angular/router';
 import { Toast } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { UtilsService } from './core/services/utils.service';
-import { UserOnlineWebsocketService } from './core/services/websocket/user-online-websocket.service';
 import { SwPush, SwUpdate } from '@angular/service-worker';
 import { ConfirmDialog } from 'primeng/confirmdialog';
+import { WebSocketService } from './core/services/websocket/websocket.service';
 
 @Component({
   imports: [Toast, RouterOutlet, ConfirmDialog],
@@ -16,17 +16,17 @@ import { ConfirmDialog } from 'primeng/confirmdialog';
 export class App implements OnInit, OnDestroy {
   protected readonly utils = inject(UtilsService);
   private readonly toast = inject(MessageService);
-  private readonly userOnlineService = inject(UserOnlineWebsocketService);
+  private readonly webSocketService = inject(WebSocketService);
   private readonly swUpdate = inject(SwUpdate);
   private readonly swPush = inject(SwPush);
 
   public ngOnInit(): void {
-    this.userOnlineService.connect();
+    this.webSocketService.connect();
     this.setupPWA();
   }
 
   public ngOnDestroy(): void {
-    this.userOnlineService.disconnect();
+    this.webSocketService.disconnect();
   }
 
   private setupPWA(): void {

@@ -1,66 +1,113 @@
 import { TestBed } from '@angular/core/testing';
 import { LibraryWebsocketService } from './library-websocket.service';
+import { WebSocketService } from '@frontend/src/app/core/services/websocket/websocket.service';
 
 describe('LibraryWebsocketService', () => {
   let service: LibraryWebsocketService;
-  let socketMock: any;
+  let mockWebSocketService: Partial<WebSocketService>;
+  let mockSocket: any;
 
   beforeEach(() => {
-    socketMock = {
+    mockSocket = {
       on: jest.fn(),
     };
 
+    mockWebSocketService = {
+      getSocket: jest.fn().mockReturnValue(mockSocket),
+    };
+
     TestBed.configureTestingModule({
-      providers: [LibraryWebsocketService],
+      providers: [{ provide: WebSocketService, useValue: mockWebSocketService }],
     });
 
     service = TestBed.inject(LibraryWebsocketService);
-
-    (service as any).socket = socketMock;
-
-    service['setupEventListeners'] = function () {
-      this.socket.on(
-        'game_joinable_announcement_count',
-        (data: { gameId: string; count: number }) => {
-          this['_joinableCounts'].update(map => {
-            map.set(data.gameId, data.count);
-            return new Map(map);
-          });
-        }
-      );
-    };
-    service['setupEventListeners']();
   });
 
-  it('should create', () => {
+  it('should be created', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should initialize counts from bookmarks', () => {
-    service.initializeWithBookmarks([{ id: 'g1', nbActiveAnnouncements: 5 }, { id: 'g2' }]);
-
-    expect(service.getJoinableCount('g1')).toBe(5);
-    expect(service.getJoinableCount('g2')).toBe(0);
-    expect(service.getJoinableCount('g3')).toBe(0);
+  it('should setup event listeners on construction', () => {
+    expect(mockWebSocketService.getSocket).toHaveBeenCalled();
+    expect(mockSocket.on).toHaveBeenCalledWith(
+      'game_joinable_announcement_count',
+      expect.any(Function)
+    );
   });
 
-  it('should update counts when socket event is received', () => {
-    const cb = socketMock.on.mock.calls[0][1];
+  describe('initializeWithBookmarks', () => {
+    it('should initialize counts with bookmark data', () => {
+      const bookmarks = [
+        { id: 'game1', nbActiveAnnouncements: 5 },
+        { id: 'game2', nbActiveAnnouncements: 3 },
+        { id: 'game3' }, // pas de nbActiveAnnouncements
+      ];
 
-    cb({ gameId: 'g1', count: 7 });
-    expect(service.getJoinableCount('g1')).toBe(7);
+      service.initializeWithBookmarks(bookmarks);
 
-    cb({ gameId: 'g2', count: 3 });
-    expect(service.getJoinableCount('g2')).toBe(3);
+      expect(service.getJoinableCount('game1')).toBe(5);
+      expect(service.getJoinableCount('game2')).toBe(3);
+      expect(service.getJoinableCount('game3')).toBe(0);
+    });
+
+    it('should handle empty bookmarks array', () => {
+      service.initializeWithBookmarks([]);
+
+      expect(service.getJoinableCount('any-game')).toBe(0);
+    });
   });
 
-  it('should overwrite previous counts', () => {
-    const cb = socketMock.on.mock.calls[0][1];
+  describe('getJoinableCount', () => {
+    it('should return 0 for unknown game', () => {
+      expect(service.getJoinableCount('unknown-game')).toBe(0);
+    });
 
-    cb({ gameId: 'g1', count: 7 });
-    expect(service.getJoinableCount('g1')).toBe(7);
+    it('should return correct count for known game', () => {
+      const bookmarks = [{ id: 'game1', nbActiveAnnouncements: 7 }];
+      service.initializeWithBookmarks(bookmarks);
 
-    cb({ gameId: 'g1', count: 10 });
-    expect(service.getJoinableCount('g1')).toBe(10);
+      expect(service.getJoinableCount('game1')).toBe(7);
+    });
+  });
+
+  describe('game_joinable_announcement_count event', () => {
+    it('should update count when receiving event', () => {
+      const eventHandler = (mockSocket.on as jest.Mock).mock.calls.find(
+        call => call[0] === 'game_joinable_announcement_count'
+      )[1];
+
+      const eventData = { gameId: 'game1', count: 10 };
+      eventHandler(eventData);
+
+      expect(service.getJoinableCount('game1')).toBe(10);
+    });
+
+    it('should update existing count', () => {
+      // Initialize avec une valeur
+      const bookmarks = [{ id: 'game1', nbActiveAnnouncements: 5 }];
+      service.initializeWithBookmarks(bookmarks);
+
+      // Simuler l'event
+      const eventHandler = (mockSocket.on as jest.Mock).mock.calls.find(
+        call => call[0] === 'game_joinable_announcement_count'
+      )[1];
+
+      const eventData = { gameId: 'game1', count: 15 };
+      eventHandler(eventData);
+
+      expect(service.getJoinableCount('game1')).toBe(15);
+    });
+
+    it('should handle multiple games', () => {
+      const eventHandler = (mockSocket.on as jest.Mock).mock.calls.find(
+        call => call[0] === 'game_joinable_announcement_count'
+      )[1];
+
+      eventHandler({ gameId: 'game1', count: 5 });
+      eventHandler({ gameId: 'game2', count: 8 });
+
+      expect(service.getJoinableCount('game1')).toBe(5);
+      expect(service.getJoinableCount('game2')).toBe(8);
+    });
   });
 });
