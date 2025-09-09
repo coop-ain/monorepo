@@ -29,6 +29,7 @@ export class SessionDateUpdatedHandler implements IEventHandler<SessionDateUpdat
       event.announcementId,
       event.newSessionDate
     );
+    //TODO Si le channel avait déjà été créé, le supprimer.
     await this.taskService.rescheduleCleanupDiscordChannel(
       event.announcementId,
       event.newSessionDate

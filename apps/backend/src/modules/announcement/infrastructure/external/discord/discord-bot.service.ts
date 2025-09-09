@@ -1,5 +1,12 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { ChannelType, Client, GatewayIntentBits, Guild, VoiceChannel } from 'discord.js';
+import {
+  ChannelType,
+  Client,
+  GatewayIntentBits,
+  Guild,
+  GuildMember,
+  VoiceChannel,
+} from 'discord.js';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()
@@ -79,7 +86,12 @@ export class DiscordBotService implements OnModuleInit {
       this.logger.log(`Application permissions participants...`);
       for (const userId of participantIds) {
         if (userId !== ownerId) {
-          const member = await guild.members.fetch(userId);
+          let member: GuildMember = undefined;
+          try {
+            member = await guild.members.fetch(userId);
+          } catch {
+            this.logger.warn(`Member ${userId} not found in guild`);
+          }
           if (member) {
             await channel.permissionOverwrites.create(member, {
               ViewChannel: true,
@@ -87,8 +99,6 @@ export class DiscordBotService implements OnModuleInit {
               Speak: true,
             });
             this.logger.log(`Participant ${userId} autorisé`);
-          } else {
-            this.logger.warn(`Member ${userId} not found in guild`);
           }
         }
       }
