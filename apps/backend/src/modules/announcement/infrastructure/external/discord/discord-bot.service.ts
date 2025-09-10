@@ -79,7 +79,7 @@ export class DiscordBotService implements OnModuleInit {
         ViewChannel: true,
         Connect: true,
         Speak: true,
-        CreateInstantInvite: true,
+        ManageRoles: true,
       });
       this.logger.log(`Owner ${ownerId} autorisé avec permissions complètes`);
 
