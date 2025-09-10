@@ -12,7 +12,7 @@ jest.mock(
 import { Test, TestingModule } from '@nestjs/testing';
 import { SessionDateUpdatedHandler } from '../../../../../../src/modules/announcement/application/event-handlers/session-date-updated.handler';
 import { SessionDateUpdatedEvent } from '../../../../../../src/modules/announcement/domain/events/session-date-updated.event';
-import { AnnouncementReminderQueueService } from '../../../../../../src/modules/announcement/application/services/announcement-reminder-queue.service';
+import { AnnouncementTaskService } from '../../../../../../src/modules/announcement/application/services/announcement-task.service';
 import { WebPushService } from '../../../../../../src/modules/notification/infrastructure/services/web-push.service';
 import {
   ANNOUNCEMENT_QUERY_HANDLER,
@@ -21,15 +21,17 @@ import {
 
 describe('SessionDateUpdatedHandler', () => {
   let handler: SessionDateUpdatedHandler;
-  let mockReminderService: jest.Mocked<AnnouncementReminderQueueService>;
+  let mockReminderService: jest.Mocked<AnnouncementTaskService>;
   let mockWebPushService: jest.Mocked<WebPushService>;
   let mockQueryHandler: Partial<jest.Mocked<IAnnouncementQueryHandler>>;
 
   beforeEach(async () => {
-    const mockReminderServiceValue: jest.Mocked<AnnouncementReminderQueueService> = {
+    const mockReminderServiceValue: jest.Mocked<AnnouncementTaskService> = {
       rescheduleReminder: jest.fn(),
       scheduleReminder: jest.fn(),
       cancelReminder: jest.fn(),
+      rescheduleCreateDiscordChannel: jest.fn(),
+      rescheduleCleanupDiscordChannel: jest.fn(),
     } as any;
 
     const mockQueryHandlerValue: Partial<jest.Mocked<IAnnouncementQueryHandler>> = {
@@ -39,14 +41,14 @@ describe('SessionDateUpdatedHandler', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         SessionDateUpdatedHandler,
-        { provide: AnnouncementReminderQueueService, useValue: mockReminderServiceValue },
+        { provide: AnnouncementTaskService, useValue: mockReminderServiceValue },
         { provide: ANNOUNCEMENT_QUERY_HANDLER, useValue: mockQueryHandlerValue },
         WebPushService,
       ],
     }).compile();
 
     handler = module.get(SessionDateUpdatedHandler);
-    mockReminderService = module.get(AnnouncementReminderQueueService);
+    mockReminderService = module.get(AnnouncementTaskService);
     mockWebPushService = module.get(WebPushService);
     mockQueryHandler = module.get(ANNOUNCEMENT_QUERY_HANDLER);
   });

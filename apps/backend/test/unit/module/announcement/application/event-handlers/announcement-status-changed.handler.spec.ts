@@ -8,7 +8,7 @@ import {
   IAnnouncementQueryHandler,
 } from '../../../../../../src/modules/announcement/application/ports/announcement-query.handler';
 import { AnnouncementStatusChangedHandler } from '../../../../../../src/modules/announcement/application/event-handlers/announcement-status-changed.handler';
-import { AnnouncementReminderQueueService } from '../../../../../../src/modules/announcement/application/services/announcement-reminder-queue.service';
+import { AnnouncementTaskService } from '../../../../../../src/modules/announcement/application/services/announcement-task.service';
 
 jest.mock(
   '../../../../../../src/modules/notification/infrastructure/services/web-push.service',
@@ -25,16 +25,18 @@ describe('AnnouncementStatusChangedHandler', () => {
   let handler: AnnouncementStatusChangedHandler;
   let mockWebPushService: jest.Mocked<WebPushService>;
   let mockQueryHandler: Partial<jest.Mocked<IAnnouncementQueryHandler>>;
-  let mockReminderService: jest.Mocked<AnnouncementReminderQueueService>;
+  let mockReminderService: jest.Mocked<AnnouncementTaskService>;
 
   beforeEach(async () => {
     const mockQueryHandlerValue: Partial<jest.Mocked<IAnnouncementQueryHandler>> = {
       findAnnouncementWithDetails: jest.fn(),
     };
 
-    const mockReminderServiceValue: jest.Mocked<AnnouncementReminderQueueService> = {
+    const mockReminderServiceValue: jest.Mocked<AnnouncementTaskService> = {
       scheduleReminder: jest.fn(),
       cancelReminder: jest.fn(),
+      cancelCreateDiscordChannel: jest.fn(),
+      cancelCleanupDiscordChannel: jest.fn(),
     } as any;
 
     const module: TestingModule = await Test.createTestingModule({
@@ -45,7 +47,7 @@ describe('AnnouncementStatusChangedHandler', () => {
           useValue: mockQueryHandlerValue,
         },
         {
-          provide: AnnouncementReminderQueueService,
+          provide: AnnouncementTaskService,
           useValue: mockReminderServiceValue,
         },
         WebPushService,
@@ -56,7 +58,7 @@ describe('AnnouncementStatusChangedHandler', () => {
     handler = module.get(AnnouncementStatusChangedHandler);
     mockWebPushService = module.get(WebPushService);
     mockQueryHandler = module.get(ANNOUNCEMENT_QUERY_HANDLER);
-    mockReminderService = module.get(AnnouncementReminderQueueService);
+    mockReminderService = module.get(AnnouncementTaskService);
   });
 
   it('should send group complete notification when status becomes FULL', async () => {

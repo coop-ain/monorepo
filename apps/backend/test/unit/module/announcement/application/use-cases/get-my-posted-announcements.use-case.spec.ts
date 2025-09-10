@@ -51,6 +51,7 @@ describe('GetMyPostedAnnouncementsUseCase', () => {
   beforeEach(async () => {
     const mockQueryHandlerValue: Partial<jest.Mocked<IAnnouncementQueryHandler>> = {
       findUserPostedAnnouncements: jest.fn(),
+      findAnnouncementForDiscordChannel: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({

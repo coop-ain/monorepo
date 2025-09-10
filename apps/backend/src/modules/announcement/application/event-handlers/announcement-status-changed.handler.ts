@@ -7,7 +7,7 @@ import {
   IAnnouncementQueryHandler,
 } from '../ports/announcement-query.handler';
 import { AnnouncementStatus } from '@shared/src';
-import { AnnouncementReminderQueueService } from '../services/announcement-reminder-queue.service';
+import { AnnouncementTaskService } from '../services/announcement-task.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @EventsHandler(AnnouncementStatusChangedEvent)
@@ -21,7 +21,7 @@ export class AnnouncementStatusChangedHandler
     private readonly eventEmitter: EventEmitter2,
     @Inject(ANNOUNCEMENT_QUERY_HANDLER)
     private readonly queryHandler: IAnnouncementQueryHandler,
-    private readonly reminderService: AnnouncementReminderQueueService
+    private readonly taskService: AnnouncementTaskService
   ) {}
 
   async handle(event: AnnouncementStatusChangedEvent): Promise<void> {
@@ -33,7 +33,9 @@ export class AnnouncementStatusChangedHandler
       await this.sendGroupCompleteNotification(event.announcementId);
     } else if (event.newStatus === AnnouncementStatus.CANCELLED) {
       await this.sendParticipantsCancelNotification(event.announcementId);
-      await this.reminderService.cancelReminder(event.announcementId);
+      await this.taskService.cancelReminder(event.announcementId);
+      await this.taskService.cancelCreateDiscordChannel(event.announcementId);
+      await this.taskService.cancelCleanupDiscordChannel(event.announcementId);
     }
     //Websocket
     this.eventEmitter.emit('announcement.joinable_count_changed', {

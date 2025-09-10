@@ -24,6 +24,7 @@ jest.mock('web-push', () => ({
 describe('WebPushService', () => {
   let service: WebPushService;
   let mockRepo: jest.Mocked<NotificationSubscriptionRepository>;
+  let loggerSpy: jest.SpyInstance;
   const mockConfig = {
     get: jest.fn((key: string) => {
       switch (key) {
@@ -50,11 +51,15 @@ describe('WebPushService', () => {
 
     service = module.get(WebPushService);
     mockRepo = module.get(NotificationSubscriptionRepository);
+    loggerSpy = jest.spyOn(service['logger'], 'error').mockImplementation();
   });
 
   beforeEach(() => {
     (webpush.sendNotification as jest.Mock).mockClear();
     mockRepo.findByUserIds.mockClear();
+  });
+  afterEach(() => {
+    loggerSpy.mockRestore();
   });
 
   it('should initialize VAPID details on construction', () => {
@@ -110,12 +115,9 @@ describe('WebPushService', () => {
     const error = new Error('Push failed');
     (webpush.sendNotification as jest.Mock).mockRejectedValueOnce(error);
 
-    const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
     const payload: AppNotification = { title: 'Test', body: 'Body', targetUrl: '/' };
     await service.sendToUsers(['u1'], payload);
 
-    expect(consoleSpy).toHaveBeenCalledWith(error);
-    consoleSpy.mockRestore();
+    expect(loggerSpy).toHaveBeenCalledWith('Failed to send push notification:', 'Push failed');
   });
 });

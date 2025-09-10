@@ -1,4 +1,4 @@
-import { AnnouncementReminderQueueService } from '../services/announcement-reminder-queue.service';
+import { AnnouncementTaskService } from '../services/announcement-task.service';
 import { EventsHandler, IEventHandler } from '@nestjs/cqrs';
 import { SessionDateUpdatedEvent } from '../../domain/events/session-date-updated.event';
 import { Inject, Logger } from '@nestjs/common';
@@ -13,7 +13,7 @@ export class SessionDateUpdatedHandler implements IEventHandler<SessionDateUpdat
   private readonly logger = new Logger(SessionDateUpdatedHandler.name);
 
   constructor(
-    private readonly reminderService: AnnouncementReminderQueueService,
+    private readonly taskService: AnnouncementTaskService,
     private readonly webPushService: WebPushService,
     @Inject(ANNOUNCEMENT_QUERY_HANDLER)
     private readonly queryHandler: IAnnouncementQueryHandler
@@ -24,10 +24,17 @@ export class SessionDateUpdatedHandler implements IEventHandler<SessionDateUpdat
       `Session date updated for announcement ${event.announcementId}: ${event.oldSessionDate} -> ${event.newSessionDate}`
     );
 
-    await this.reminderService.rescheduleReminder(event.announcementId, event.newSessionDate);
+    await this.taskService.rescheduleReminder(event.announcementId, event.newSessionDate);
+    await this.taskService.rescheduleCreateDiscordChannel(
+      event.announcementId,
+      event.newSessionDate
+    );
+    //TODO Si le channel avait déjà été créé, le supprimer.
+    await this.taskService.rescheduleCleanupDiscordChannel(
+      event.announcementId,
+      event.newSessionDate
+    );
     await this.notifyParticipantsOfDateChange(event);
-
-    this.logger.log(`Reminder rescheduled for announcement ${event.announcementId}`);
   }
   private async notifyParticipantsOfDateChange(event: SessionDateUpdatedEvent): Promise<void> {
     const announcement = await this.queryHandler.findAnnouncementWithDetails(event.announcementId);

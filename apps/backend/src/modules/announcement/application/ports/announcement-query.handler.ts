@@ -2,6 +2,7 @@ import { AnnouncementWithRelationsDto } from '../dto/announcement-with-relations
 import { PaginationResponseDto } from '../../../../shared/application/dto/pagination-response.dto';
 import { AnnouncementFiltersDto } from '../dto/announcement-filters.dto';
 import { AnnouncementLightDto } from '../dto/announcement-light.dto';
+import { DiscordChannelQueryModel } from '../models/discord-channel-query.model';
 
 export const ANNOUNCEMENT_QUERY_HANDLER = Symbol('ANNOUNCEMENT_QUERY_HANDLER');
 
@@ -28,4 +29,8 @@ export abstract class IAnnouncementQueryHandler {
   ): Promise<PaginationResponseDto<AnnouncementLightDto>>;
 
   abstract countJoinableAnnouncements(gameId: string): Promise<number>;
+
+  abstract findAnnouncementForDiscordChannel(
+    announcementId: string
+  ): Promise<DiscordChannelQueryModel | null>;
 }

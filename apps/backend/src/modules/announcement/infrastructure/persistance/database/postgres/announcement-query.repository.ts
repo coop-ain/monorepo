@@ -22,6 +22,7 @@ import { GameGetPayload } from '../../../../../../shared/infrastructure/database
 import { UserGetPayload } from '../../../../../../shared/infrastructure/database/postgresql/prisma/generated/prisma/models/User';
 import { IAnnouncementQueryHandler } from '../../../../application/ports/announcement-query.handler';
 import { AnnouncementLightDto } from '../../../../application/dto/announcement-light.dto';
+import { DiscordChannelQueryModel } from '../../../../application/models/discord-channel-query.model';
 
 const USER_PUBLIC_SELECT = {
   id: true,
@@ -62,6 +63,29 @@ export type PrismaGameExtraLight = GameGetPayload<{
 export type PrismaAnnouncementWithRelations = AnnouncementGetPayload<{
   include: typeof ANNOUNCEMENT_INCLUDE_RELATIONS;
 }>;
+
+const DISCORD_CHANNEL_INCLUDE = {
+  owner: {
+    select: {
+      discordId: true,
+    },
+  },
+  game: {
+    select: {
+      id: true,
+      name: true,
+    },
+  },
+  participants: {
+    include: {
+      user: {
+        select: {
+          discordId: true,
+        },
+      },
+    },
+  },
+} as const satisfies AnnouncementInclude;
 
 @Injectable()
 export class PrismaAnnouncementQueryRepository implements IAnnouncementQueryHandler {
@@ -104,6 +128,36 @@ export class PrismaAnnouncementQueryRepository implements IAnnouncementQueryHand
     filters: AnnouncementFiltersDto
   ): Promise<PaginationResponseDto<AnnouncementLightDto>> {
     return this.findAnnouncementsByCondition(filters, { gameId });
+  }
+
+  async findAnnouncementForDiscordChannel(id: string): Promise<DiscordChannelQueryModel | null> {
+    const data = await this.prisma.announcement.findUnique({
+      where: { id },
+      include: DISCORD_CHANNEL_INCLUDE,
+    });
+
+    if (!data) return null;
+
+    return {
+      announcement: {
+        id: data.id,
+        title: data.title,
+        sessionDate: data.sessionDate,
+        discordChannelId: data.discordChannelId,
+      },
+      owner: {
+        discordId: data.owner.discordId,
+      },
+      participants: data.participants.map(p => ({
+        discordId: p.user.discordId,
+      })),
+      game: data.game
+        ? {
+            id: data.game.id,
+            name: data.game.name,
+          }
+        : undefined,
+    };
   }
 
   async countJoinableAnnouncements(gameId: string): Promise<number> {
