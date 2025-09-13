@@ -40,7 +40,7 @@ importers:
         version: 20.2.1(@angular/core@20.0.7(@angular/compiler@20.0.7)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2)
       '@nestjs/axios':
         specifier: ^4.0.1
-        version: 4.0.1(@nestjs/common@11.1.6(class-transformer@0.5.1)(class-validator@0.14.2)(reflect-metadata@0.1.14)(rxjs@7.8.2))(axios@1.11.0)(rxjs@7.8.2)
+        version: 4.0.1(@nestjs/common@11.1.6(class-transformer@0.5.1)(class-validator@0.14.2)(reflect-metadata@0.1.14)(rxjs@7.8.2))(axios@1.12.0)(rxjs@7.8.2)
       '@nestjs/bull':
         specifier: ^11.0.3
         version: 11.0.3(@nestjs/common@11.1.6(class-transformer@0.5.1)(class-validator@0.14.2)(reflect-metadata@0.1.14)(rxjs@7.8.2))(@nestjs/core@11.1.6)(bull@4.16.5)
@@ -105,8 +105,8 @@ importers:
         specifier: ^3.6.4
         version: 3.6.4
       axios:
-        specifier: ^1.6.0
-        version: 1.11.0
+        specifier: ^1.12.0
+        version: 1.12.0
       bull:
         specifier: ^4.16.5
         version: 4.16.5
@@ -142,7 +142,7 @@ importers:
         version: 7.0.0
       primeng:
         specifier: ^20.0.1
-        version: 20.0.1(25b04afa1cc9f37ffe8dac803beb5114)
+        version: 20.0.1(zxyv22g2k44u6qqof2lwflmwsm)
       prisma:
         specifier: ^6.12.0
         version: 6.14.0(typescript@5.8.3)
@@ -191,7 +191,7 @@ importers:
         version: 20.1.1(eslint@9.33.0(jiti@2.5.1))(typescript@5.8.3)
       '@angular/build':
         specifier: ~20.0.0
-        version: 20.0.6(6c9772177bda0b36c7aed298fdc3df58)
+        version: 20.0.6(bguv6mk2bzuphpdga5xfc6dmwm)
       '@angular/cli':
         specifier: ~20.0.0
         version: 20.0.6(@types/node@18.16.20)(chokidar@4.0.3)
@@ -224,7 +224,7 @@ importers:
         version: 11.1.6(@nestjs/common@11.1.6(class-transformer@0.5.1)(class-validator@0.14.2)(reflect-metadata@0.1.14)(rxjs@7.8.2))(@nestjs/core@11.1.6)(@nestjs/platform-express@11.1.6)
       '@nx/angular':
         specifier: ^21.3.8
-        version: 21.4.0(74d4a975151fd0d3c242613e13f846b5)
+        version: 21.4.0(mtxhnu5l6hs4rwupnwbvsbw2ju)
       '@nx/devkit':
         specifier: 21.3.8
         version: 21.3.8(nx@21.3.8(@swc-node/register@1.9.2(@swc/core@1.5.29(@swc/helpers@0.5.17))(@swc/types@0.1.24)(typescript@5.8.3))(@swc/core@1.5.29(@swc/helpers@0.5.17)))
@@ -335,7 +335,7 @@ importers:
         version: 29.7.0
       jest-preset-angular:
         specifier: ~14.6.0
-        version: 14.6.1(5bf0bb87a3e73f71eec9d16c2570c6e1)
+        version: 14.6.1(h7ntmmtup6nj3gcya3uphy7ste)
       jsonc-eslint-parser:
         specifier: ^2.1.0
         version: 2.4.0
@@ -4433,8 +4433,8 @@ packages:
     peerDependencies:
       postcss: ^8.1.0
 
-  axios@1.11.0:
-    resolution: {integrity: sha512-1Lx3WLFQWm3ooKDYZD1eXmoGO9fxYQjrycfHFC8P0sCfQVXyROp0p9PFWBehewBOdCwHc+f/b8I0fMto5eSfwA==}
+  axios@1.12.0:
+    resolution: {integrity: sha512-oXTDccv8PcfjZmPGlWsPSwtOJCZ/b6W5jAMCNcfwJbCzDckwG0jrYJFaWH1yvivfCXjVzV/SPDEhMB3Q+DSurg==}
 
   axobject-query@4.1.0:
     resolution: {integrity: sha512-qIj0G9wZbMGNLjLmg1PT6v2mE9AH2zlnADJD/2tC6E00hgmhUOfEB6greHPAfLRSufHqROIUTkw6E+M3lH0PTQ==}
@@ -9794,7 +9794,7 @@ snapshots:
       '@angular/core': 20.0.7(@angular/compiler@20.0.7)(rxjs@7.8.2)(zone.js@0.15.1)
       tslib: 2.8.1
 
-  '@angular/build@20.0.6(6c9772177bda0b36c7aed298fdc3df58)':
+  '@angular/build@20.0.6(bguv6mk2bzuphpdga5xfc6dmwm)':
     dependencies:
       '@ampproject/remapping': 2.3.0
       '@angular-devkit/architect': 0.2000.6(chokidar@4.0.3)
@@ -11936,7 +11936,7 @@ snapshots:
       '@module-federation/third-party-dts-extractor': 0.18.2
       adm-zip: 0.5.16
       ansi-colors: 4.1.3
-      axios: 1.11.0
+      axios: 1.12.0
       chalk: 3.0.0
       fs-extra: 9.1.0
       isomorphic-ws: 5.0.0(ws@8.18.0)
@@ -12261,10 +12261,10 @@ snapshots:
       '@tybys/wasm-util': 0.10.0
     optional: true
 
-  '@nestjs/axios@4.0.1(@nestjs/common@11.1.6(class-transformer@0.5.1)(class-validator@0.14.2)(reflect-metadata@0.1.14)(rxjs@7.8.2))(axios@1.11.0)(rxjs@7.8.2)':
+  '@nestjs/axios@4.0.1(@nestjs/common@11.1.6(class-transformer@0.5.1)(class-validator@0.14.2)(reflect-metadata@0.1.14)(rxjs@7.8.2))(axios@1.12.0)(rxjs@7.8.2)':
     dependencies:
       '@nestjs/common': 11.1.6(class-transformer@0.5.1)(class-validator@0.14.2)(reflect-metadata@0.1.14)(rxjs@7.8.2)
-      axios: 1.11.0
+      axios: 1.12.0
       rxjs: 7.8.2
 
   '@nestjs/bull-shared@11.0.3(@nestjs/common@11.1.6(class-transformer@0.5.1)(class-validator@0.14.2)(reflect-metadata@0.1.14)(rxjs@7.8.2))(@nestjs/core@11.1.6)':
@@ -12516,7 +12516,7 @@ snapshots:
     dependencies:
       consola: 3.4.2
 
-  '@nx/angular@21.4.0(74d4a975151fd0d3c242613e13f846b5)':
+  '@nx/angular@21.4.0(mtxhnu5l6hs4rwupnwbvsbw2ju)':
     dependencies:
       '@angular-devkit/core': 20.0.6(chokidar@4.0.3)
       '@angular-devkit/schematics': 20.0.6(chokidar@4.0.3)
@@ -12540,7 +12540,7 @@ snapshots:
       tslib: 2.8.1
       webpack-merge: 5.10.0
     optionalDependencies:
-      '@angular/build': 20.0.6(6c9772177bda0b36c7aed298fdc3df58)
+      '@angular/build': 20.0.6(bguv6mk2bzuphpdga5xfc6dmwm)
     transitivePeerDependencies:
       - '@babel/traverse'
       - '@module-federation/enhanced'
@@ -14787,7 +14787,7 @@ snapshots:
       postcss: 8.5.6
       postcss-value-parser: 4.2.0
 
-  axios@1.11.0:
+  axios@1.12.0:
     dependencies:
       follow-redirects: 1.15.11(debug@4.4.1)
       form-data: 4.0.4
@@ -17327,7 +17327,7 @@ snapshots:
     optionalDependencies:
       jest-resolve: 30.0.5
 
-  jest-preset-angular@14.6.1(5bf0bb87a3e73f71eec9d16c2570c6e1):
+  jest-preset-angular@14.6.1(h7ntmmtup6nj3gcya3uphy7ste):
     dependencies:
       '@angular/compiler-cli': 20.0.7(@angular/compiler@20.0.7)(typescript@5.8.3)
       '@angular/core': 20.0.7(@angular/compiler@20.0.7)(rxjs@7.8.2)(zone.js@0.15.1)
@@ -18408,7 +18408,7 @@ snapshots:
       '@yarnpkg/lockfile': 1.1.0
       '@yarnpkg/parsers': 3.0.2
       '@zkochan/js-yaml': 0.0.7
-      axios: 1.11.0
+      axios: 1.12.0
       chalk: 4.1.2
       cli-cursor: 3.1.0
       cli-spinners: 2.6.1
@@ -18461,7 +18461,7 @@ snapshots:
       '@yarnpkg/lockfile': 1.1.0
       '@yarnpkg/parsers': 3.0.2
       '@zkochan/js-yaml': 0.0.7
-      axios: 1.11.0
+      axios: 1.12.0
       chalk: 4.1.2
       cli-cursor: 3.1.0
       cli-spinners: 2.6.1
@@ -19130,7 +19130,7 @@ snapshots:
 
   primeicons@7.0.0: {}
 
-  primeng@20.0.1(25b04afa1cc9f37ffe8dac803beb5114):
+  primeng@20.0.1(zxyv22g2k44u6qqof2lwflmwsm):
     dependencies:
       '@angular/animations': 20.0.7(@angular/common@20.0.7(@angular/core@20.0.7(@angular/compiler@20.0.7)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@20.0.7(@angular/compiler@20.0.7)(rxjs@7.8.2)(zone.js@0.15.1))
       '@angular/cdk': 20.1.6(@angular/common@20.0.7(@angular/core@20.0.7(@angular/compiler@20.0.7)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@20.0.7(@angular/compiler@20.0.7)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2)
