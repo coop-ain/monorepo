@@ -49,7 +49,7 @@
   "dependencies": {
     "@angular/cdk": "^20.1.4",
     "@angular/common": "~20.0.0",
-    "@angular/compiler": "~20.0.0",
+    "@angular/compiler": "~20.3.27",
     "@angular/core": "~20.0.0",
     "@angular/forms": "~20.0.0",
     "@angular/platform-browser": "~20.0.0",
